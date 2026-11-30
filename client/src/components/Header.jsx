@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, Menu, X, ArrowRight, ShieldCheck } from 'lucide-react';
 import Button from './ui/Button';
+import { siteConfig } from '../config/site';
 
-export default function Header({ onOpenQuote }) {
+export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -30,6 +31,9 @@ export default function Header({ onOpenQuote }) {
     }
   };
 
+  const hasPhone = Boolean(siteConfig.contact?.phone);
+  const phoneRaw = siteConfig.contact?.phoneRaw || siteConfig.contact?.phone?.replace(/\D/g, '');
+
   return (
     <header
       className={`
@@ -49,15 +53,17 @@ export default function Header({ onOpenQuote }) {
             </div>
             <div className="flex flex-col">
               <span className="font-serif text-2xl font-bold tracking-tight text-dark flex items-center">
-                Ütopya
+                {siteConfig.agency?.shortName || 'Ütopya'}
                 <span className="text-brand-accent ml-0.5">.</span>
                 <span className="text-base font-sans font-normal text-dark-muted ml-1.5 opacity-80">
                   Sigorta
                 </span>
               </span>
-              <span className="text-[10px] tracking-wider uppercase font-semibold text-brand-primary">
-                Acente & Danışmanlık
-              </span>
+              {siteConfig.agency?.tagline && (
+                <span className="text-[10px] tracking-wider uppercase font-semibold text-brand-primary">
+                  {siteConfig.agency.tagline}
+                </span>
+              )}
             </div>
           </a>
 
@@ -76,18 +82,20 @@ export default function Header({ onOpenQuote }) {
 
           {/* Desktop Action Buttons */}
           <div className="hidden lg:flex items-center gap-4">
-            <a
-              href="tel:08503088899"
-              className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-dark hover:text-brand-primary hover:bg-surface-soft transition-all duration-200 group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-surface-white border border-border-subtle flex items-center justify-center text-brand-primary group-hover:border-brand-primary/40 transition-colors">
-                <Phone className="w-4 h-4" />
-              </div>
-              <div className="flex flex-col text-left">
-                <span className="text-[10px] font-semibold text-dark-muted leading-tight">Müşteri Hattı</span>
-                <span className="text-xs font-bold text-dark tracking-wide">0850 308 88 99</span>
-              </div>
-            </a>
+            {hasPhone && (
+              <a
+                href={`tel:${phoneRaw}`}
+                className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-dark hover:text-brand-primary hover:bg-surface-soft transition-all duration-200 group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-surface-white border border-border-subtle flex items-center justify-center text-brand-primary group-hover:border-brand-primary/40 transition-colors">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <div className="flex flex-col text-left">
+                  <span className="text-[10px] font-semibold text-dark-muted leading-tight">Müşteri Hattı</span>
+                  <span className="text-xs font-bold text-dark tracking-wide">{siteConfig.contact.phone}</span>
+                </div>
+              </a>
+            )}
 
             <Button
               variant="accent"
@@ -103,19 +111,21 @@ export default function Header({ onOpenQuote }) {
 
           {/* Mobile Hamburger Button */}
           <div className="flex items-center gap-2 lg:hidden">
-            <a
-              href="tel:08503088899"
-              aria-label="Telefon ile ara"
-              className="p-2 rounded-xl bg-surface-white border border-border-subtle text-brand-primary hover:bg-surface-soft"
-            >
-              <Phone className="w-5 h-5" />
-            </a>
+            {hasPhone && (
+              <a
+                href={`tel:${phoneRaw}`}
+                aria-label="Telefon ile ara"
+                className="p-2 rounded-xl bg-surface-white border border-border-subtle text-brand-primary hover:bg-surface-soft"
+              >
+                <Phone className="w-5 h-5" />
+              </a>
+            )}
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Menüyü aç/kapat"
-              className="p-2 rounded-xl bg-surface-white border border-border-subtle text-dark hover:bg-surface-soft transition-colors"
+              className="p-2 rounded-xl bg-surface-white border border-border-subtle text-dark hover:bg-surface-soft transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -140,21 +150,23 @@ export default function Header({ onOpenQuote }) {
           </nav>
 
           <div className="pt-2 flex flex-col gap-3">
-            <a
-              href="tel:08503088899"
-              className="flex items-center justify-between p-3 rounded-xl bg-surface-white border border-border-subtle text-dark"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary">
-                  <Phone className="w-4 h-4" />
+            {hasPhone && (
+              <a
+                href={`tel:${phoneRaw}`}
+                className="flex items-center justify-between p-3 rounded-xl bg-surface-white border border-border-subtle text-dark"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <div className="text-left">
+                    <p className="text-xs text-dark-muted font-medium">Bizi Hemen Arayın</p>
+                    <p className="text-sm font-bold text-dark">{siteConfig.contact.phone}</p>
+                  </div>
                 </div>
-                <div className="text-left">
-                  <p className="text-xs text-dark-muted font-medium">Bizi Hemen Arayın</p>
-                  <p className="text-sm font-bold text-dark">0850 308 88 99</p>
-                </div>
-              </div>
-              <span className="text-xs font-semibold text-brand-primary">Ücretsiz Danışma</span>
-            </a>
+                <span className="text-xs font-semibold text-brand-primary">Ücretsiz Danışma</span>
+              </a>
+            )}
 
             <Button
               variant="accent"

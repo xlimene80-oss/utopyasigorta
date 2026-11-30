@@ -1,8 +1,27 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
-import fs from 'fs';
+import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
+
+dotenv.config();
+
+import {
+  initDb,
+  getAllLeads,
+  createLead,
+  updateLead,
+  deleteLead,
+  closeDb,
+} from './db.js';
+
+import {
+  loginRateLimiter,
+  leadCreationLimiter,
+  authenticateAdmin,
+  requireAuth,
+  validateLeadInput,
+} from './auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,163 +32,118 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Leads persistence file setup
-const dataDir = path.join(__dirname, 'data');
-const leadsFilePath = path.join(dataDir, 'leads.json');
-
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
-}
-
-if (!fs.existsSync(leadsFilePath)) {
-  const initialLeads = [
-    {
-      id: 'lead-1',
-      referenceNo: 'UTO-849201',
-      fullName: 'Ahmet Yılmaz',
-      phone: '0532 555 44 33',
-      productType: 'kasko',
-      source: 'hero_form',
-      message: 'Aracım 2022 model Renault Megane, genişletilmiş kasko teklifi rica ediyorum.',
-      details: {
-        plateNumber: '34 AB 1234',
-        documentSerial: 'TR 987654',
-      },
-      status: 'Yeni',
-      adminNote: 'Sistem tarafından örnek olarak eklendi.',
-      createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-    },
-    {
-      id: 'lead-2',
-      referenceNo: 'UTO-391824',
-      fullName: 'Zeynep Kaya',
-      phone: '0544 333 22 11',
-      productType: 'saglik',
-      source: 'advisor_widget',
-      message: 'Tamamlayıcı sağlıkta Acıbadem veya Florence Nightingale geçerli mi?',
-      details: {
-        healthType: 'tamamlayici',
-        birthYear: '1992',
-      },
-      status: 'Arandı',
-      adminNote: 'Görüşüldü, Anadolu Sigorta ve Allianz teklifleri iletildi.',
-      createdAt: new Date(Date.now() - 3600000 * 8).toISOString(),
-    },
-  ];
-  fs.writeFileSync(leadsFilePath, JSON.stringify(initialLeads, null, 2), 'utf-8');
-}
-
-function getLeads() {
+// API health endpoint
+app.get('/api/health', async (req, res) => {
   try {
-    const raw = fs.readFileSync(leadsFilePath, 'utf-8');
-    return JSON.parse(raw);
+    const leads = await getAllLeads();
+    res.json({
+      status: 'ok',
+      app: 'Ütopya Sigorta Web Servisi',
+      database: process.env.DATABASE_URL ? 'PostgreSQL' : 'SQLite (Local)',
+      leadsCount: leads.length,
+      timestamp: new Date().toISOString(),
+    });
   } catch (err) {
-    console.error('leads.json okunamadı, boş dizi dönülüyor:', err);
-    return [];
+    res.status(500).json({ status: 'error', message: err.message });
   }
-}
+});
 
-function saveLeads(leads) {
-  try {
-    fs.writeFileSync(leadsFilePath, JSON.stringify(leads, null, 2), 'utf-8');
-    return true;
-  } catch (err) {
-    console.error('leads.json yazılamadı:', err);
-    return false;
+// Admin Login endpoint (Rate Limited)
+app.post('/api/auth/login', loginRateLimiter, (req, res) => {
+  const { password } = req.body;
+  const result = authenticateAdmin(password);
+
+  if (!result.success) {
+    return res.status(401).json(result);
   }
-}
 
-// Health endpoint
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    app: 'Ütopya Sigorta Web Servisi',
-    leadsCount: getLeads().length,
-    timestamp: new Date().toISOString(),
+  return res.json({
+    success: true,
+    token: result.token,
+    expiresIn: result.expiresIn,
+    message: 'Giriş başarılı.',
   });
 });
 
-// List all leads (for admin panel or metrics)
-app.get('/api/leads', (req, res) => {
-  const leads = getLeads();
-  // Sort newest first
-  leads.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  res.json({ success: true, leads });
+// Admin Token Verify endpoint
+app.get('/api/auth/verify', requireAuth, (req, res) => {
+  return res.json({ success: true, valid: true, user: req.user });
 });
 
-// Create new lead (used by QuickQuoteForm, Advisor Widget, etc.)
-app.post('/api/quote', (req, res) => {
-  const { productType, fullName, phone, message, source = 'hero_form', details = {} } = req.body;
+// Create new lead endpoint (Public, Rate Limited & Validated)
+app.post('/api/quote', leadCreationLimiter, async (req, res) => {
+  const validation = validateLeadInput(req.body);
 
-  if (!fullName || !phone) {
+  if (!validation.isValid) {
     return res.status(400).json({
       success: false,
-      error: 'Lütfen ad soyad ve telefon numaranızı eksiksiz belirtiniz.',
+      error: validation.errors.join(' '),
     });
   }
 
-  const referenceNo = `UTO-${Math.floor(100000 + Math.random() * 900000)}`;
-  const newLead = {
-    id: `lead-${Date.now()}`,
-    referenceNo,
-    fullName: fullName.trim(),
-    phone: phone.trim(),
-    productType: productType || 'genel',
-    source,
-    message: message || '',
-    details,
-    status: 'Yeni',
-    adminNote: '',
-    createdAt: new Date().toISOString(),
-  };
+  try {
+    const newLead = await createLead(validation.sanitized);
+    console.log(
+      `[Yeni Lead] ${newLead.referenceNo} - ${newLead.fullName} (${newLead.phone}) - Ürün: ${newLead.productType}`
+    );
 
-  const leads = getLeads();
-  leads.unshift(newLead);
-  saveLeads(leads);
-
-  console.log(`[Yeni Lead Kaydedildi] ${referenceNo} - ${fullName} (${phone}) - Ürün: ${productType}`);
-
-  return res.status(201).json({
-    success: true,
-    message: 'Talebiniz kaydedildi. Temsilcimiz en kısa sürede sizi arayacaktır.',
-    referenceNo,
-    lead: newLead,
-  });
+    return res.status(201).json({
+      success: true,
+      message: 'Talebiniz başarıyla alındı. Temsilcimiz en kısa sürede sizi arayacaktır.',
+      referenceNo: newLead.referenceNo,
+      lead: newLead,
+    });
+  } catch (err) {
+    console.error('Lead oluşturulamadı:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'Talep kaydedilirken bir hata oluştu. Lütfen tekrar deneyiniz.',
+    });
+  }
 });
 
-// Update lead status or admin notes (Aşama 4 için de hazır)
-app.patch('/api/leads/:id', (req, res) => {
+// Protected: Get all leads (Requires Bearer token)
+app.get('/api/leads', requireAuth, async (req, res) => {
+  try {
+    const leads = await getAllLeads();
+    res.json({ success: true, leads });
+  } catch (err) {
+    console.error('Leads listelenemedi:', err);
+    res.status(500).json({ success: false, error: 'Kayıtlar listelenemedi.' });
+  }
+});
+
+// Protected: Update lead status or notes (Requires Bearer token)
+app.patch('/api/leads/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
   const { status, adminNote } = req.body;
 
-  const leads = getLeads();
-  const index = leads.findIndex((l) => l.id === id);
-
-  if (index === -1) {
-    return res.status(404).json({ success: false, error: 'Lead bulunamadı.' });
+  try {
+    const updated = await updateLead(id, { status, adminNote });
+    if (!updated) {
+      return res.status(404).json({ success: false, error: 'Lead bulunamadı.' });
+    }
+    res.json({ success: true, lead: updated });
+  } catch (err) {
+    console.error('Lead güncellenemedi:', err);
+    res.status(500).json({ success: false, error: 'Kayıt güncellenemedi.' });
   }
-
-  if (status !== undefined) leads[index].status = status;
-  if (adminNote !== undefined) leads[index].adminNote = adminNote;
-  leads[index].updatedAt = new Date().toISOString();
-
-  saveLeads(leads);
-  res.json({ success: true, lead: leads[index] });
 });
 
-// Delete lead
-app.delete('/api/leads/:id', (req, res) => {
+// Protected: Delete lead (Requires Bearer token)
+app.delete('/api/leads/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
-  let leads = getLeads();
-  const initialLength = leads.length;
-  leads = leads.filter((l) => l.id !== id);
 
-  if (leads.length === initialLength) {
-    return res.status(404).json({ success: false, error: 'Lead bulunamadı.' });
+  try {
+    const deleted = await deleteLead(id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, error: 'Lead bulunamadı.' });
+    }
+    res.json({ success: true, message: 'Kayıt başarıyla silindi.' });
+  } catch (err) {
+    console.error('Lead silinemedi:', err);
+    res.status(500).json({ success: false, error: 'Kayıt silinemedi.' });
   }
-
-  saveLeads(leads);
-  res.json({ success: true, message: 'Lead başarıyla silindi.' });
 });
 
 // Serve Vite static frontend in production
@@ -181,6 +155,33 @@ app.use((req, res) => {
   res.sendFile(path.join(clientDistPath, 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`Ütopya Sigorta sunucusu http://localhost:${PORT} üzerinde çalışıyor.`);
-});
+// Server control helpers
+let serverInstance = null;
+
+export async function startServer(port = PORT) {
+  await initDb();
+  return new Promise((resolve) => {
+    serverInstance = app.listen(port, () => {
+      console.log(`Ütopya Sigorta sunucusu http://localhost:${port} üzerinde çalışıyor.`);
+      resolve(serverInstance);
+    });
+  });
+}
+
+export async function stopServer() {
+  if (serverInstance) {
+    await new Promise((resolve) => serverInstance.close(resolve));
+    serverInstance = null;
+  }
+  await closeDb();
+}
+
+// Auto-start when executed directly
+if (process.argv[1] && process.argv[1].endsWith('index.js')) {
+  startServer().catch((err) => {
+    console.error('Sunucu başlatılırken kritik hata:', err);
+    process.exit(1);
+  });
+}
+
+export default app;

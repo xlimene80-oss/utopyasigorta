@@ -1,10 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { siteConfig } from '../config/site';
 
-export default function WhatsAppButton({
-  phoneNumber = '908503088899',
-  defaultMessage = 'Merhaba Ütopya Sigorta, web sitenizden ulaşıyorum. Sigorta teklifleri ve poliçe danışmanlığı hakkında bilgi alabilir miyim?',
-}) {
+export default function WhatsAppButton() {
+  const phoneNumber = siteConfig.contact?.whatsapp;
+  const defaultMessage = siteConfig.contact?.whatsappDefaultMessage || 'Merhaba, sigorta teklifleri hakkında bilgi alabilir miyim?';
+
+  // If whatsapp phone is empty, do NOT render the button
+  if (!phoneNumber) {
+    return null;
+  }
+
   const [whatsappUrl, setWhatsappUrl] = useState('');
 
   useEffect(() => {
@@ -22,7 +27,6 @@ export default function WhatsAppButton({
   }, [phoneNumber, defaultMessage]);
 
   const handleClick = (e) => {
-    // Re-evaluate on click in case screen size changed or resized
     const encodedMsg = encodeURIComponent(defaultMessage);
     const isDesktop =
       !/Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent) &&
@@ -46,7 +50,6 @@ export default function WhatsAppButton({
       className="fixed bottom-5 left-5 z-40 group flex items-center gap-2.5 bg-[#25D366] text-white p-3.5 sm:px-4 sm:py-3 rounded-full shadow-[0_8px_24px_-4px_rgba(37,211,102,0.45)] hover:bg-[#20BD5A] hover:shadow-[0_12px_28px_-4px_rgba(37,211,102,0.6)] active:scale-95 transition-all duration-300 cursor-pointer"
     >
       <div className="relative flex items-center justify-center">
-        {/* SVG official WhatsApp speech bubble shape for authentic feel */}
         <svg
           viewBox="0 0 24 24"
           width="24"

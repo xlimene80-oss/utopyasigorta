@@ -2,10 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   Search,
-  Filter,
   Phone,
   MessageSquare,
-  Clock,
   CheckCircle,
   AlertCircle,
   FileText,
@@ -13,19 +11,29 @@ import {
   Save,
   ArrowLeft,
   RefreshCw,
-  ExternalLink,
   Car,
   HeartPulse,
   Home,
-  User,
-  Sparkles
+  Lock,
+  LogOut,
+  KeyRound,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import Card from './ui/Card';
 import Button from './ui/Button';
+import Input from './ui/Input';
 
 export default function AdminPanel({ onBackToSite }) {
+  const [token, setToken] = useState(() => localStorage.getItem('utopya_admin_token') || '');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+
   const [leads, setLeads] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [productFilter, setProductFilter] = useState('all');
@@ -42,14 +50,93 @@ export default function AdminPanel({ onBackToSite }) {
     { value: 'İptal', label: 'İptal / Vazgeçti', color: 'bg-stone-200 text-stone-700 border-stone-300' },
   ];
 
+  // Verify token on mount or when token changes
+  useEffect(() => {
+    if (!token) {
+      setIsAuthenticated(false);
+      return;
+    }
+
+    const verifyToken = async () => {
+      try {
+        const res = await fetch('/api/auth/verify', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          setIsAuthenticated(true);
+        } else {
+          handleLogout();
+        }
+      } catch {
+        handleLogout();
+      }
+    };
+
+    verifyToken();
+  }, [token]);
+
+  // Load leads once authenticated
+  useEffect(() => {
+    if (isAuthenticated && token) {
+      fetchLeads();
+    }
+  }, [isAuthenticated, token]);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    if (!password.trim()) {
+      setLoginError('Lütfen yönetici şifrenizi giriniz.');
+      return;
+    }
+
+    setLoginLoading(true);
+    setLoginError('');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success && data.token) {
+        localStorage.setItem('utopya_admin_token', data.token);
+        setToken(data.token);
+        setIsAuthenticated(true);
+        setPassword('');
+      } else {
+        setLoginError(data.error || 'Hatalı şifre. Lütfen tekrar deneyiniz.');
+      }
+    } catch {
+      setLoginError('Giriş yapılırken sunucuyla bağlantı kurulamadı.');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('utopya_admin_token');
+    setToken('');
+    setIsAuthenticated(false);
+    setLeads([]);
+  };
+
   const fetchLeads = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/leads');
+      const res = await fetch('/api/leads', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
+
       const data = await res.json();
       if (data.success && data.leads) {
         setLeads(data.leads);
-        // Pre-fill local note and status state
         const initialNotes = {};
         const initialStatus = {};
         data.leads.forEach((l) => {
@@ -66,18 +153,23 @@ export default function AdminPanel({ onBackToSite }) {
     }
   };
 
-  useEffect(() => {
-    fetchLeads();
-  }, []);
-
   const handleUpdateStatus = async (leadId, newStatus) => {
     setStatusState((prev) => ({ ...prev, [leadId]: newStatus }));
     try {
       const res = await fetch(`/api/leads/${leadId}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ status: newStatus }),
       });
+
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
+
       const data = await res.json();
       if (data.success) {
         setLeads((prev) =>
@@ -96,9 +188,18 @@ export default function AdminPanel({ onBackToSite }) {
     try {
       const res = await fetch(`/api/leads/${leadId}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ adminNote: noteText }),
       });
+
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
+
       const data = await res.json();
       if (data.success) {
         setLeads((prev) =>
@@ -118,7 +219,16 @@ export default function AdminPanel({ onBackToSite }) {
       return;
     }
     try {
-      const res = await fetch(`/api/leads/${leadId}`, { method: 'DELETE' });
+      const res = await fetch(`/api/leads/${leadId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
+
       const data = await res.json();
       if (data.success) {
         setLeads((prev) => prev.filter((l) => l.id !== leadId));
@@ -188,6 +298,93 @@ export default function AdminPanel({ onBackToSite }) {
     }
   };
 
+  // If NOT authenticated, render Secure Admin Login Form
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-cream text-dark flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <Card variant="white" padding="lg" className="border border-border-subtle shadow-warm-lg space-y-6">
+            <div className="text-center space-y-2">
+              <div className="w-12 h-12 rounded-2xl bg-brand-primary-light border border-brand-primary/20 text-brand-primary flex items-center justify-center mx-auto shadow-warm-sm">
+                <Lock className="w-6 h-6" />
+              </div>
+              <h2 className="font-serif text-2xl font-bold text-dark">
+                Ütopya Sigorta
+              </h2>
+              <p className="text-xs text-dark-muted">
+                Acente Yönetici Paneli Güvenli Giriş Ekranı
+              </p>
+            </div>
+
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-1 text-left">
+                <label className="text-xs font-semibold text-dark/80 block">
+                  Yönetici Şifresi
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Şifrenizi giriniz"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (loginError) setLoginError('');
+                    }}
+                    autoFocus
+                    required
+                    className="w-full rounded-xl bg-surface-soft border border-border-subtle py-2.5 px-3.5 pr-10 text-sm text-dark placeholder:text-dark-muted/50 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 text-dark-muted hover:text-dark cursor-pointer"
+                    aria-label="Şifreyi Göster/Gizle"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {loginError && (
+                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-medium">
+                  {loginError}
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                fullWidth
+                disabled={loginLoading}
+                icon={KeyRound}
+                iconPosition="left"
+                className="font-bold tracking-wide"
+              >
+                {loginLoading ? 'Doğrulanıyor...' : 'Panele Giriş Yap'}
+              </Button>
+            </form>
+
+            <div className="pt-3 border-t border-border-subtle flex items-center justify-between text-xs text-dark-muted">
+              <button
+                type="button"
+                onClick={onBackToSite}
+                className="flex items-center gap-1.5 hover:text-brand-primary transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Web Sitesine Dön</span>
+              </button>
+              <span className="text-[11px] text-dark-muted/70">
+                JWT İmzalı Güvenli Oturum
+              </span>
+            </div>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // Authenticated Admin Dashboard
   return (
     <div className="min-h-screen bg-cream text-dark py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -207,7 +404,7 @@ export default function AdminPanel({ onBackToSite }) {
               <div className="flex items-center gap-2">
                 <span className="font-serif text-2xl font-bold text-dark">Ütopya Sigorta</span>
                 <span className="text-xs font-bold uppercase tracking-wider text-brand-primary bg-brand-primary-light px-2.5 py-0.5 rounded-md">
-                  Acente Yönetim Paneli
+                  Yönetim Paneli
                 </span>
               </div>
               <p className="text-xs text-dark-muted mt-0.5">
@@ -225,6 +422,15 @@ export default function AdminPanel({ onBackToSite }) {
             >
               <RefreshCw className={`w-3.5 h-3.5 text-brand-primary ${loading ? 'animate-spin' : ''}`} />
               <span>Yenile</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-100 shadow-warm-sm transition-all cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Çıkış Yap</span>
             </button>
           </div>
         </div>

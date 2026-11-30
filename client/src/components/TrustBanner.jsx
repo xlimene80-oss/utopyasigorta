@@ -1,40 +1,72 @@
 import React from 'react';
 import { Award, Users, CalendarCheck, Zap } from 'lucide-react';
+import { siteConfig } from '../config/site';
 
 export default function TrustBanner() {
-  const trustBadges = [
-    {
+  const rawBadges = [];
+
+  // Badge 1: Yetkili Acente (Only if levha no or saik status is present)
+  if (siteConfig.credentials?.seddkLevhaNo || siteConfig.credentials?.saikStatus) {
+    rawBadges.push({
       icon: Award,
       title: 'Yetkili Sigorta Acentesi',
-      desc: 'SEDDK & TOBB Levha Kayıtlı Resmi Acente',
+      desc: siteConfig.credentials.seddkLevhaNo
+        ? `SEDDK Levha No: ${siteConfig.credentials.seddkLevhaNo}`
+        : siteConfig.credentials.saikStatus,
       badgeColor: 'text-brand-primary bg-brand-primary-light',
-    },
-    {
+    });
+  }
+
+  // Badge 2: Müşteri Sayısı (Only if customerCount is present and non-empty)
+  if (siteConfig.stats?.customerCount) {
+    rawBadges.push({
       icon: Users,
-      title: '14.500+ Mutlu Müşteri',
+      title: `${siteConfig.stats.customerCount} ${siteConfig.stats.customerLabel || 'Mutlu Müşteri'}`,
       desc: 'Bireysel ve kurumsal güvenilir danışmanlık',
       badgeColor: 'text-brand-accent bg-brand-accent-light',
-    },
-    {
+    });
+  }
+
+  // Badge 3: Tecrübe Yılı (Only if experienceYears is present and non-empty)
+  if (siteConfig.stats?.experienceYears) {
+    rawBadges.push({
       icon: CalendarCheck,
-      title: '16 Yıllık Tecrübe',
-      desc: '2008 yılından bu yana kesintisiz hizmet',
+      title: siteConfig.stats.experienceYears,
+      desc: siteConfig.stats.experienceDesc || 'Kesintisiz profesyonel hizmet',
       badgeColor: 'text-brand-primary bg-brand-primary-light',
-    },
-    {
+    });
+  }
+
+  // Badge 4: Hızlı Dönüş (Only if quickResponseTime is present and non-empty)
+  if (siteConfig.stats?.quickResponseTime) {
+    rawBadges.push({
       icon: Zap,
-      title: '5 Dakikada Hızlı Dönüş',
+      title: siteConfig.stats.quickResponseTime,
       desc: 'Bekletmeden en avantajlı karşılaştırmalar',
       badgeColor: 'text-brand-accent bg-brand-accent-light',
-    },
-  ];
+    });
+  }
+
+  // If no badges are available, do not render the banner
+  if (rawBadges.length === 0) {
+    return null;
+  }
+
+  const gridColsClass =
+    rawBadges.length === 1
+      ? 'grid-cols-1'
+      : rawBadges.length === 2
+      ? 'grid-cols-1 sm:grid-cols-2'
+      : rawBadges.length === 3
+      ? 'grid-cols-1 sm:grid-cols-3'
+      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
 
   return (
     <div className="w-full pb-12 sm:pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-surface-white rounded-2xl md:rounded-3xl border border-border-subtle p-4 sm:p-6 lg:p-8 shadow-warm-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 divide-y sm:divide-y-0 lg:divide-x divide-border-subtle/80">
-            {trustBadges.map((badge, idx) => {
+          <div className={`grid ${gridColsClass} gap-6 lg:gap-8 divide-y sm:divide-y-0 lg:divide-x divide-border-subtle/80`}>
+            {rawBadges.map((badge, idx) => {
               const Icon = badge.icon;
               return (
                 <div

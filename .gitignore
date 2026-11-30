@@ -26,6 +26,8 @@ lerna-debug.log*
 .temp-*/
 *.png
 test-*.js
+*.db
+server/data/*.db
 .vscode/*
 !.vscode/extensions.json
 .idea

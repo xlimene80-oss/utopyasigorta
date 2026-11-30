@@ -1,8 +1,12 @@
 import React from 'react';
 import { ShieldCheck, HeartHandshake, PhoneCall, Check } from 'lucide-react';
 import QuickQuoteForm from './QuickQuoteForm';
+import { siteConfig } from '../config/site';
 
 export default function Hero() {
+  const hasSubTagline = Boolean(siteConfig.agency?.subTagline);
+  const hasPromise = Boolean(siteConfig.agency?.quotePromise);
+
   return (
     <section className="relative overflow-hidden pt-8 pb-14 md:pt-14 md:pb-20 lg:pt-18 lg:pb-24">
       {/* Soft Abstract Background Elements (No photos, pure soft organic warmth) */}
@@ -43,10 +47,12 @@ export default function Hero() {
           {/* Left Column: Heading, Subtext, Trust Points */}
           <div className="lg:col-span-6 xl:col-span-7 space-y-6 text-left">
             {/* Soft badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-white border border-border-subtle shadow-warm-sm text-xs font-semibold text-brand-primary">
-              <span className="w-2 h-2 rounded-full bg-brand-accent animate-pulse" />
-              <span>Ailenizin ve Emeğinizin Güvenli Limanı</span>
-            </div>
+            {hasSubTagline && (
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-white border border-border-subtle shadow-warm-sm text-xs font-semibold text-brand-primary">
+                <span className="w-2 h-2 rounded-full bg-brand-accent animate-pulse" />
+                <span>{siteConfig.agency.subTagline}</span>
+              </div>
+            )}
 
             {/* Serif Heading */}
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-bold tracking-tight text-dark leading-[1.15]">
@@ -73,7 +79,7 @@ export default function Hero() {
 
             {/* Subtext */}
             <p className="text-base sm:text-lg text-dark-muted max-w-xl leading-relaxed font-normal">
-              Küçük yazılar ve karmaşık şartlar yok. Ütopya Sigorta ile ihtiyacınıza en uygun poliçeyi Türkiye'nin lider sigorta şirketlerinden karşılaştırıyor, bütçenizi koruyarak en doğru güvenceyi sunuyoruz.
+              Küçük yazılar ve karmaşık şartlar yok. {siteConfig.agency?.name || 'Ütopya Sigorta'} ile ihtiyacınıza en uygun poliçeyi Türkiye'nin lider sigorta şirketlerinden karşılaştırıyor, bütçenizi koruyarak en doğru güvenceyi sunuyoruz.
             </p>
 
             {/* Micro value props with friendly line icons */}
@@ -107,20 +113,20 @@ export default function Hero() {
               </div>
             </div>
 
-            {/* Warm Agency Note */}
-            <div className="pt-3 flex items-center gap-3 text-xs text-dark-muted">
-              <div className="flex -space-x-1.5 overflow-hidden">
-                <div className="inline-block h-7 w-7 rounded-full bg-brand-primary/10 border border-surface-white flex items-center justify-center text-brand-primary text-[10px] font-bold">
-                  ÜS
+            {/* Warm Agency Note (Shown only if quotePromise is non-empty) */}
+            {hasPromise && (
+              <div className="pt-3 flex items-center gap-3 text-xs text-dark-muted">
+                <div className="flex -space-x-1.5 overflow-hidden">
+                  <div className="inline-block h-7 w-7 rounded-full bg-brand-primary/10 border border-surface-white flex items-center justify-center text-brand-primary text-[10px] font-bold">
+                    ÜS
+                  </div>
+                  <div className="inline-block h-7 w-7 rounded-full bg-brand-accent/15 border border-surface-white flex items-center justify-center text-brand-accent text-[10px] font-bold">
+                    7/24
+                  </div>
                 </div>
-                <div className="inline-block h-7 w-7 rounded-full bg-brand-accent/15 border border-surface-white flex items-center justify-center text-brand-accent text-[10px] font-bold">
-                  7/24
-                </div>
+                <span>"{siteConfig.agency.quotePromise}"</span>
               </div>
-              <span>
-                "Bizim için her poliçe, komşumuza verdiğimiz bir sözdür."
-              </span>
-            </div>
+            )}
           </div>
 
           {/* Right Column: Tabbed Quick Quote Form */}

@@ -10,6 +10,7 @@ import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import AdvisorWidget from './components/AdvisorWidget';
 import AdminPanel from './components/AdminPanel';
+import { siteConfig } from './config/site';
 
 export default function App() {
   const [view, setView] = useState('site');
@@ -39,6 +40,9 @@ export default function App() {
     );
   }
 
+  const hasPhone = Boolean(siteConfig.contact?.phone);
+  const phoneRaw = siteConfig.contact?.phoneRaw || siteConfig.contact?.phone?.replace(/\D/g, '');
+
   return (
     <div className="min-h-screen bg-cream text-dark flex flex-col selection:bg-brand-primary-light selection:text-brand-primary overflow-x-hidden relative">
       {/* Top utility alert/announcement bar */}
@@ -46,13 +50,17 @@ export default function App() {
         <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
           <span className="w-1.5 h-1.5 rounded-full bg-brand-primary" />
           <span>Yetkili Sigorta Acentesi • 25+ Şirketten En Uygun Teklif Garantisi</span>
-          <span className="hidden sm:inline mx-1.5 text-border-subtle">|</span>
-          <a
-            href="tel:08503088899"
-            className="text-brand-primary font-semibold hover:underline"
-          >
-            Bizi arayın: 0850 308 88 99
-          </a>
+          {hasPhone && (
+            <>
+              <span className="hidden sm:inline mx-1.5 text-border-subtle">|</span>
+              <a
+                href={`tel:${phoneRaw}`}
+                className="text-brand-primary font-semibold hover:underline"
+              >
+                Bizi arayın: {siteConfig.contact.phone}
+              </a>
+            </>
+          )}
         </span>
       </div>
 
