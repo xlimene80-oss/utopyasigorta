@@ -1,7 +1,7 @@
 {
   "name": "Ütopya Sigorta",
   "short_name": "Ütopya",
-  "description": "Ütopya Sigorta - Ailenizin ve Geleceğinizin Güvenli Limanı. 25+ şirketten en uygun teklif karşılaştırması.",
+  "description": "Ütopya Sigorta - Allianz Sigorta Yetkili Acentesi olarak uzman sigortacılık ve danışmanlık hizmeti.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

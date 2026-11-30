@@ -9,8 +9,11 @@ import {
   ArrowRight
 } from 'lucide-react';
 import Card from './ui/Card';
+import { siteConfig } from '../config/site';
 
 export default function WhyUtopyaSection() {
+  const phoneRaw = siteConfig.contact?.phoneRaw || '+905326813741';
+
   const pillars = [
     {
       icon: UserCheck,
@@ -23,11 +26,11 @@ export default function WhyUtopyaSection() {
     },
     {
       icon: Scale,
-      title: '25+ Şirketten Tarafsız Karşılaştırma',
-      subtitle: 'Tek şirkete bağımlılık yok',
+      title: 'İhtiyacınıza Özel Doğru Teminat',
+      subtitle: 'Gereksiz prim ve eksik kloz yok',
       description:
-        'Belirli bir sigorta şirketinin değil, doğrudan sizin tarafınızdayız. En iyi fiyatı, en geniş kapsamlı klozlarla eşleştirip sunarız.',
-      tag: 'Tam Bağımsızlık',
+        'Ezbere paketler yerine sadece ihtiyacınız olan teminatları belirleriz. En avantajlı primle en geniş koruma kalkanını oluştururuz.',
+      tag: 'Uzman Danışmanlık',
       accentColor: 'text-brand-primary bg-brand-primary-light border-brand-primary/20',
     },
     {
@@ -65,8 +68,7 @@ export default function WhyUtopyaSection() {
               <span>Acente Farkımız</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-dark tracking-tight leading-tight">
-              Neden 14.500+ Aile{' '}
-              <span className="text-brand-primary">Ütopya Sigorta</span>’yı Seçti?
+              Neden <span className="text-brand-primary">Ütopya Sigorta</span> Danışmanlığını Seçmelisiniz?
             </h2>
           </div>
           <p className="text-sm sm:text-base text-dark-muted max-w-md leading-relaxed">
@@ -134,7 +136,7 @@ export default function WhyUtopyaSection() {
           </div>
 
           <a
-            href="tel:08503088899"
+            href={`tel:${phoneRaw}`}
             className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-brand-primary text-white font-semibold text-sm hover:bg-brand-primary-hover shadow-warm-sm transition-all duration-200 cursor-pointer"
           >
             <span>Danışmanımızla Görüşün</span>

@@ -2,33 +2,37 @@
  * Ütopya Sigorta - Merkezi Firma ve Site Yapılandırması
  * 
  * KRİTİK KURAL: Değeri boş ("" veya null veya []) olan alanlar sitede HİÇ gösterilmez.
- * Aşağıdaki placeholder değerler gerçek acente bilgileri geldikçe güncellenmelidir.
+ * Doğrulanmamış veya henüz gelmemiş bilgiler (SEDDK levha no, müşteri yorumları,
+ * tecrübe yılı vb.) boş bırakılmış olup sitede gizlenmektedir.
  */
 
 export const siteConfig = {
-  // Acente Temel Bilgileri
+  // Acente Temel ve Resmi Bilgileri
   agency: {
     name: 'Ütopya Sigorta',
+    legalName: 'ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD.ŞTİ.',
     shortName: 'Ütopya',
     tagline: 'Acente & Danışmanlık',
     subTagline: 'Ailenizin ve Emeğinizin Güvenli Limanı',
     quotePromise: 'Bizim için her poliçe, komşumuza verdiğimiz bir sözdür.',
+    authorizedAgency: 'Allianz Sigorta Yetkili Acentesi',
+    authorizedAgencyNotice: 'Allianz Sigorta Yetkili Acentesi',
   },
 
-  // İletişim Bilgileri
+  // İletişim Bilgileri (Gaziantep Şehitkamil Ofisi)
   contact: {
-    // TODO: Gerçek acente müşteri hattı ile güncellenecek
-    phone: '0850 308 88 99',
-    phoneRaw: '08503088899',
-
-    // TODO: Gerçek acente WhatsApp iletişim numarası ile güncellenecek (ülke kodu dahil, boşluksuz)
-    whatsapp: '908503088899',
-
-    // TODO: Gerçek acente resmi e-posta adresi ile güncellenecek
-    email: 'bilgi@utopyasigorta.com',
-
-    // TODO: Gerçek acente fiziki ofis adresi ile güncellenecek
-    address: 'Bağdat Cad. No: 142/4 Kadıköy, İstanbul',
+    phone: '0532 681 37 41',
+    phoneRaw: '+905326813741',
+    whatsapp: '905326813741',
+    email: 'info@utopyasigorta.com',
+    address: 'Mücahitler Mah. 52083. Sokak, Yasem İş Merkezi No:42 D:219, Şehitkamil / Gaziantep 27090',
+    city: 'Gaziantep',
+    district: 'Şehitkamil',
+    coordinates: {
+      lat: 37.07461,
+      lng: 37.36733,
+    },
+    mapsUrl: 'https://www.google.com/maps?q=37.07461,37.36733',
 
     // WhatsApp varsayılan başlangıç mesajı
     whatsappDefaultMessage:
@@ -37,104 +41,53 @@ export const siteConfig = {
 
   // Çalışma Saatleri
   workingHours: {
-    // TODO: Gerçek çalışma gün ve saatleri ile güncellenecek
-    weekday: 'Hafta İçi: 09:00 - 18:30',
-    saturday: 'Cumartesi: 09:30 - 14:00',
-    emergency: '7/24 Kesintisiz Hasar Hattı Aktif',
+    weekday: 'Pazartesi - Cumartesi: 08:00 - 18:00',
+    saturday: 'Pazartesi - Cumartesi: 08:00 - 18:00',
+    sunday: 'Pazar: Kapalı',
+    schedule: 'Pazartesi - Cumartesi 08:00 - 18:00, Pazar kapalı',
+    emergency: '7/24 Kesintisiz Hasar Danışmanlığı',
   },
 
   // Resmi Levha ve Yetki Bilgileri
-  // DİKKAT: Boş bırakılırsa ("") sitede levha no kutuları ve etiketleri otomatik olarak gizlenir.
+  // DİKKAT: Henüz gelmediği için boş bırakıldı (TODO). Sitede sahte levha no gösterilmez.
   credentials: {
-    // TODO: Gerçek T.C. SEDDK Levha Numarası ile güncellenecek. Örn: 'G08512-4412'
-    seddkLevhaNo: 'G08512-4412',
+    // TODO: Gerçek T.C. SEDDK Levha Numarası resmi olarak gelince buraya yazılacak.
+    seddkLevhaNo: '',
 
-    // TODO: TOBB SAİK kayıt durumu metni
-    saikStatus: 'TOBB Sigorta Acenteleri İcra Komitesi (SAİK) Kayıtlı',
+    // TODO: TOBB SAİK kayıt numarası resmi olarak teyit edilince eklenecek.
+    saikStatus: '',
+
+    // Allianz Sigorta Yetkili Acenteliği
+    allianzAgency: 'Allianz Sigorta Yetkili Acentesi',
   },
 
   // Güven ve İstatistik Metrikleri
-  // DİKKAT: Boş bırakılan metrikler sitedeki rozetlerde gösterilmez.
+  // DİKKAT: Değeri doğrulanmadığı için şimdilik boş bırakıldı ve sitede GİZLENDİ.
   stats: {
-    // TODO: Gerçek acente müşteri portföy sayısı ile güncellenecek
-    customerCount: '14.500+',
-    customerLabel: 'Mutlu Müşteri & Aile',
+    // TODO: Doğrulanmış müşteri portföy sayısı netleşince eklenecek (Şimdilik gizli)
+    customerCount: '',
+    customerLabel: '',
 
-    // TODO: Gerçek acente faaliyet yılı ile güncellenecek
-    experienceYears: '16 Yıllık Tecrübe',
-    experienceDesc: '2008 yılından bu yana kesintisiz hizmet',
+    // TODO: Acentenin tescilli faaliyet yılı netleşince eklenecek (Şimdilik gizli)
+    experienceYears: '',
+    experienceDesc: '',
 
-    // TODO: Gerçek müşteri memnuniyet puanı ile güncellenecek (Boşsa puan çubuğu gizlenir)
-    rating: '4.9 / 5.0',
+    // TODO: Doğrulanmış müşteri memnuniyet puanı netleşince eklenecek (Şimdilik gizli)
+    rating: '',
 
-    // TODO: Gerçek yenileme sadakat oranı
-    renewalLoyaltyRate: '%98',
+    // TODO: Sadakat oranı
+    renewalLoyaltyRate: '',
 
-    // TODO: Ortalama teklif dönüş süresi taahhüdü
-    quickResponseTime: '5 Dakikada Hızlı Dönüş',
+    // Hızlı dönüş taahhüdü
+    quickResponseTime: 'Hızlı ve Güvenilir Danışmanlık',
   },
 
   // Anlaşmalı Sigorta Şirketleri
-  // DİKKAT: Dizi boş bırakılırsa ([]) veya boş string verilirse iş ortağı şeridi render edilmez.
-  partnerCompanies: [
-    // TODO: Acentenin yetkili olduğu gerçek sigorta şirketleri listesi ile güncellenecek
-    'Anadolu Sigorta',
-    'Allianz Sigorta',
-    'Axa Sigorta',
-    'AkSigorta',
-    'Türkiye Sigorta',
-    'Sompo Sigorta',
-    'HDI Sigorta',
-    'Ray Sigorta',
-    'Doğa Sigorta',
-    'Neova Sigorta',
-    'Quick Sigorta',
-    'Koru Sigorta',
-  ],
+  // DİKKAT: Doğrulanmadığı için şimdilik boş dizi ([]). Şirket şeritleri render edilmez.
+  // Acente doğrudan Allianz Sigorta Yetkili Acentesi olarak hizmet vermektedir.
+  partnerCompanies: [],
 
   // Müşteri Yorumları (Sosyal Kanıt)
-  // DİKKAT: Dizi boş bırakılırsa ([]) yorumlar bölümü sitede hiç gösterilmez.
-  testimonials: [
-    // TODO: Gerçek müşteri izinli referansları ile güncellenecek
-    {
-      id: 1,
-      name: 'Selim Taşkın',
-      role: 'Kadıköy Esnafı (Kafe İşletmecisi)',
-      product: 'İşyeri Paketi & Kasko',
-      stars: 5,
-      comment:
-        'Geçen kış üst katımızdaki su tesisatı patladığında telaşla Ütopya Sigorta’yı aradım. "Selim Bey siz sakin olun, fotoğrafları WhatsApp’tan yollayın, ekspere biz ulaşıyoruz" dediler. 4 gün içinde tüm hasar tazminatımız hesabımıza yattı. İnternet butonundan alsaydım muhatap bulamazdım.',
-      year: '3 yıldır müşterimiz',
-    },
-    {
-      id: 2,
-      name: 'Merve & Burak Demir',
-      role: 'İki Çocuklu Aile',
-      product: 'Tamamlayıcı Sağlık (TSS)',
-      stars: 5,
-      comment:
-        'İki küçük çocuğumuz için tamamlayıcı sağlık araştırıyorduk. Her şirket farklı şeyler söylüyordu. Ütopya temsilcimiz oturdu; hangi hastanede geçerli, hangi tahliller limitsiz, bekleme süreleri var mı tek tek anlattı. Gerçekten ailemizin acentesi gibi hissettiriyorlar.',
-      year: '2 yıldır müşterimiz',
-    },
-    {
-      id: 3,
-      name: 'Hakan Karaca',
-      role: 'Yazılım Danışmanı',
-      product: 'Genişletilmiş Kasko & Limitsiz İMM',
-      stars: 5,
-      comment:
-        'Trafikte çok pahalı bir araçla maddi hasarlı bir sürtüşme yaşadım. O gün acentemin beni uyararak poliçeme eklettiği "Limitsiz İMM" klozunun hayat kurtardığını gördüm. Beni yüzbinlerce liralık bir tazminat yükünden korudular. Asla başka yerden sigorta yaptırmam.',
-      year: '5 yıldır müşterimiz',
-    },
-    {
-      id: 4,
-      name: 'Ayten Öğretmen',
-      role: 'Emekli Lise Öğretmeni',
-      product: 'Konut & DASK',
-      stars: 5,
-      comment:
-        'Her yıl poliçemin bitişine 10 gün kala beni telefonla arayıp hatırlatırlar. Hiçbir zaman en pahalısını satmaya çalışmadılar; 3 farklı şirketin fiyatını önüme koyup artısını eksisini söylerler. Ne zaman arasam aynı güler yüzlü sesle karşılanmak paha biçilemez.',
-      year: '7 yıldır müşterimiz',
-    },
-  ],
+  // DİKKAT: İzinli gerçek müşteri referansları gelene kadar boş dizi ([]). Bölüm sitede render edilmez.
+  testimonials: [],
 };

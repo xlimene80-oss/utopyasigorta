@@ -79,7 +79,7 @@ export default function Hero() {
 
             {/* Subtext */}
             <p className="text-base sm:text-lg text-dark-muted max-w-xl leading-relaxed font-normal">
-              Küçük yazılar ve karmaşık şartlar yok. {siteConfig.agency?.name || 'Ütopya Sigorta'} ile ihtiyacınıza en uygun poliçeyi Türkiye'nin lider sigorta şirketlerinden karşılaştırıyor, bütçenizi koruyarak en doğru güvenceyi sunuyoruz.
+              Küçük yazılar ve karmaşık şartlar yok. {siteConfig.agency?.name || 'Ütopya Sigorta'} ile ihtiyacınıza en uygun poliçeyi {siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'} güvencesiyle hazırlıyor, bütçenizi koruyarak en doğru teminatları sunuyoruz.
             </p>
 
             {/* Micro value props with friendly line icons */}
@@ -88,7 +88,7 @@ export default function Hero() {
                 <div className="w-6 h-6 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary shrink-0">
                   <Check className="w-3.5 h-3.5 stroke-[3]" />
                 </div>
-                <span>25+ Anlaşmalı Sigorta Şirketi</span>
+                <span>{siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'}</span>
               </div>
 
               <div className="flex items-center gap-2.5 text-sm text-dark font-medium bg-surface-white/70 backdrop-blur-xs p-2.5 rounded-xl border border-border-subtle">

@@ -1,23 +1,23 @@
 import React from 'react';
-import { Award, Users, CalendarCheck, Zap } from 'lucide-react';
+import { Award, ShieldCheck, Zap, MapPin, Users, CalendarCheck } from 'lucide-react';
 import { siteConfig } from '../config/site';
 
 export default function TrustBanner() {
   const rawBadges = [];
 
-  // Badge 1: Yetkili Acente (Only if levha no or saik status is present)
-  if (siteConfig.credentials?.seddkLevhaNo || siteConfig.credentials?.saikStatus) {
+  // Badge 1: Allianz Sigorta Yetkili Acentesi
+  if (siteConfig.agency?.authorizedAgency || siteConfig.credentials?.seddkLevhaNo) {
     rawBadges.push({
       icon: Award,
-      title: 'Yetkili Sigorta Acentesi',
-      desc: siteConfig.credentials.seddkLevhaNo
+      title: siteConfig.agency?.authorizedAgency || 'Yetkili Sigorta Acentesi',
+      desc: siteConfig.credentials?.seddkLevhaNo
         ? `SEDDK Levha No: ${siteConfig.credentials.seddkLevhaNo}`
-        : siteConfig.credentials.saikStatus,
+        : 'Allianz güvencesiyle uzman acentelik hizmeti',
       badgeColor: 'text-brand-primary bg-brand-primary-light',
     });
   }
 
-  // Badge 2: Müşteri Sayısı (Only if customerCount is present and non-empty)
+  // Badge 2: Müşteri Sayısı (Sadece doğrulanmış veri varsa gösterilir)
   if (siteConfig.stats?.customerCount) {
     rawBadges.push({
       icon: Users,
@@ -27,7 +27,7 @@ export default function TrustBanner() {
     });
   }
 
-  // Badge 3: Tecrübe Yılı (Only if experienceYears is present and non-empty)
+  // Badge 3: Tecrübe Yılı (Sadece doğrulanmış veri varsa gösterilir)
   if (siteConfig.stats?.experienceYears) {
     rawBadges.push({
       icon: CalendarCheck,
@@ -37,17 +37,34 @@ export default function TrustBanner() {
     });
   }
 
-  // Badge 4: Hızlı Dönüş (Only if quickResponseTime is present and non-empty)
+  // Badge 4: Hasar Anında Birebir Destek
+  rawBadges.push({
+    icon: ShieldCheck,
+    title: 'Hasar Anında Birebir Destek',
+    desc: 'Dosya takibi, eksper ve çekici sürecinde yanınızdayız',
+    badgeColor: 'text-brand-primary bg-brand-primary-light',
+  });
+
+  // Badge 5: Hızlı ve Güvenilir Danışmanlık
   if (siteConfig.stats?.quickResponseTime) {
     rawBadges.push({
       icon: Zap,
       title: siteConfig.stats.quickResponseTime,
-      desc: 'Bekletmeden en avantajlı karşılaştırmalar',
+      desc: 'İhtiyacınıza en uygun poliçe ve doğru teminatlar',
       badgeColor: 'text-brand-primary bg-brand-primary-light',
     });
   }
 
-  // If no badges are available, do not render the banner
+  // Badge 6: Yerel & Ulaşılabilir Ofis
+  if (siteConfig.contact?.city) {
+    rawBadges.push({
+      icon: MapPin,
+      title: `${siteConfig.contact.city} / ${siteConfig.contact.district || 'Şehitkamil'}`,
+      desc: 'Ofisimizde yüz yüze veya telefonla anında danışmanlık',
+      badgeColor: 'text-brand-primary bg-brand-primary-light',
+    });
+  }
+
   if (rawBadges.length === 0) {
     return null;
   }

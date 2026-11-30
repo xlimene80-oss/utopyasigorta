@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
 import { ChevronDown, HelpCircle, PhoneCall, MessageCircle } from 'lucide-react';
 import Card from './ui/Card';
+import { siteConfig } from '../config/site';
 
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
+  const phone = siteConfig.contact?.phone || '0532 681 37 41';
+  const phoneRaw = siteConfig.contact?.phoneRaw || '+905326813741';
+
   const faqs = [
     {
       q: 'Acenteden sigorta yaptırmak, internetten veya şirketten doğrudan almaktan daha mı pahalı?',
-      a: 'Kesinlikle hayır! Sigorta primleri şirketlerin taban/tavan tarifelerine göre belirlenir. Acentemiz 25+ şirketin sistemine doğrudan entegre olarak aynı veya daha avantajlı kampanyalı fiyatı çıkarır. Üstelik bir çağrı merkezinde dakikalarca beklemeden; hasar anında, poliçe değişikliğinde ve yenilemelerde tüm birebir uzman danışmanlık hizmetini size tamamen ücretsiz sunarız.',
+      a: 'Kesinlikle hayır! Sigorta primleri şirketlerin taban/tavan tarifelerine göre belirlenir. Acentemiz Allianz Sigorta yetkili acentesi olarak doğrudan sistem üzerinden aynı veya daha avantajlı fiyatları çıkarır. Üstelik bir çağrı merkezinde dakikalarca beklemeden; hasar anında, poliçe değişikliğinde ve yenilemelerde tüm birebir uzman danışmanlık hizmetini size tamamen ücretsiz sunarız.',
     },
     {
       q: 'Kaza, yangın veya hasar anında ilk olarak kimi aramam gerekiyor?',
-      a: 'İlk olarak can güvenliğinizi sağlayıp tutanağınızı tutun. Ardından 7/24 kesintisiz hizmet veren Ütopya Sigorta hasar destek hattımızı (0850 308 88 99) arayabilir veya fotoğrafları doğrudan acente hattımıza WhatsApp’tan gönderebilirsiniz. Temsilciniz çekici yönlendirmesini yapar, yetkili servis koordinasyonunu sağlar ve eksper dosyanızı sizin yerinize açıp takip eder.',
+      a: `İlk olarak can güvenliğinizi sağlayıp tutanağınızı tutun. Ardından kesintisiz hizmet veren Ütopya Sigorta hasar destek hattımızı (${phone}) arayabilir veya fotoğrafları doğrudan acente hattımıza WhatsApp’tan gönderebilirsiniz. Temsilciniz çekici yönlendirmesini yapar, yetkili servis koordinasyonunu sağlar ve eksper dosyanızı sizin yerinize açıp takip eder.`,
     },
     {
       q: 'Tamamlayıcı Sağlık Sigortası (TSS) ile Özel Sağlık Sigortası (ÖSS) arasındaki fark nedir?',
@@ -20,7 +24,7 @@ export default function FaqSection() {
     },
     {
       q: 'Poliçemin yenileme tarihi geldiğinde beni önceden bilgilendiriyor musunuz?',
-      a: 'Evet, en büyük taahhüdümüz budur. Poliçenizin bitimine 15 gün kala danışmanınız 25+ şirketin güncel fiyatlarını tarar, hasarsızlık kademenizi korur ve sizin için en avantajlı 3 teklifi hazırlar. Böylece gecikme zammı ödemez, zamansız mağduriyet yaşamazsınız.',
+      a: 'Evet, en büyük taahhüdümüz budur. Poliçenizin bitimine 15 gün kala danışmanınız güncel fiyat ve teminatları tarar, hasarsızlık kademenizi korur ve sizin için en avantajlı teklifi hazırlar. Böylece gecikme zammı ödemez, zamansız mağduriyet yaşamazsınız.',
     },
     {
       q: 'Ödemelerde taksit imkanı var mı? Hangi kartlar geçerli?',
@@ -110,11 +114,11 @@ export default function FaqSection() {
             </p>
           </div>
           <a
-            href="tel:08503088899"
+            href={`tel:${phoneRaw}`}
             className="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-surface-white border border-border-subtle text-xs font-bold text-dark hover:text-brand-primary hover:border-brand-primary/40 shadow-warm-sm transition-all"
           >
             <PhoneCall className="w-3.5 h-3.5 text-brand-primary" />
-            <span>0850 308 88 99</span>
+            <span>{phone}</span>
           </a>
         </div>
       </div>

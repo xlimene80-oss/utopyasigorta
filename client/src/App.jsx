@@ -6,6 +6,7 @@ import ProductsSection from './components/ProductsSection';
 import WhyUtopyaSection from './components/WhyUtopyaSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import FaqSection from './components/FaqSection';
+import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import AdvisorWidget from './components/AdvisorWidget';
@@ -49,7 +50,7 @@ export default function App() {
       <div className="bg-surface-soft border-b border-border-subtle py-2 px-4 text-center text-xs text-dark-muted font-medium">
         <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
           <span className="w-1.5 h-1.5 rounded-full bg-brand-primary" />
-          <span>Yetkili Sigorta Acentesi • 25+ Şirketten En Uygun Teklif Garantisi</span>
+          <span>{siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'} • Kişiye ve İhtiyaca Özel Sigorta Danışmanlığı</span>
           {hasPhone && (
             <>
               <span className="hidden sm:inline mx-1.5 text-border-subtle">|</span>
@@ -86,9 +87,12 @@ export default function App() {
 
         {/* 6. Frequently Asked Questions (Interactive Accordion) */}
         <FaqSection />
+
+        {/* 7. Contact & Office Section */}
+        <ContactSection />
       </main>
 
-      {/* 7. Comprehensive Warm Footer with Admin Access Link */}
+      {/* 8. Comprehensive Warm Footer with Admin Access Link */}
       <Footer
         onOpenAdmin={() => {
           window.location.hash = '#/admin';

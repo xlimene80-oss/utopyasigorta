@@ -8,7 +8,8 @@ import {
   Heart,
   ArrowUp,
   FileText,
-  Lock
+  Lock,
+  Building2
 } from 'lucide-react';
 import { siteConfig } from '../config/site';
 
@@ -25,17 +26,21 @@ export default function Footer({ onOpenAdmin }) {
   const hasEmail = Boolean(siteConfig.contact?.email);
   const hasAddress = Boolean(siteConfig.contact?.address);
 
-  const hasLevha = Boolean(siteConfig.credentials?.seddkLevhaNo);
-  const hasSaik = Boolean(siteConfig.credentials?.saikStatus);
+  // SEDDK Levha No: Yalnızca doluysa gösterilir, sahte numara kesinlikle basılmaz.
+  const hasLevha = Boolean(siteConfig.credentials?.seddkLevhaNo && siteConfig.credentials.seddkLevhaNo.trim() !== '');
+  const hasSaik = Boolean(siteConfig.credentials?.saikStatus && siteConfig.credentials.saikStatus.trim() !== '');
   const hasCredentials = hasLevha || hasSaik;
 
   const hasWeekday = Boolean(siteConfig.workingHours?.weekday);
   const hasSaturday = Boolean(siteConfig.workingHours?.saturday);
+  const hasSunday = Boolean(siteConfig.workingHours?.sunday);
   const hasEmergency = Boolean(siteConfig.workingHours?.emergency);
-  const hasWorkingHours = hasWeekday || hasSaturday || hasEmergency;
+  const hasWorkingHours = hasWeekday || hasSaturday || hasSunday || hasEmergency;
+
+  const legalTitle = siteConfig.agency?.legalName || 'ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD.ŞTİ.';
 
   return (
-    <footer id="iletisim" className="bg-surface-white border-t border-border-subtle pt-14 pb-10 text-dark">
+    <footer className="bg-surface-white border-t border-border-subtle pt-14 pb-10 text-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top: Partner Brands Strip (Rendered ONLY if partnerCompanies is non-empty) */}
         {hasPartners && (
@@ -56,9 +61,9 @@ export default function Footer({ onOpenAdmin }) {
           </div>
         )}
 
-        {/* Middle: 4/5 Columns */}
+        {/* Middle: Grid Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 py-12">
-          {/* Col 1 & 2: Brand & Mission */}
+          {/* Col 1 & 2: Brand, Legal Title & Agency Info */}
           <div className="lg:col-span-2 space-y-4 text-left">
             <a href="#" className="inline-flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-brand-primary-light flex items-center justify-center border border-brand-primary/20 text-brand-primary">
@@ -80,11 +85,22 @@ export default function Footer({ onOpenAdmin }) {
               </div>
             </a>
 
+            {/* Commercial Title & Authorized Agency Badge */}
+            <div className="space-y-1 pt-1">
+              <p className="text-xs font-bold text-dark tracking-wide uppercase">
+                {legalTitle}
+              </p>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-primary-light/70 text-brand-primary text-xs font-semibold border border-brand-primary/20">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>{siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'}</span>
+              </div>
+            </div>
+
             <p className="text-sm text-dark-muted leading-relaxed max-w-sm">
-              Ailenizin, evinizin, sağlığınızın ve emeğinizin güvencesi için karmaşık terimler yerine şeffaf ve samimi çözümler üretiyoruz.
+              Ailenizin, evinizin, sağlığınızın ve emeğinizin güvencesi için karmaşık terimler yerine şeffaf, samimi ve güvenilir çözümler üretiyoruz.
             </p>
 
-            {/* Official Credentials Box (Rendered ONLY if levha or saik info is present) */}
+            {/* Official Credentials Box (Rendered ONLY if levha or saik info is genuinely present) */}
             {hasCredentials && (
               <div className="pt-2 space-y-1 text-xs text-dark-muted/90 bg-cream p-3 rounded-xl border border-border-subtle max-w-sm">
                 <p className="font-semibold text-dark flex items-center gap-1.5">
@@ -151,13 +167,13 @@ export default function Footer({ onOpenAdmin }) {
                 </a>
               </li>
               <li>
-                <a href="#teklif-al" className="hover:text-brand-primary transition-colors">
-                  Hızlı Teklif Karşılaştırma
+                <a href="#iletisim" className="hover:text-brand-primary transition-colors">
+                  İletişim & Ofisimiz
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-brand-primary transition-colors">
-                  Hasar Süreç Rehberi
+                <a href="#teklif-al" className="hover:text-brand-primary transition-colors">
+                  Hızlı Teklif Karşılaştırma
                 </a>
               </li>
               <li>
@@ -168,7 +184,7 @@ export default function Footer({ onOpenAdmin }) {
             </ul>
           </div>
 
-          {/* Col 5: Contact & Hours (Rendered conditionally) */}
+          {/* Col 5: Contact & Hours */}
           <div className="space-y-3 text-left">
             <h4 className="font-serif font-bold text-dark text-base">İletişim & Ulaşım</h4>
             <div className="space-y-2.5 text-xs sm:text-sm text-dark-muted">
@@ -201,7 +217,7 @@ export default function Footer({ onOpenAdmin }) {
                   <div className="w-8 h-8 rounded-lg bg-surface-soft border border-border-subtle flex items-center justify-center text-brand-primary shrink-0 mt-0.5">
                     <MapPin className="w-4 h-4" />
                   </div>
-                  <span>{siteConfig.contact.address}</span>
+                  <span className="leading-snug">{siteConfig.contact.address}</span>
                 </div>
               )}
 
@@ -210,9 +226,9 @@ export default function Footer({ onOpenAdmin }) {
                   <div className="w-8 h-8 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary shrink-0 mt-0.5">
                     <Clock className="w-4 h-4" />
                   </div>
-                  <div className="text-xs">
+                  <div className="text-xs space-y-0.5">
                     {hasWeekday && <p className="font-semibold text-dark">{siteConfig.workingHours.weekday}</p>}
-                    {hasSaturday && <p>{siteConfig.workingHours.saturday}</p>}
+                    {hasSunday && <p className="text-dark-muted">{siteConfig.workingHours.sunday}</p>}
                     {hasEmergency && (
                       <p className="text-brand-primary font-semibold pt-0.5">
                         {siteConfig.workingHours.emergency}
@@ -227,7 +243,7 @@ export default function Footer({ onOpenAdmin }) {
 
         {/* Bottom Strip */}
         <div className="pt-8 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-dark-muted">
-          <p>© {new Date().getFullYear()} {siteConfig.agency?.name || 'Ütopya Sigorta'} Aracılık Hizmetleri Ltd. Şti. Tüm hakları saklıdır.</p>
+          <p>© {new Date().getFullYear()} {legalTitle} Tüm hakları saklıdır.</p>
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <span className="flex items-center gap-1">

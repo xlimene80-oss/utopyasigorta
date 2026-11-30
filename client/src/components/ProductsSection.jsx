@@ -53,7 +53,7 @@ export default function ProductsSection() {
         highlights: [
           'Karşı tarafın araç hasarları ve bedeni zararlarının yasal karşılanması',
           'Kaza tespit tutanağı ve hasar anında 7/24 kesintisiz danışmanlık',
-          'Tavan fiyat garantisi ile 25+ şirketten anında fiyat kıyaslaması',
+          'Tavan fiyat garantisi ve en uygun prim analizi',
           'Mevcut hasarsızlık kademenizin korunması ve aktarımı',
         ],
         agencyTip:
@@ -211,7 +211,7 @@ export default function ProductsSection() {
             Hayatın Her Alanında Tam Kapsamlı Güvence
           </h2>
           <p className="text-sm sm:text-base text-dark-muted leading-relaxed">
-            Standart paketler yerine, yaşam tarzınıza ve bütçenize tam oturan 9 farklı sigorta çözümünü 25+ şirketin teminatlarıyla tek noktada buluşturuyoruz.
+            Standart paketler yerine, yaşam tarzınıza ve bütçenize tam oturan 9 farklı sigorta çözümünü Allianz güvencesi ve uzman danışmanlıkla tek noktada buluşturuyoruz.
           </p>
         </div>
 
@@ -381,7 +381,7 @@ export default function ProductsSection() {
               {/* Bottom Action Footer */}
               <div className="pt-6 mt-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="text-xs text-dark-muted text-center sm:text-left">
-                  <span className="font-semibold text-dark block">Anlaşmalı 25+ Şirket Karşılaştırılır</span>
+                  <span className="font-semibold text-dark block">Allianz Sigorta Yetkili Acentesi</span>
                   <span>En uygun prim ve kapsamlı teminat garantisi</span>
                 </div>
 

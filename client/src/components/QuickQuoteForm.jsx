@@ -278,7 +278,7 @@ export default function QuickQuoteForm() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                 <Input
                   label="İl / İlçe"
-                  placeholder="Örn: İstanbul / Kadıköy"
+                  placeholder="Örn: Gaziantep / Şehitkamil"
                   value={formData.cityDistrict}
                   onChange={(e) => handleInputChange('cityDistrict', e.target.value)}
                 />
