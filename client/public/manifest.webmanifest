@@ -1,0 +1,32 @@
+{
+  "name": "Ütopya Sigorta",
+  "short_name": "Ütopya",
+  "description": "Ütopya Sigorta - Ailenizin ve Geleceğinizin Güvenli Limanı. 25+ şirketten en uygun teklif karşılaştırması.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0E7C66",
+  "background_color": "#FAF6EF",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable-icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

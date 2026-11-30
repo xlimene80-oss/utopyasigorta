@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, Menu, X, ArrowRight, ShieldCheck } from 'lucide-react';
 import Button from './ui/Button';
+import InstallAppButton from './InstallAppButton';
 import { siteConfig } from '../config/site';
 
 export default function Header() {
@@ -81,7 +82,9 @@ export default function Header() {
           </nav>
 
           {/* Desktop Action Buttons */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-4">
+            <InstallAppButton variant="desktop" />
+
             {hasPhone && (
               <a
                 href={`tel:${phoneRaw}`}
@@ -150,6 +153,11 @@ export default function Header() {
           </nav>
 
           <div className="pt-2 flex flex-col gap-3">
+            <InstallAppButton
+              variant="mobile"
+              onAfterClick={() => setMobileMenuOpen(false)}
+            />
+
             {hasPhone && (
               <a
                 href={`tel:${phoneRaw}`}

@@ -148,6 +148,20 @@ app.delete('/api/leads/:id', requireAuth, async (req, res) => {
 
 // Serve Vite static frontend in production
 const clientDistPath = path.join(__dirname, '../client/dist');
+
+// Serve Service Worker with no-cache so updates are immediately picked up
+app.get('/sw.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('Content-Type', 'application/javascript');
+  res.sendFile(path.join(clientDistPath, 'sw.js'));
+});
+
+// Serve web app manifest with correct MIME type
+app.get('/manifest.webmanifest', (req, res) => {
+  res.setHeader('Content-Type', 'application/manifest+json');
+  res.sendFile(path.join(clientDistPath, 'manifest.webmanifest'));
+});
+
 app.use(express.static(clientDistPath));
 
 // Fallback to index.html for SPA routing (Express 5 compatible)

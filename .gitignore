@@ -24,7 +24,7 @@ lerna-debug.log*
 
 # Temporary files
 .temp-*/
-*.png
+screenshot-*.png
 test-*.js
 *.db
 server/data/*.db
