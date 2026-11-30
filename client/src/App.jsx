@@ -11,10 +11,12 @@ import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import AdvisorWidget from './components/AdvisorWidget';
 import AdminPanel from './components/AdminPanel';
+import KvkkModal from './components/KvkkModal';
 import { siteConfig } from './config/site';
 
 export default function App() {
   const [view, setView] = useState('site');
+  const [isKvkkOpen, setIsKvkkOpen] = useState(false);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -24,6 +26,14 @@ export default function App() {
         setView('admin');
       } else {
         setView('site');
+      }
+
+      const isKvkk =
+        window.location.hash === '#/kvkk' ||
+        window.location.hash === '#kvkk' ||
+        window.location.pathname === '/kvkk';
+      if (isKvkk) {
+        setIsKvkkOpen(true);
       }
     };
 
@@ -76,7 +86,7 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1 w-full overflow-x-hidden">
         {/* 1. Hero Section with Left Content & Right Tabbed Quote Form */}
-        <Hero />
+        <Hero onOpenKvkk={() => setIsKvkkOpen(true)} />
 
         {/* 2. Trust Banner with 4 Badges */}
         <TrustBanner />
@@ -103,11 +113,26 @@ export default function App() {
           window.location.hash = '#/admin';
           setView('admin');
         }}
+        onOpenKvkk={() => setIsKvkkOpen(true)}
       />
 
       {/* Floating Interactive Elements: WhatsApp on bottom-left, Advisor Widget on bottom-right */}
       <WhatsAppButton />
-      <AdvisorWidget />
+      <AdvisorWidget onOpenKvkk={() => setIsKvkkOpen(true)} />
+
+      {/* KVKK Aydınlatma Metni Modal */}
+      <KvkkModal
+        isOpen={isKvkkOpen}
+        onClose={() => {
+          setIsKvkkOpen(false);
+          if (window.location.hash.includes('kvkk')) {
+            window.location.hash = '';
+          }
+          if (window.location.pathname === '/kvkk') {
+            window.history.pushState(null, '', '/');
+          }
+        }}
+      />
     </div>
   );
 }

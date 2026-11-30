@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { siteConfig } from '../config/site';
 
-export default function Footer({ onOpenAdmin }) {
+export default function Footer({ onOpenAdmin, onOpenKvkk }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -177,9 +177,13 @@ export default function Footer({ onOpenAdmin }) {
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-brand-primary transition-colors">
+                <button
+                  type="button"
+                  onClick={onOpenKvkk}
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                >
                   KVKK Aydınlatma Metni
-                </a>
+                </button>
               </li>
             </ul>
           </div>

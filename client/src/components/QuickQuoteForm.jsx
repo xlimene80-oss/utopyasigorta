@@ -14,7 +14,7 @@ import Card from './ui/Card';
 import Input from './ui/Input';
 import Button from './ui/Button';
 
-export default function QuickQuoteForm() {
+export default function QuickQuoteForm({ onOpenKvkk }) {
   const [activeTab, setActiveTab] = useState('kasko');
   const [formData, setFormData] = useState({
     fullName: '',
@@ -124,10 +124,15 @@ export default function QuickQuoteForm() {
             1 Dakikada En Uygun Fiyatı Öğrenin
           </h3>
         </div>
-        <div className="hidden sm:flex items-center gap-1 text-[11px] text-dark-muted bg-surface-white px-2.5 py-1 rounded-full border border-border-subtle">
+        <button
+          type="button"
+          onClick={onOpenKvkk}
+          className="hidden sm:flex items-center gap-1 text-[11px] text-dark-muted hover:text-brand-primary bg-surface-white px-2.5 py-1 rounded-full border border-border-subtle hover:border-brand-primary/30 transition-colors cursor-pointer"
+          title="KVKK Aydınlatma Metnini Görüntüle"
+        >
           <Lock className="w-3 h-3 text-brand-primary" />
           <span>Güvenli & KVKK Uyumlu</span>
-        </div>
+        </button>
       </div>
 
       {/* Tabs */}
@@ -323,7 +328,15 @@ export default function QuickQuoteForm() {
 
             {/* Trust note */}
             <p className="text-[11px] text-center text-dark-muted/80 leading-snug">
-              Ücretsiz danışmanlık • Hiçbir bağlayıcılığı yoktur • Poliçeniz anında e-postanıza gelir
+              Bilgileriniz{' '}
+              <button
+                type="button"
+                onClick={onOpenKvkk}
+                className="underline hover:text-brand-primary cursor-pointer font-medium"
+              >
+                KVKK Aydınlatma Metni
+              </button>
+              'ne uygun işlenir. Ücretsiz ve bağlayıcısız teklif.
             </p>
           </form>
         )}

@@ -3,7 +3,7 @@ import { ShieldCheck, HeartHandshake, PhoneCall, Check } from 'lucide-react';
 import QuickQuoteForm from './QuickQuoteForm';
 import { siteConfig } from '../config/site';
 
-export default function Hero() {
+export default function Hero({ onOpenKvkk }) {
   const hasSubTagline = Boolean(siteConfig.agency?.subTagline);
   const hasPromise = Boolean(siteConfig.agency?.quotePromise);
 
@@ -131,7 +131,7 @@ export default function Hero() {
 
           {/* Right Column: Tabbed Quick Quote Form */}
           <div className="lg:col-span-6 xl:col-span-5 w-full">
-            <QuickQuoteForm />
+            <QuickQuoteForm onOpenKvkk={onOpenKvkk} />
           </div>
         </div>
       </div>

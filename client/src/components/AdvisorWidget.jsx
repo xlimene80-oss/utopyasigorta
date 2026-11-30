@@ -11,7 +11,7 @@ import {
 import Button from './ui/Button';
 import Input from './ui/Input';
 
-export default function AdvisorWidget() {
+export default function AdvisorWidget({ onOpenKvkk }) {
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
@@ -208,8 +208,16 @@ export default function AdvisorWidget() {
                     {loading ? 'Gönderiliyor...' : 'Danışmana İlet'}
                   </Button>
 
-                  <p className="text-[10px] text-center text-dark-muted/70">
-                    Lisanslı uzmanlarımız tarafından yanıtlanır.
+                  <p className="text-[10px] text-center text-dark-muted/70 leading-normal">
+                    Lisanslı uzmanlarımız yanıtlar. Verileriniz{' '}
+                    <button
+                      type="button"
+                      onClick={onOpenKvkk}
+                      className="underline hover:text-brand-primary cursor-pointer font-medium"
+                    >
+                      KVKK Metni
+                    </button>
+                    'ne uygun korunur.
                   </p>
                 </form>
               </div>
