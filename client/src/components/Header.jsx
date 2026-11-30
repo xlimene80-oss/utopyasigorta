@@ -54,7 +54,7 @@ export default function Header() {
             <div className="flex flex-col">
               <span className="font-serif text-2xl font-bold tracking-tight text-dark flex items-center">
                 {siteConfig.agency?.shortName || 'Ütopya'}
-                <span className="text-brand-accent ml-0.5">.</span>
+                <span className="text-brand-primary ml-0.5">.</span>
                 <span className="text-base font-sans font-normal text-dark-muted ml-1.5 opacity-80">
                   Sigorta
                 </span>

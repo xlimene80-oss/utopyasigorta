@@ -67,7 +67,7 @@ export default function Footer({ onOpenAdmin }) {
               <div className="flex flex-col">
                 <span className="font-serif text-2xl font-bold tracking-tight text-dark flex items-center">
                   {siteConfig.agency?.shortName || 'Ütopya'}
-                  <span className="text-brand-accent ml-0.5">.</span>
+                  <span className="text-brand-primary ml-0.5">.</span>
                   <span className="text-base font-sans font-normal text-dark-muted ml-1.5 opacity-80">
                     Sigorta
                   </span>
@@ -214,7 +214,7 @@ export default function Footer({ onOpenAdmin }) {
                     {hasWeekday && <p className="font-semibold text-dark">{siteConfig.workingHours.weekday}</p>}
                     {hasSaturday && <p>{siteConfig.workingHours.saturday}</p>}
                     {hasEmergency && (
-                      <p className="text-brand-accent font-semibold pt-0.5">
+                      <p className="text-brand-primary font-semibold pt-0.5">
                         {siteConfig.workingHours.emergency}
                       </p>
                     )}
@@ -232,7 +232,7 @@ export default function Footer({ onOpenAdmin }) {
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <span className="flex items-center gap-1">
               Güven ve samimiyetle tasarlandı{' '}
-              <Heart className="w-3.5 h-3.5 text-brand-accent fill-brand-accent inline" />
+              <Heart className="w-3.5 h-3.5 text-brand-primary fill-brand-primary inline" />
             </span>
 
             {/* Admin Panel Entry Link */}

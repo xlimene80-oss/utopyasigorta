@@ -41,7 +41,7 @@ export default function QuickQuoteForm() {
     { id: 'kasko', label: 'Kasko', icon: Car, badge: 'Geniş Teminat' },
     { id: 'trafik', label: 'Trafik', icon: Shield, badge: 'Zorunlu' },
     { id: 'saglik', label: 'Sağlık', icon: HeartPulse, badge: 'Özel & TSS' },
-    { id: 'konut', label: 'Konut / DASK', icon: Home, badge: 'Ev Güvencesi' },
+    { id: 'konut', label: 'Konut', icon: Home, badge: 'Ev & DASK' },
   ];
 
   const handleInputChange = (field, value) => {
@@ -117,7 +117,7 @@ export default function QuickQuoteForm() {
       <div className="bg-surface-soft/80 px-6 py-5 border-b border-border-subtle flex items-center justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-primary">
-            <Sparkles className="w-3.5 h-3.5 text-brand-accent" />
+            <Sparkles className="w-3.5 h-3.5 text-brand-primary" />
             Hızlı Teklif Karşılaştırma
           </span>
           <h3 className="font-serif text-lg font-bold text-dark mt-0.5">
@@ -131,7 +131,7 @@ export default function QuickQuoteForm() {
       </div>
 
       {/* Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 p-2 bg-[#F6F1E6] gap-1.5 border-b border-border-subtle/80">
+      <div className="grid grid-cols-4 p-1.5 sm:p-2 bg-[#F6F1E6] gap-1 sm:gap-1.5 border-b border-border-subtle/80 overflow-x-auto">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -144,7 +144,7 @@ export default function QuickQuoteForm() {
                 setSubmitted(false);
               }}
               className={`
-                flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer
+                flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 sm:py-2.5 px-1 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer min-w-0
                 ${
                   isActive
                     ? 'bg-surface-white text-brand-primary shadow-warm-sm border border-brand-primary/20 scale-[1.01]'
@@ -152,7 +152,7 @@ export default function QuickQuoteForm() {
                 }
               `}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-brand-primary' : 'text-dark-muted'}`} />
+              <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${isActive ? 'text-brand-primary' : 'text-dark-muted'}`} />
               <span className="truncate">{tab.label}</span>
             </button>
           );

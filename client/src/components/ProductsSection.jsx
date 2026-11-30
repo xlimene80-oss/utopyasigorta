@@ -204,7 +204,7 @@ export default function ProductsSection() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-white border border-border-subtle text-xs font-semibold text-brand-primary shadow-warm-sm">
-            <Sparkles className="w-3.5 h-3.5 text-brand-accent" />
+            <Sparkles className="w-3.5 h-3.5 text-brand-primary" />
             <span>Kişiselleştirilmiş Güvence Çözümleri</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl font-bold text-dark tracking-tight">
@@ -285,7 +285,7 @@ export default function ProductsSection() {
                             {prod.title}
                           </h4>
                         </div>
-                        <span className="text-[11px] font-semibold text-brand-accent">
+                        <span className="text-[11px] font-semibold text-brand-primary">
                           {prod.badge}
                         </span>
                       </div>
@@ -363,12 +363,12 @@ export default function ProductsSection() {
                 </div>
 
                 {/* Acente İpucu Kutusu (Warm Expert Tip) */}
-                <div className="p-4 rounded-2xl bg-brand-accent-light/50 border border-brand-accent/20 flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-xl bg-brand-accent text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">
+                <div className="p-4 rounded-2xl bg-brand-primary-light/50 border border-brand-primary/20 flex items-start gap-3">
+                  <div className="w-7 h-7 rounded-xl bg-brand-primary text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">
                     ÜS
                   </div>
                   <div className="text-xs space-y-0.5">
-                    <span className="font-bold text-brand-accent block">
+                    <span className="font-bold text-brand-primary block">
                       Ütopya Acente Tavsiyesi
                     </span>
                     <p className="text-dark/85 leading-relaxed font-normal">

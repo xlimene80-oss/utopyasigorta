@@ -5,8 +5,6 @@ import {
   Send,
   CheckCircle2,
   Phone,
-  Clock,
-  Sparkles,
   ShieldCheck,
   RotateCcw
 } from 'lucide-react';
@@ -56,7 +54,7 @@ export default function AdvisorWidget() {
         setReferenceNo(`UTO-${Math.floor(100000 + Math.random() * 900000)}`);
         setSubmitted(true);
       }
-    } catch (err) {
+    } catch {
       setReferenceNo(`UTO-${Math.floor(100000 + Math.random() * 900000)}`);
       setSubmitted(true);
     } finally {
@@ -70,31 +68,29 @@ export default function AdvisorWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div className="fixed bottom-5 right-4 sm:right-6 z-40">
       {/* Expanded Modal Card */}
       {isOpen ? (
-        <div className="w-[calc(100vw-2.5rem)] sm:w-96 bg-surface-white rounded-3xl border border-border-subtle shadow-warm-lg overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+        <div className="w-[calc(100vw-2rem)] sm:w-88 bg-surface-white rounded-3xl border border-border-subtle shadow-warm-lg overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200">
           {/* Header */}
-          <div className="bg-brand-primary text-white p-4.5 flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="bg-[#0E7C66] text-white p-4 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
               <div className="relative">
-                <div className="w-11 h-11 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center font-serif font-bold text-base text-white">
+                <div className="w-9 h-9 rounded-full bg-white/15 border border-white/30 flex items-center justify-center font-serif font-bold text-sm text-white">
                   ÜS
                 </div>
-                {/* Active Online Indicator */}
-                <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-400 border-2 border-brand-primary rounded-full" />
+                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border border-[#0E7C66] rounded-full" />
               </div>
 
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
-                  <h4 className="font-serif font-bold text-base leading-tight">
-                    Müşteri Danışmanınız
+                  <h4 className="font-serif font-bold text-sm leading-tight">
+                    Müşteri Danışmanı
                   </h4>
-                  <ShieldCheck className="w-4 h-4 text-emerald-300" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-200" />
                 </div>
-                <p className="text-[11px] text-white/80 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
-                  Şu an çevrim içi • Ortalama yanıt 3 dk
+                <p className="text-[10px] text-white/80">
+                  Çevrim içi • Ortalama yanıt 3 dk
                 </p>
               </div>
             </div>
@@ -102,29 +98,29 @@ export default function AdvisorWidget() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="p-1.5 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
+              className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
               aria-label="Kapat"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Body */}
-          <div className="p-5 max-h-[75vh] overflow-y-auto">
+          <div className="p-4.5 max-h-[75vh] overflow-y-auto">
             {submitted ? (
-              <div className="py-6 text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
-                <div className="w-13 h-13 rounded-full bg-brand-primary-light text-brand-primary mx-auto flex items-center justify-center border border-brand-primary/20">
-                  <CheckCircle2 className="w-7 h-7" />
+              <div className="py-5 text-center space-y-3.5 animate-in fade-in zoom-in-95 duration-200">
+                <div className="w-12 h-12 rounded-full bg-brand-primary-light text-brand-primary mx-auto flex items-center justify-center border border-brand-primary/20">
+                  <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-brand-primary bg-brand-primary-light px-2.5 py-1 rounded-full">
-                    Takip Kodu: {referenceNo}
+                    Takip No: {referenceNo}
                   </span>
-                  <h5 className="font-serif text-lg font-bold text-dark mt-2">
-                    Mesajınız Danışmanımıza İletildi!
+                  <h5 className="font-serif text-base font-bold text-dark mt-2">
+                    Mesajınız Danışmanımıza İletildi
                   </h5>
                   <p className="text-xs text-dark-muted max-w-xs mx-auto mt-1 leading-relaxed">
-                    Sayın <strong>{formData.fullName}</strong>, temsilcimiz mesajınızı inceleyip <strong>{formData.phone}</strong> numaranızdan kısa süre içinde dönüş yapacaktır.
+                    Sayın <strong>{formData.fullName}</strong>, temsilcimiz <strong>{formData.phone}</strong> numaranızdan kısa süre içinde dönüş yapacaktır.
                   </p>
                 </div>
 
@@ -135,24 +131,24 @@ export default function AdvisorWidget() {
                     icon={RotateCcw}
                     onClick={handleReset}
                   >
-                    Yeni Bir Soru Sor
+                    Yeni Soru Sor
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsOpen(false)}
                   >
-                    Pencereyi Kapat
+                    Kapat
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 {/* Friendly Greeting Speech Bubble */}
-                <div className="p-3.5 rounded-2xl bg-surface-soft border border-border-subtle/80 text-xs text-dark leading-relaxed flex items-start gap-2.5">
-                  <Sparkles className="w-4 h-4 text-brand-accent shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-surface-soft border border-border-subtle/80 text-xs text-dark leading-relaxed flex items-start gap-2">
+                  <MessageSquareText className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
                   <p>
-                    Merhaba! Ben Ütopya Sigorta danışmanınız. Kasko, Trafik, Sağlık veya DASK hakkında merak ettiğiniz her şeyi bana buradan sorabilirsiniz.
+                    Merhaba! Ben Ütopya Sigorta danışmanınız. Poliçeler veya merak ettiğiniz her konuda bana buradan yazabilirsiniz.
                   </p>
                 </div>
 
@@ -183,14 +179,14 @@ export default function AdvisorWidget() {
 
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold tracking-wide text-dark/80">
-                      Mesajınız veya Sormak İstediğiniz
+                      Sormak İstediğiniz
                     </label>
                     <textarea
-                      rows={3}
+                      rows={2}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Örn: 2021 model aracım için kasko fiyatı öğrenmek istiyorum..."
-                      className="w-full rounded-xl bg-surface-white border border-border-subtle text-xs sm:text-sm text-dark placeholder:text-dark-muted/50 p-3 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15 transition-all resize-none"
+                      placeholder="Örn: Kasko ve trafik yenilemem hakkında..."
+                      className="w-full rounded-xl bg-surface-white border border-border-subtle text-xs text-dark placeholder:text-dark-muted/50 p-2.5 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15 transition-all resize-none"
                     />
                   </div>
 
@@ -198,21 +194,22 @@ export default function AdvisorWidget() {
                     <p className="text-xs text-red-500 font-medium">{errorMsg}</p>
                   )}
 
+                  {/* Primary green button (Mercan sadece ana Teklif Al butonlarında kullanılır) */}
                   <Button
                     type="submit"
-                    variant="accent"
+                    variant="primary"
                     size="md"
                     fullWidth
                     disabled={loading}
                     icon={Send}
                     iconPosition="right"
-                    className="font-bold"
+                    className="font-semibold text-xs"
                   >
                     {loading ? 'Gönderiliyor...' : 'Danışmana İlet'}
                   </Button>
 
-                  <p className="text-[10px] text-center text-dark-muted/80">
-                    Acentemizin lisanslı uzmanları tarafından yanıtlanacaktır.
+                  <p className="text-[10px] text-center text-dark-muted/70">
+                    Lisanslı uzmanlarımız tarafından yanıtlanır.
                   </p>
                 </form>
               </div>
@@ -220,24 +217,22 @@ export default function AdvisorWidget() {
           </div>
         </div>
       ) : (
-        /* Collapsed Floating Trigger Button */
+        /* Collapsed Discrete Floating Button: Subtle #0E7C66 */
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group flex items-center gap-3 bg-brand-primary text-white pl-4 pr-5 py-3 rounded-full shadow-[0_8px_24px_-4px_rgba(14,124,102,0.45)] hover:bg-brand-primary-hover hover:shadow-[0_12px_28px_-4px_rgba(14,124,102,0.6)] active:scale-95 transition-all duration-300 cursor-pointer"
-          aria-label="Danışmana Danışın"
+          className="group flex items-center gap-2 bg-[#0E7C66] text-white px-3 py-2 sm:px-3.5 sm:py-2 rounded-full shadow-warm-md hover:bg-[#095445] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer border border-white/15"
+          aria-label="Danışmana Sorun"
+          title="Müşteri Danışmanına Sorun"
         >
-          <div className="relative">
-            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-serif font-bold text-xs text-white">
-              ÜS
-            </div>
-            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-brand-primary rounded-full animate-pulse" />
+          <div className="relative flex items-center justify-center">
+            <MessageSquareText className="w-4 h-4 text-white" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-300 rounded-full" />
           </div>
 
-          <div className="flex flex-col text-left leading-tight">
-            <span className="text-[10px] text-white/80 font-medium">Uzman Desteği</span>
-            <span className="text-xs font-bold tracking-wide">Danışmana Sorun</span>
-          </div>
+          <span className="text-xs font-semibold tracking-wide">
+            Danışmana Sorun
+          </span>
         </button>
       )}
     </div>

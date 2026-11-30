@@ -5,12 +5,10 @@ import {
   HeartHandshake,
   FileCheck2,
   PhoneCall,
-  Clock,
   Sparkles,
   ArrowRight
 } from 'lucide-react';
 import Card from './ui/Card';
-import Button from './ui/Button';
 
 export default function WhyUtopyaSection() {
   const pillars = [
@@ -30,7 +28,7 @@ export default function WhyUtopyaSection() {
       description:
         'Belirli bir sigorta şirketinin değil, doğrudan sizin tarafınızdayız. En iyi fiyatı, en geniş kapsamlı klozlarla eşleştirip sunarız.',
       tag: 'Tam Bağımsızlık',
-      accentColor: 'text-brand-accent bg-brand-accent-light border-brand-accent/20',
+      accentColor: 'text-brand-primary bg-brand-primary-light border-brand-primary/20',
     },
     {
       icon: HeartHandshake,
@@ -48,7 +46,7 @@ export default function WhyUtopyaSection() {
       description:
         'Poliçenizin neleri ödeyip neleri ödemediğini açıkça anlatırız. İleride "bu teminat kapsam dışıymış" hayal kırıklığı yaşatmayız.',
       tag: 'Dürüst Rehberlik',
-      accentColor: 'text-brand-accent bg-brand-accent-light border-brand-accent/20',
+      accentColor: 'text-brand-primary bg-brand-primary-light border-brand-primary/20',
     },
   ];
 
@@ -63,7 +61,7 @@ export default function WhyUtopyaSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
           <div className="max-w-xl space-y-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white border border-border-subtle text-xs font-semibold text-brand-primary shadow-warm-sm">
-              <Sparkles className="w-3.5 h-3.5 text-brand-accent" />
+              <Sparkles className="w-3.5 h-3.5 text-brand-primary" />
               <span>Acente Farkımız</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-dark tracking-tight leading-tight">
@@ -105,7 +103,7 @@ export default function WhyUtopyaSection() {
                       {pillar.title}
                     </h3>
 
-                    <p className="text-xs font-semibold text-brand-accent">
+                    <p className="text-xs font-semibold text-brand-primary">
                       {pillar.subtitle}
                     </p>
 
@@ -126,7 +124,7 @@ export default function WhyUtopyaSection() {
               <PhoneCall className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="font-serif text-lg font-bold text-dark">
+              <h4 className="font-serif text-base font-bold text-dark">
                 Aklınıza Takılan Bir Soru mu Var?
               </h4>
               <p className="text-xs sm:text-sm text-dark-muted">

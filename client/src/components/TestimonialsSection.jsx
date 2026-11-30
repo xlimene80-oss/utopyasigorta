@@ -20,7 +20,7 @@ export default function TestimonialsSection() {
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white border border-border-subtle text-xs font-semibold text-brand-primary shadow-warm-sm">
-            <Heart className="w-3.5 h-3.5 text-brand-accent fill-brand-accent" />
+            <Heart className="w-3.5 h-3.5 text-brand-primary fill-brand-primary" />
             <span>Gerçek Müşteri Deneyimleri</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl font-bold text-dark tracking-tight">

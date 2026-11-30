@@ -16,9 +16,9 @@ export default function Hero() {
           className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-brand-primary-light/70 blur-3xl"
           aria-hidden="true"
         />
-        {/* Soft warm coral glow */}
+        {/* Soft warm surface curve */}
         <div
-          className="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-brand-accent-light/80 blur-3xl"
+          className="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-surface-soft/90 blur-3xl"
           aria-hidden="true"
         />
         {/* Soft surface curve */}
@@ -49,7 +49,7 @@ export default function Hero() {
             {/* Soft badge */}
             {hasSubTagline && (
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-white border border-border-subtle shadow-warm-sm text-xs font-semibold text-brand-primary">
-                <span className="w-2 h-2 rounded-full bg-brand-accent animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-brand-primary" />
                 <span>{siteConfig.agency.subTagline}</span>
               </div>
             )}
@@ -60,7 +60,7 @@ export default function Hero() {
               <span className="text-brand-primary relative inline-block">
                 daima yanınızda
                 <svg
-                  className="absolute left-0 -bottom-2 w-full h-2.5 text-brand-accent/40"
+                  className="absolute left-0 -bottom-2 w-full h-2.5 text-brand-primary/30"
                   viewBox="0 0 200 8"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
@@ -120,7 +120,7 @@ export default function Hero() {
                   <div className="inline-block h-7 w-7 rounded-full bg-brand-primary/10 border border-surface-white flex items-center justify-center text-brand-primary text-[10px] font-bold">
                     ÜS
                   </div>
-                  <div className="inline-block h-7 w-7 rounded-full bg-brand-accent/15 border border-surface-white flex items-center justify-center text-brand-accent text-[10px] font-bold">
+                  <div className="inline-block h-7 w-7 rounded-full bg-brand-primary-light border border-surface-white flex items-center justify-center text-brand-primary text-[10px] font-bold">
                     7/24
                   </div>
                 </div>

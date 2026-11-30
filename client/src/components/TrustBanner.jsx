@@ -23,7 +23,7 @@ export default function TrustBanner() {
       icon: Users,
       title: `${siteConfig.stats.customerCount} ${siteConfig.stats.customerLabel || 'Mutlu Müşteri'}`,
       desc: 'Bireysel ve kurumsal güvenilir danışmanlık',
-      badgeColor: 'text-brand-accent bg-brand-accent-light',
+      badgeColor: 'text-brand-primary bg-brand-primary-light',
     });
   }
 
@@ -43,7 +43,7 @@ export default function TrustBanner() {
       icon: Zap,
       title: siteConfig.stats.quickResponseTime,
       desc: 'Bekletmeden en avantajlı karşılaştırmalar',
-      badgeColor: 'text-brand-accent bg-brand-accent-light',
+      badgeColor: 'text-brand-primary bg-brand-primary-light',
     });
   }
 

@@ -24,7 +24,7 @@ export default function Input({
           className="text-xs font-semibold tracking-wide text-dark/80 flex items-center justify-between"
         >
           <span>
-            {label} {required && <span className="text-brand-accent">*</span>}
+            {label} {required && <span className="text-brand-primary font-bold">*</span>}
           </span>
         </label>
       )}
