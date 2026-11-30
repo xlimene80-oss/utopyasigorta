@@ -18,7 +18,9 @@ export default function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
-      if (window.location.hash === '#/admin' || window.location.hash === '#admin') {
+      const isPathAdmin = window.location.pathname === '/admin';
+      const isHashAdmin = window.location.hash === '#/admin' || window.location.hash === '#admin';
+      if (isPathAdmin || isHashAdmin) {
         setView('admin');
       } else {
         setView('site');
@@ -35,6 +37,9 @@ export default function App() {
       <AdminPanel
         onBackToSite={() => {
           window.location.hash = '';
+          if (window.location.pathname === '/admin') {
+            window.history.pushState(null, '', '/');
+          }
           setView('site');
         }}
       />
