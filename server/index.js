@@ -29,6 +29,9 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Render ve ters vekil sunucular (reverse proxy) arkasında doğru IP tespiti
+app.set('trust proxy', 1);
+
 app.use(cors());
 app.use(express.json());
 
