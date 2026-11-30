@@ -61,6 +61,27 @@ export const siteConfig = {
     allianzAgency: 'Allianz Sigorta Yetkili Acentesi',
   },
 
+  // Yasal ve KVKK Sicil Bilgileri
+  // DİKKAT: Boş ("" veya null) bırakılan alanlar aydınlatma metninde o satırı tamamen gizler.
+  legalMetadata: {
+    companyTitle: 'ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD. ŞTİ.',
+    // TODO: Gerçek Ticaret Sicil Numarası gelince eklenecek
+    ticaretSicilNo: '',
+    // TODO: Gerçek MERSİS Numarası gelince eklenecek
+    mersisNo: '',
+    // TODO: Gerçek Vergi Dairesi ve Numarası gelince eklenecek
+    vergiDairesi: '',
+    // TODO: Kayıtlı Elektronik Posta (KEP) adresi gelince eklenecek
+    kep: '',
+    // KVKK Metni Sürüm ve Yürürlük
+    kvkkVersion: '1.0',
+    // TODO: Yürürlük tarihi kesinleşince eklenecek (boşsa satır gizlenir)
+    kvkkEffectiveDate: '',
+    // Çerez Politikası Sürüm ve Yürürlük
+    cookiePolicyVersion: '1.0',
+    cookiePolicyEffectiveDate: '01.12.2026',
+  },
+
   // Güven ve İstatistik Metrikleri
   // DİKKAT: Değeri doğrulanmadığı için şimdilik boş bırakıldı ve sitede GİZLENDİ.
   stats: {

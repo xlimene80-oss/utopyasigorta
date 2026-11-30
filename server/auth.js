@@ -106,6 +106,12 @@ export function validateLeadInput(data) {
     errors.push('Lütfen geçerli bir telefon numarası giriniz (en az 10 hane).');
   }
 
+  // Zorunlu KVKK Aydınlatma Metni Onay Kontrolü
+  const hasKvkkConsent = data.kvkkConsent === true || data.kvkkConsent === 'true' || data.kvkkConsent === 1;
+  if (!hasKvkkConsent) {
+    errors.push('Aydınlatma Metni onayı zorunludur.');
+  }
+
   return {
     isValid: errors.length === 0,
     errors,
@@ -116,6 +122,10 @@ export function validateLeadInput(data) {
       message: typeof data.message === 'string' ? data.message.slice(0, 1000) : '',
       source: typeof data.source === 'string' ? data.source.slice(0, 50) : 'web',
       details: typeof data.details === 'object' && data.details !== null ? data.details : {},
+      kvkkConsent: true,
+      marketingConsent: Boolean(data.marketingConsent),
+      consentTimestamp: typeof data.consentTimestamp === 'string' ? data.consentTimestamp : new Date().toISOString(),
+      kvkkVersion: typeof data.kvkkVersion === 'string' ? data.kvkkVersion : '1.0',
     },
   };
 }

@@ -671,6 +671,24 @@ export default function AdminPanel({ onBackToSite }) {
                           "{lead.message}"
                         </p>
                       )}
+
+                      {/* KVKK & Ticari İleti Onay Durumu */}
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold" title={lead.consentTimestamp ? `Onay Tarihi: ${formatDate(lead.consentTimestamp)}` : ''}>
+                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                          <span>KVKK Onaylı (v{lead.kvkkVersion || '1.0'})</span>
+                        </span>
+
+                        {lead.marketingConsent ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-semibold">
+                            <span>Ticari İleti: İzinli</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 border border-stone-200 text-[10px] font-medium">
+                            <span>Ticari İleti: İzin Yok</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {/* Right: Agent Working Note Field */}

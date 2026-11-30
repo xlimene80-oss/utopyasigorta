@@ -12,35 +12,71 @@ import WhatsAppButton from './components/WhatsAppButton';
 import AdvisorWidget from './components/AdvisorWidget';
 import AdminPanel from './components/AdminPanel';
 import KvkkModal from './components/KvkkModal';
+import KvkkPage from './components/KvkkPage';
+import CookiePolicyPage from './components/CookiePolicyPage';
+import CookieConsentBanner from './components/CookieConsentBanner';
+import CookiePreferencesModal from './components/CookiePreferencesModal';
 import { siteConfig } from './config/site';
 
 export default function App() {
   const [view, setView] = useState('site');
   const [isKvkkOpen, setIsKvkkOpen] = useState(false);
+  const [isCookieBannerOpen, setIsCookieBannerOpen] = useState(false);
+  const [isCookiePreferencesOpen, setIsCookiePreferencesOpen] = useState(false);
+  const [cookiePreferences, setCookiePreferences] = useState(null);
 
   useEffect(() => {
+    try {
+      const stored = localStorage.getItem('utopya_cookie_preferences');
+      if (stored) {
+        setCookiePreferences(JSON.parse(stored));
+      }
+    } catch {}
+
+    const handleConsentUpdate = (e) => {
+      if (e.detail) {
+        setCookiePreferences(e.detail);
+      }
+    };
+    window.addEventListener('cookie_consent_updated', handleConsentUpdate);
+
     const handleHashChange = () => {
-      const isPathAdmin = window.location.pathname === '/admin';
-      const isHashAdmin = window.location.hash === '#/admin' || window.location.hash === '#admin';
+      const path = window.location.pathname;
+      const hash = window.location.hash;
+
+      const isPathAdmin = path === '/admin';
+      const isHashAdmin = hash === '#/admin' || hash === '#admin';
+      const isPathKvkk = path === '/kvkk';
+      const isHashKvkk = hash === '#/kvkk' || hash === '#kvkk';
+      const isPathCookie = path === '/cerez-politikasi';
+      const isHashCookie = hash === '#/cerez-politikasi' || hash === '#cerez-politikasi';
+
       if (isPathAdmin || isHashAdmin) {
         setView('admin');
+      } else if (isPathKvkk || isHashKvkk) {
+        setView('kvkk');
+      } else if (isPathCookie || isHashCookie) {
+        setView('cerez-politikasi');
       } else {
         setView('site');
-      }
-
-      const isKvkk =
-        window.location.hash === '#/kvkk' ||
-        window.location.hash === '#kvkk' ||
-        window.location.pathname === '/kvkk';
-      if (isKvkk) {
-        setIsKvkkOpen(true);
       }
     };
 
     handleHashChange();
     window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('cookie_consent_updated', handleConsentUpdate);
+    };
   }, []);
+
+  const handleSaveCookiePreferences = (newPrefs) => {
+    try {
+      localStorage.setItem('utopya_cookie_preferences', JSON.stringify(newPrefs));
+      setCookiePreferences(newPrefs);
+      window.dispatchEvent(new CustomEvent('cookie_consent_updated', { detail: newPrefs }));
+    } catch {}
+  };
 
   if (view === 'admin') {
     return (
@@ -53,6 +89,43 @@ export default function App() {
           setView('site');
         }}
       />
+    );
+  }
+
+  if (view === 'kvkk') {
+    return (
+      <KvkkPage
+        onBackToSite={() => {
+          window.location.hash = '';
+          if (window.location.pathname === '/kvkk') {
+            window.history.pushState(null, '', '/');
+          }
+          setView('site');
+        }}
+      />
+    );
+  }
+
+  if (view === 'cerez-politikasi') {
+    return (
+      <>
+        <CookiePolicyPage
+          onBackToSite={() => {
+            window.location.hash = '';
+            if (window.location.pathname === '/cerez-politikasi') {
+              window.history.pushState(null, '', '/');
+            }
+            setView('site');
+          }}
+          onOpenPreferences={() => setIsCookiePreferencesOpen(true)}
+        />
+        <CookiePreferencesModal
+          isOpen={isCookiePreferencesOpen}
+          onClose={() => setIsCookiePreferencesOpen(false)}
+          currentPreferences={cookiePreferences}
+          onSave={handleSaveCookiePreferences}
+        />
+      </>
     );
   }
 
@@ -114,11 +187,15 @@ export default function App() {
           setView('admin');
         }}
         onOpenKvkk={() => setIsKvkkOpen(true)}
+        onOpenCookiePreferences={() => setIsCookiePreferencesOpen(true)}
       />
 
       {/* Floating Interactive Elements: WhatsApp on bottom-left, Advisor Widget on bottom-right */}
-      <WhatsAppButton />
-      <AdvisorWidget onOpenKvkk={() => setIsKvkkOpen(true)} />
+      <WhatsAppButton isBannerOpen={isCookieBannerOpen} />
+      <AdvisorWidget
+        isBannerOpen={isCookieBannerOpen}
+        onOpenKvkk={() => setIsKvkkOpen(true)}
+      />
 
       {/* KVKK Aydınlatma Metni Modal */}
       <KvkkModal
@@ -132,6 +209,20 @@ export default function App() {
             window.history.pushState(null, '', '/');
           }
         }}
+      />
+
+      {/* Cookie Consent Banner */}
+      <CookieConsentBanner
+        onOpenPreferences={() => setIsCookiePreferencesOpen(true)}
+        onVisibilityChange={setIsCookieBannerOpen}
+      />
+
+      {/* Cookie Preferences Modal */}
+      <CookiePreferencesModal
+        isOpen={isCookiePreferencesOpen}
+        onClose={() => setIsCookiePreferencesOpen(false)}
+        currentPreferences={cookiePreferences}
+        onSave={handleSaveCookiePreferences}
       />
     </div>
   );

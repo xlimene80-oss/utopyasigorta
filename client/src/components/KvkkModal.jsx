@@ -1,8 +1,17 @@
 import React, { useEffect } from 'react';
 import { X, ShieldCheck, FileText, Building2, Mail, Phone, MapPin, Printer } from 'lucide-react';
 import Button from './ui/Button';
+import { siteConfig } from '../config/site';
 
 export default function KvkkModal({ isOpen, onClose }) {
+  const meta = siteConfig.legalMetadata || {};
+  const contact = siteConfig.contact || {};
+
+  const hasSicil = Boolean(meta.ticaretSicilNo);
+  const hasMersis = Boolean(meta.mersisNo);
+  const hasVergi = Boolean(meta.vergiDairesi);
+  const showRegistryLine = hasSicil || hasMersis || hasVergi;
+  const hasKep = Boolean(meta.kep);
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -88,17 +97,19 @@ export default function KvkkModal({ isOpen, onClose }) {
               Veri Sorumlusu
             </h4>
             <div className="bg-surface-soft/60 p-3.5 rounded-xl border border-border-subtle/80 space-y-1.5 text-xs text-dark">
-              <p><strong>Ünvan:</strong> ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD. ŞTİ.</p>
-              <p><strong>Adres:</strong> Mücahitler Mah. 52083. Sokak, Yasem İş Merkezi No:42 D:219, Şehitkamil / Gaziantep</p>
+              <p><strong>Ünvan:</strong> {meta.companyTitle || 'ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD. ŞTİ.'}</p>
+              <p><strong>Adres:</strong> {contact.address || 'Mücahitler Mah. 52083. Sokak, Yasem İş Merkezi No:42 D:219, Şehitkamil / Gaziantep'}</p>
+              {showRegistryLine && (
+                <p>
+                  {hasSicil && <span><strong>Ticaret Sicil No:</strong> {meta.ticaretSicilNo} &nbsp;|&nbsp; </span>}
+                  {hasMersis && <span><strong>MERSİS No:</strong> {meta.mersisNo} &nbsp;|&nbsp; </span>}
+                  {hasVergi && <span><strong>Vergi Dairesi / No:</strong> {meta.vergiDairesi}</span>}
+                </p>
+              )}
               <p>
-                <strong>Ticaret Sicil No:</strong> [TODO] &nbsp;|&nbsp; 
-                <strong>MERSİS No:</strong> [TODO] &nbsp;|&nbsp; 
-                <strong>Vergi Dairesi / No:</strong> [TODO]
-              </p>
-              <p>
-                <strong>E-posta:</strong> <a href="mailto:info@utopyasigorta.com" className="text-brand-primary hover:underline">info@utopyasigorta.com</a> &nbsp;|&nbsp; 
-                <strong>KEP:</strong> [TODO] &nbsp;|&nbsp; 
-                <strong>Telefon:</strong> <a href="tel:+905326813741" className="text-brand-primary hover:underline">0532 681 37 41</a>
+                <strong>E-posta:</strong> <a href={`mailto:${contact.email || 'info@utopyasigorta.com'}`} className="text-brand-primary hover:underline">{contact.email || 'info@utopyasigorta.com'}</a>
+                {hasKep && <span> &nbsp;|&nbsp; <strong>KEP:</strong> {meta.kep}</span>}
+                &nbsp;|&nbsp; <strong>Telefon:</strong> <a href={`tel:${contact.phoneRaw || '05326813741'}`} className="text-brand-primary hover:underline">{contact.phone || '0532 681 37 41'}</a>
               </p>
             </div>
           </section>

@@ -11,7 +11,7 @@ import {
 import Button from './ui/Button';
 import Input from './ui/Input';
 
-export default function AdvisorWidget({ onOpenKvkk }) {
+export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
@@ -22,11 +22,18 @@ export default function AdvisorWidget({ onOpenKvkk }) {
   const [submitted, setSubmitted] = useState(false);
   const [referenceNo, setReferenceNo] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [kvkkConsent, setKvkkConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.fullName.trim() || !formData.phone.trim()) {
       setErrorMsg('Lütfen ad soyad ve telefon numaranızı giriniz.');
+      return;
+    }
+
+    if (!kvkkConsent) {
+      setErrorMsg('Mesajınızı iletebilmek için Aydınlatma Metni onayını işaretlemeniz gerekmektedir.');
       return;
     }
 
@@ -43,6 +50,10 @@ export default function AdvisorWidget({ onOpenKvkk }) {
           message: formData.message,
           productType: 'danisman_mesaji',
           source: 'advisor_widget',
+          kvkkConsent: true,
+          marketingConsent: Boolean(marketingConsent),
+          consentTimestamp: new Date().toISOString(),
+          kvkkVersion: '1.0',
         }),
       });
 
@@ -64,11 +75,17 @@ export default function AdvisorWidget({ onOpenKvkk }) {
 
   const handleReset = () => {
     setSubmitted(false);
+    setKvkkConsent(false);
+    setMarketingConsent(false);
     setFormData({ fullName: '', phone: '', message: '' });
   };
 
   return (
-    <div className="fixed bottom-5 right-4 sm:right-6 z-40">
+    <div
+      className={`fixed ${
+        isBannerOpen ? 'bottom-[7.5rem] sm:bottom-[5.5rem]' : 'bottom-5'
+      } right-4 sm:right-6 z-40 transition-all duration-300`}
+    >
       {/* Expanded Modal Card */}
       {isOpen ? (
         <div className="w-[calc(100vw-2rem)] sm:w-88 bg-surface-white rounded-3xl border border-border-subtle shadow-warm-lg overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200">
@@ -190,6 +207,45 @@ export default function AdvisorWidget({ onOpenKvkk }) {
                     />
                   </div>
 
+                  {/* Onay Kutuları */}
+                  <div className="pt-1 pb-1 space-y-2 text-left border-t border-border-subtle/80">
+                    <label className="flex items-start gap-2 text-[11px] text-dark/90 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={kvkkConsent}
+                        onChange={(e) => {
+                          setKvkkConsent(e.target.checked);
+                          if (errorMsg) setErrorMsg('');
+                        }}
+                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-brand-primary focus:ring-brand-primary shrink-0 accent-[#0E7C66]"
+                      />
+                      <span className="leading-tight">
+                        <a
+                          href="#/kvkk"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-brand-primary underline hover:text-brand-primary-hover"
+                        >
+                          Aydınlatma Metni
+                        </a>
+                        'ni okudum, kabul ediyorum.{' '}
+                        <span className="text-red-500 font-bold">*</span>
+                      </span>
+                    </label>
+
+                    <label className="flex items-start gap-2 text-[11px] text-dark-muted cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={marketingConsent}
+                        onChange={(e) => setMarketingConsent(e.target.checked)}
+                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-brand-primary focus:ring-brand-primary shrink-0 accent-[#0E7C66]"
+                      />
+                      <span className="leading-tight">
+                        Kampanya ve duyurular için ticari ileti onayı veriyorum. (İsteğe bağlı)
+                      </span>
+                    </label>
+                  </div>
+
                   {errorMsg && (
                     <p className="text-xs text-red-500 font-medium">{errorMsg}</p>
                   )}
@@ -200,10 +256,10 @@ export default function AdvisorWidget({ onOpenKvkk }) {
                     variant="primary"
                     size="md"
                     fullWidth
-                    disabled={loading}
+                    disabled={loading || !kvkkConsent}
                     icon={Send}
                     iconPosition="right"
-                    className="font-semibold text-xs"
+                    className={`font-semibold text-xs transition-opacity ${!kvkkConsent ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     {loading ? 'Gönderiliyor...' : 'Danışmana İlet'}
                   </Button>

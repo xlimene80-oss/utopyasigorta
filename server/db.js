@@ -41,10 +41,34 @@ export async function initDb() {
           details JSONB,
           status VARCHAR(32) DEFAULT 'Yeni',
           admin_note TEXT,
+          kvkk_consent BOOLEAN DEFAULT TRUE,
+          marketing_consent BOOLEAN DEFAULT FALSE,
+          consent_timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+          kvkk_version VARCHAR(32) DEFAULT '1.0',
           created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
         );
       `);
+
+      // Add columns if table already existed without them
+      await client.query(`
+        DO $$
+        BEGIN
+          BEGIN
+            ALTER TABLE leads ADD COLUMN kvkk_consent BOOLEAN DEFAULT TRUE;
+          EXCEPTION WHEN duplicate_column THEN END;
+          BEGIN
+            ALTER TABLE leads ADD COLUMN marketing_consent BOOLEAN DEFAULT FALSE;
+          EXCEPTION WHEN duplicate_column THEN END;
+          BEGIN
+            ALTER TABLE leads ADD COLUMN consent_timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
+          EXCEPTION WHEN duplicate_column THEN END;
+          BEGIN
+            ALTER TABLE leads ADD COLUMN kvkk_version VARCHAR(32) DEFAULT '1.0';
+          EXCEPTION WHEN duplicate_column THEN END;
+        END $$;
+      `);
+
       console.log('[DB] PostgreSQL "leads" tablosu hazır.');
     } finally {
       client.release();
@@ -73,18 +97,38 @@ export async function initDb() {
         details TEXT,
         status TEXT DEFAULT 'Yeni',
         admin_note TEXT,
+        kvkk_consent INTEGER DEFAULT 1,
+        marketing_consent INTEGER DEFAULT 0,
+        consent_timestamp TEXT,
+        kvkk_version TEXT DEFAULT '1.0',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    // Migration for existing SQLite table
+    const columns = sqliteDb.prepare("PRAGMA table_info(leads)").all().map(c => c.name);
+    if (!columns.includes('kvkk_consent')) {
+      sqliteDb.exec('ALTER TABLE leads ADD COLUMN kvkk_consent INTEGER DEFAULT 1');
+    }
+    if (!columns.includes('marketing_consent')) {
+      sqliteDb.exec('ALTER TABLE leads ADD COLUMN marketing_consent INTEGER DEFAULT 0');
+    }
+    if (!columns.includes('consent_timestamp')) {
+      sqliteDb.exec('ALTER TABLE leads ADD COLUMN consent_timestamp TEXT');
+    }
+    if (!columns.includes('kvkk_version')) {
+      sqliteDb.exec("ALTER TABLE leads ADD COLUMN kvkk_version TEXT DEFAULT '1.0'");
+    }
+
     console.log(`[DB] Yerel SQLite "leads" tablosu hazır (${sqlitePath}).`);
 
     // Seed sample leads if table is empty
     const countRow = sqliteDb.prepare('SELECT count(*) as count FROM leads').get();
     if (countRow && countRow.count === 0) {
       const insert = sqliteDb.prepare(`
-        INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, kvkk_consent, marketing_consent, consent_timestamp, kvkk_version, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       const now = new Date().toISOString();
       insert.run(
@@ -98,36 +142,44 @@ export async function initDb() {
         JSON.stringify({ plateNumber: '34 AB 1234', documentSerial: 'TR 987654' }),
         'Yeni',
         'Sistem başlangıç kaydı.',
+        1,
+        1,
+        now,
+        '1.0',
         now,
         now
       );
       insert.run(
         'lead-seed-2',
-        'UTO-391824',
+        'UTO-391823',
         'Zeynep Kaya',
-        '0544 333 22 11',
+        '0533 111 22 33',
         'saglik',
         'advisor_widget',
-        'Tamamlayıcı sağlıkta Acıbadem geçerli mi?',
-        JSON.stringify({ healthType: 'tamamlayici', birthYear: '1992' }),
+        'Ailem için tamamlayıcı sağlık sigortası teklifi almak istiyorum.',
+        JSON.stringify({ healthType: 'tamamlayici', birthYear: '1990' }),
         'Arandı',
-        'Anadolu Sigorta ve Allianz teklifleri iletildi.',
+        'Müşteri ile ilk görüşme yapıldı. Teklif hazırlanıyor.',
+        1,
+        0,
+        now,
+        '1.0',
         now,
         now
       );
-      console.log('[DB] Örnek başlangıç lead kayıtları oluşturuldu.');
+      console.log('[DB] Örnek başlangıç lead kayıtları eklendi.');
     }
   }
 }
 
-// Convert DB row to frontend lead model
+// Helper to normalize lead format across engines
 function mapRowToLead(row) {
   if (!row) return null;
   let parsedDetails = {};
   if (row.details) {
     if (typeof row.details === 'object') {
       parsedDetails = row.details;
-    } else {
+    } else if (typeof row.details === 'string') {
       try {
         parsedDetails = JSON.parse(row.details);
       } catch {
@@ -147,6 +199,10 @@ function mapRowToLead(row) {
     details: parsedDetails,
     status: row.status || 'Yeni',
     adminNote: row.admin_note || '',
+    kvkkConsent: row.kvkk_consent === 1 || row.kvkk_consent === true || row.kvkk_consent === 'true',
+    marketingConsent: row.marketing_consent === 1 || row.marketing_consent === true || row.marketing_consent === 'true',
+    consentTimestamp: row.consent_timestamp || row.created_at,
+    kvkkVersion: row.kvkk_version || '1.0',
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -173,16 +229,21 @@ export async function createLead({
   details = {},
   status = 'Yeni',
   adminNote = '',
+  kvkkConsent = true,
+  marketingConsent = false,
+  consentTimestamp = null,
+  kvkkVersion = '1.0',
 }) {
   const now = new Date().toISOString();
   const leadId = id || `lead-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
   const refNo = referenceNo || `UTO-${Math.floor(100000 + Math.random() * 900000)}`;
   const detailsJson = typeof details === 'object' ? JSON.stringify(details) : '{}';
+  const cTimestamp = consentTimestamp || now;
 
   if (isPostgres) {
     const query = `
-      INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, created_at, updated_at)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+      INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, kvkk_consent, marketing_consent, consent_timestamp, kvkk_version, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
       RETURNING *;
     `;
     const res = await pgPool.query(query, [
@@ -196,14 +257,18 @@ export async function createLead({
       details,
       status,
       adminNote,
+      Boolean(kvkkConsent),
+      Boolean(marketingConsent),
+      cTimestamp,
+      kvkkVersion,
       now,
       now,
     ]);
     return mapRowToLead(res.rows[0]);
   } else {
     const insert = sqliteDb.prepare(`
-      INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, kvkk_consent, marketing_consent, consent_timestamp, kvkk_version, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     insert.run(
       leadId,
@@ -216,6 +281,10 @@ export async function createLead({
       detailsJson,
       status,
       adminNote,
+      kvkkConsent ? 1 : 0,
+      marketingConsent ? 1 : 0,
+      cTimestamp,
+      kvkkVersion,
       now,
       now
     );
@@ -229,36 +298,30 @@ export async function updateLead(id, { status, adminNote }) {
   const now = new Date().toISOString();
 
   if (isPostgres) {
-    let query = 'UPDATE leads SET updated_at = $1';
-    const values = [now];
-    let paramIndex = 2;
-
-    if (status !== undefined) {
-      query += `, status = $${paramIndex}`;
-      values.push(status);
-      paramIndex++;
-    }
-    if (adminNote !== undefined) {
-      query += `, admin_note = $${paramIndex}`;
-      values.push(adminNote);
-      paramIndex++;
-    }
-
-    query += ` WHERE id = $${paramIndex} RETURNING *;`;
-    values.push(id);
-
-    const res = await pgPool.query(query, values);
+    const query = `
+      UPDATE leads
+      SET status = COALESCE($1, status),
+          admin_note = COALESCE($2, admin_note),
+          updated_at = $3
+      WHERE id = $4
+      RETURNING *;
+    `;
+    const res = await pgPool.query(query, [status, adminNote, now, id]);
+    if (res.rows.length === 0) return null;
     return mapRowToLead(res.rows[0]);
   } else {
-    const existing = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(id);
-    if (!existing) return null;
+    const current = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(id);
+    if (!current) return null;
 
-    const newStatus = status !== undefined ? status : existing.status;
-    const newAdminNote = adminNote !== undefined ? adminNote : existing.admin_note;
+    const newStatus = status !== undefined ? status : current.status;
+    const newNote = adminNote !== undefined ? adminNote : current.admin_note;
 
-    sqliteDb
-      .prepare('UPDATE leads SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?')
-      .run(newStatus, newAdminNote, now, id);
+    const update = sqliteDb.prepare(`
+      UPDATE leads
+      SET status = ?, admin_note = ?, updated_at = ?
+      WHERE id = ?
+    `);
+    update.run(newStatus, newNote, now, id);
 
     const updated = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(id);
     return mapRowToLead(updated);
@@ -267,11 +330,11 @@ export async function updateLead(id, { status, adminNote }) {
 
 export async function deleteLead(id) {
   if (isPostgres) {
-    const res = await pgPool.query('DELETE FROM leads WHERE id = $1 RETURNING id', [id]);
-    return res.rowCount > 0;
+    const res = await pgPool.query('DELETE FROM leads WHERE id = $1 RETURNING *;', [id]);
+    return res.rows.length > 0;
   } else {
-    const info = sqliteDb.prepare('DELETE FROM leads WHERE id = ?').run(id);
-    return info.changes > 0;
+    const res = sqliteDb.prepare('DELETE FROM leads WHERE id = ?').run(id);
+    return res.changes > 0;
   }
 }
 

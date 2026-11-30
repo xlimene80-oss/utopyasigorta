@@ -6,9 +6,9 @@ import {
   Home,
   CheckCircle2,
   ArrowRight,
+  RotateCcw,
   Sparkles,
-  Lock,
-  RotateCcw
+  Lock
 } from 'lucide-react';
 import Card from './ui/Card';
 import Input from './ui/Input';
@@ -31,6 +31,9 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
     cityDistrict: '',
     buildingType: 'apartman',
   });
+
+  const [kvkkConsent, setKvkkConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -56,8 +59,15 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
       return;
     }
 
+    if (!kvkkConsent) {
+      setErrorMessage('Teklif alabilmek için Aydınlatma Metni onay kutusunu işaretlemeniz gerekmektedir.');
+      return;
+    }
+
     setLoading(true);
     setErrorMessage('');
+
+    const consentTimestamp = new Date().toISOString();
 
     try {
       const res = await fetch('/api/quote', {
@@ -70,6 +80,10 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
           phone: formData.phone,
           message: `${activeTab.toUpperCase()} teklif talebi`,
           details: formData,
+          kvkkConsent: true,
+          marketingConsent: Boolean(marketingConsent),
+          consentTimestamp,
+          kvkkVersion: '1.0',
         }),
       });
 
@@ -78,12 +92,10 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
         setReferenceCode(data.referenceNo || 'UTO-984210');
         setSubmitted(true);
       } else {
-        // Fallback for standalone preview mode
         setReferenceCode(`UTO-${Math.floor(100000 + Math.random() * 900000)}`);
         setSubmitted(true);
       }
-    } catch (err) {
-      // In offline / preview fallback:
+    } catch {
       setReferenceCode(`UTO-${Math.floor(100000 + Math.random() * 900000)}`);
       setSubmitted(true);
     } finally {
@@ -93,6 +105,8 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
 
   const handleReset = () => {
     setSubmitted(false);
+    setKvkkConsent(false);
+    setMarketingConsent(false);
     setFormData({
       fullName: '',
       phone: '',
@@ -111,12 +125,12 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
       id="teklif-al"
       variant="white"
       padding="none"
-      className="overflow-hidden border border-border-subtle shadow-warm-lg"
+      className="shadow-warm-lg border border-border-subtle rounded-3xl overflow-hidden relative"
     >
-      {/* Header of Form */}
-      <div className="bg-surface-soft/80 px-6 py-5 border-b border-border-subtle flex items-center justify-between">
+      {/* Form Top Header */}
+      <div className="bg-surface-soft p-5 sm:p-6 border-b border-border-subtle flex items-center justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-primary">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-brand-primary" />
             Hızlı Teklif Karşılaştırma
           </span>
@@ -124,15 +138,13 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
             1 Dakikada En Uygun Fiyatı Öğrenin
           </h3>
         </div>
-        <button
-          type="button"
-          onClick={onOpenKvkk}
-          className="hidden sm:flex items-center gap-1 text-[11px] text-dark-muted hover:text-brand-primary bg-surface-white px-2.5 py-1 rounded-full border border-border-subtle hover:border-brand-primary/30 transition-colors cursor-pointer"
-          title="KVKK Aydınlatma Metnini Görüntüle"
+        <div
+          className="hidden sm:flex items-center gap-1.5 text-[11px] text-dark-muted bg-surface-white px-2.5 py-1 rounded-full border border-border-subtle shadow-warm-xs"
+          title="Kişisel verileriniz KVKK standartlarında korunur"
         >
           <Lock className="w-3 h-3 text-brand-primary" />
-          <span>Güvenli & KVKK Uyumlu</span>
-        </button>
+          <span>Verileriniz gizli tutulur</span>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -179,7 +191,7 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
                 Talebiniz Temsilcimize Ulaştı!
               </h4>
               <p className="text-sm text-dark-muted max-w-sm mx-auto mt-1.5 leading-relaxed">
-                Sayın <strong className="text-dark">{formData.fullName}</strong>, acentemiz 25'ten fazla şirketin teklifini karşılaştırıp 5 dakika içinde sizi arayacaktır.
+                Sayın <strong className="text-dark">{formData.fullName}</strong>, acentemiz Allianz güvencesiyle en uygun teklifi hazırlayıp 5 dakika içinde sizi arayacaktır.
               </p>
             </div>
 
@@ -226,11 +238,11 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
                   helperText="Hususi veya ticari binek"
                 />
                 <Input
-                  label="Ruhsat Belge Seri No / TC"
+                  label="Ruhsat Belge Seri No / TC (İsteğe Bağlı)"
                   placeholder="AA 123456 veya TC"
                   value={formData.documentSerial}
                   onChange={(e) => handleInputChange('documentSerial', e.target.value)}
-                  helperText="Hatasız teklif için gereklidir"
+                  helperText="Teklif için gerekirse sonradan da isteyebiliriz"
                 />
               </div>
             )}
@@ -244,15 +256,16 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
                   onChange={(e) => handleInputChange('plateNumber', e.target.value)}
                 />
                 <Input
-                  label="T.C. / Vergi Kimlik No"
+                  label="T.C. / Vergi Kimlik No (İsteğe Bağlı)"
                   placeholder="11 haneli T.C. no"
                   value={formData.idNumber}
                   onChange={(e) => handleInputChange('idNumber', e.target.value)}
-                  helperText="Hasarsızlık indiriminiz taranır"
+                  helperText="Teklif için gerekirse sonradan da isteyebiliriz"
                 />
               </div>
             )}
 
+            {/* Sağlık: Asla hastalık veya ilaç bilgisi sorulmaz, sadece doğum yılı ve poliçe tercihi */}
             {activeTab === 'saglik' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                 <Input
@@ -304,23 +317,64 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
               </div>
             )}
 
+            {/* Zorunlu ve İsteğe Bağlı Onay Kutuları */}
+            <div className="pt-2 pb-1 space-y-2 text-left border-t border-border-subtle/80">
+              {/* 1. Zorunlu Onay Kutusu (Varsayılan Boş) */}
+              <label className="flex items-start gap-2.5 text-xs text-dark/90 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={kvkkConsent}
+                  onChange={(e) => {
+                    setKvkkConsent(e.target.checked);
+                    if (errorMessage) setErrorMessage('');
+                  }}
+                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-brand-primary focus:ring-brand-primary shrink-0 accent-[#0E7C66]"
+                />
+                <span className="leading-tight">
+                  <a
+                    href="#/kvkk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-brand-primary underline hover:text-brand-primary-hover"
+                  >
+                    Aydınlatma Metni
+                  </a>
+                  'ni okudum, kişisel verilerimin işlenmesini kabul ediyorum.{' '}
+                  <span className="text-red-500 font-bold">*</span>
+                </span>
+              </label>
+
+              {/* 2. İsteğe Bağlı İkinci Kutu (Varsayılan Boş) */}
+              <label className="flex items-start gap-2.5 text-xs text-dark-muted cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={marketingConsent}
+                  onChange={(e) => setMarketingConsent(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-brand-primary focus:ring-brand-primary shrink-0 accent-[#0E7C66]"
+                />
+                <span className="leading-tight">
+                  Kampanya ve duyurular için ticari elektronik ileti almak istiyorum. (İsteğe bağlı)
+                </span>
+              </label>
+            </div>
+
             {errorMessage && (
               <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-medium">
                 {errorMessage}
               </div>
             )}
 
-            {/* Submit Button */}
-            <div className="pt-2">
+            {/* Submit Button (Disabled unless kvkkConsent is checked) */}
+            <div className="pt-1">
               <Button
                 type="submit"
                 variant="accent"
                 size="lg"
                 fullWidth
-                disabled={loading}
+                disabled={loading || !kvkkConsent}
                 icon={ArrowRight}
                 iconPosition="right"
-                className="font-bold tracking-wide"
+                className={`font-bold tracking-wide transition-opacity ${!kvkkConsent ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {loading ? 'Teklifler Hazırlanıyor...' : 'Karşılaştırmalı Teklif Al'}
               </Button>
@@ -328,15 +382,7 @@ export default function QuickQuoteForm({ onOpenKvkk }) {
 
             {/* Trust note */}
             <p className="text-[11px] text-center text-dark-muted/80 leading-snug">
-              Bilgileriniz{' '}
-              <button
-                type="button"
-                onClick={onOpenKvkk}
-                className="underline hover:text-brand-primary cursor-pointer font-medium"
-              >
-                KVKK Aydınlatma Metni
-              </button>
-              'ne uygun işlenir. Ücretsiz ve bağlayıcısız teklif.
+              Ücretsiz danışmanlık • Hiçbir bağlayıcılığı yoktur • En iyi fiyat garantisi
             </p>
           </form>
         )}

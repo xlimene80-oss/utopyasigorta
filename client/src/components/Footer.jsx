@@ -9,11 +9,12 @@ import {
   ArrowUp,
   FileText,
   Lock,
-  Building2
+  Building2,
+  Cookie
 } from 'lucide-react';
 import { siteConfig } from '../config/site';
 
-export default function Footer({ onOpenAdmin, onOpenKvkk }) {
+export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreferences }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -177,12 +178,28 @@ export default function Footer({ onOpenAdmin, onOpenKvkk }) {
                 </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={onOpenKvkk}
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                <a
+                  href="#/kvkk"
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
                 >
                   KVKK Aydınlatma Metni
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#/cerez-politikasi"
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
+                >
+                  Çerez Politikası
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenCookiePreferences}
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
+                >
+                  Çerez Tercihleri
                 </button>
               </li>
             </ul>
@@ -254,6 +271,16 @@ export default function Footer({ onOpenAdmin, onOpenKvkk }) {
               Güven ve samimiyetle tasarlandı{' '}
               <Heart className="w-3.5 h-3.5 text-brand-primary fill-brand-primary inline" />
             </span>
+
+            {/* Cookie Preferences Link */}
+            <button
+              type="button"
+              onClick={onOpenCookiePreferences}
+              className="flex items-center gap-1.5 text-dark-muted hover:text-brand-primary transition-colors cursor-pointer"
+            >
+              <Cookie className="w-3 h-3 text-brand-primary" />
+              <span>Çerez Tercihleri</span>
+            </button>
 
             {/* Admin Panel Entry Link */}
             <button
