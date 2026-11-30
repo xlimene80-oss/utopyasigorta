@@ -7,10 +7,12 @@ import WhyUtopyaSection from './components/WhyUtopyaSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
+import WhatsAppButton from './components/WhatsAppButton';
+import AdvisorWidget from './components/AdvisorWidget';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-cream text-dark flex flex-col selection:bg-brand-primary-light selection:text-brand-primary overflow-x-hidden">
+    <div className="min-h-screen bg-cream text-dark flex flex-col selection:bg-brand-primary-light selection:text-brand-primary overflow-x-hidden relative">
       {/* Top utility alert/announcement bar */}
       <div className="bg-surface-soft border-b border-border-subtle py-2 px-4 text-center text-xs text-dark-muted font-medium">
         <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
@@ -52,6 +54,10 @@ export default function App() {
 
       {/* 7. Comprehensive Warm Footer */}
       <Footer />
+
+      {/* Floating Interactive Elements: WhatsApp on bottom-left, Advisor Widget on bottom-right */}
+      <WhatsAppButton />
+      <AdvisorWidget />
     </div>
   );
 }

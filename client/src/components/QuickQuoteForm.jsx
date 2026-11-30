@@ -65,8 +65,10 @@ export default function QuickQuoteForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           productType: activeTab,
+          source: 'hero_form',
           fullName: formData.fullName,
           phone: formData.phone,
+          message: `${activeTab.toUpperCase()} teklif talebi`,
           details: formData,
         }),
       });

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "lead-1796061525079",
+    "referenceNo": "UTO-396720",
+    "fullName": "Canan Özdemir",
+    "phone": "0533 111 22 33",
+    "productType": "danisman_mesaji",
+    "source": "advisor_widget",
+    "message": "Trafik sigortası basamak indirimim ne kadar?",
+    "details": {},
+    "status": "Yeni",
+    "adminNote": "",
+    "createdAt": "2026-11-30T17:58:45.079Z"
+  },
+  {
+    "id": "lead-1796061297994",
+    "referenceNo": "UTO-128094",
+    "fullName": "Barış Can",
+    "phone": "0555 999 88 77",
+    "productType": "kasko",
+    "source": "advisor_widget",
+    "message": "Hemen teklif almak istiyorum.",
+    "details": {},
+    "status": "Yeni",
+    "adminNote": "",
+    "createdAt": "2026-11-30T17:54:57.995Z"
+  },
+  {
+    "id": "lead-1",
+    "referenceNo": "UTO-849201",
+    "fullName": "Ahmet Yılmaz",
+    "phone": "0532 555 44 33",
+    "productType": "kasko",
+    "source": "hero_form",
+    "message": "Aracım 2022 model Renault Megane, genişletilmiş kasko teklifi rica ediyorum.",
+    "details": {
+      "plateNumber": "34 AB 1234",
+      "documentSerial": "TR 987654"
+    },
+    "status": "Yeni",
+    "adminNote": "Sistem tarafından örnek olarak eklendi.",
+    "createdAt": "2026-11-30T15:54:56.080Z"
+  },
+  {
+    "id": "lead-2",
+    "referenceNo": "UTO-391824",
+    "fullName": "Zeynep Kaya",
+    "phone": "0544 333 22 11",
+    "productType": "saglik",
+    "source": "advisor_widget",
+    "message": "Tamamlayıcı sağlıkta Acıbadem veya Florence Nightingale geçerli mi?",
+    "details": {
+      "healthType": "tamamlayici",
+      "birthYear": "1992"
+    },
+    "status": "Arandı",
+    "adminNote": "Görüşüldü, Anadolu Sigorta ve Allianz teklifleri iletildi.",
+    "createdAt": "2026-11-30T09:54:56.113Z"
+  }
+]
