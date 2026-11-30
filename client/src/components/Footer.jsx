@@ -7,10 +7,11 @@ import {
   Clock,
   Heart,
   ArrowUp,
-  FileText
+  FileText,
+  Lock
 } from 'lucide-react';
 
-export default function Footer() {
+export default function Footer({ onOpenAdmin }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -209,11 +210,21 @@ export default function Footer() {
         <div className="pt-8 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-dark-muted">
           <p>© {new Date().getFullYear()} Ütopya Sigorta Aracılık Hizmetleri Ltd. Şti. Tüm hakları saklıdır.</p>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <span className="flex items-center gap-1">
               Güven ve samimiyetle tasarlandı{' '}
               <Heart className="w-3.5 h-3.5 text-brand-accent fill-brand-accent inline" />
             </span>
+
+            {/* Admin Panel Entry Link */}
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="flex items-center gap-1.5 text-dark-muted hover:text-brand-primary transition-colors cursor-pointer"
+            >
+              <Lock className="w-3 h-3 text-brand-primary" />
+              <span>Yönetici Paneli</span>
+            </button>
 
             <button
               type="button"

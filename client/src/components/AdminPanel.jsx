@@ -1,0 +1,512 @@
+import React, { useState, useEffect } from 'react';
+import {
+  ShieldCheck,
+  Search,
+  Filter,
+  Phone,
+  MessageSquare,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  FileText,
+  Trash2,
+  Save,
+  ArrowLeft,
+  RefreshCw,
+  ExternalLink,
+  Car,
+  HeartPulse,
+  Home,
+  User,
+  Sparkles
+} from 'lucide-react';
+import Card from './ui/Card';
+import Button from './ui/Button';
+
+export default function AdminPanel({ onBackToSite }) {
+  const [leads, setLeads] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [productFilter, setProductFilter] = useState('all');
+  const [savingNoteId, setSavingNoteId] = useState(null);
+  const [notesState, setNotesState] = useState({});
+  const [statusState, setStatusState] = useState({});
+  const [message, setMessage] = useState('');
+
+  const statusOptions = [
+    { value: 'Yeni', label: 'Yeni Talep', color: 'bg-amber-100 text-amber-800 border-amber-300' },
+    { value: 'Arandı', label: 'Müşteri Arandı', color: 'bg-blue-100 text-blue-800 border-blue-300' },
+    { value: 'Teklif Gönderildi', label: 'Teklif İletildi', color: 'bg-purple-100 text-purple-800 border-purple-300' },
+    { value: 'Poliçeleşti', label: 'Poliçeleşti (Başarılı)', color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+    { value: 'İptal', label: 'İptal / Vazgeçti', color: 'bg-stone-200 text-stone-700 border-stone-300' },
+  ];
+
+  const fetchLeads = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/leads');
+      const data = await res.json();
+      if (data.success && data.leads) {
+        setLeads(data.leads);
+        // Pre-fill local note and status state
+        const initialNotes = {};
+        const initialStatus = {};
+        data.leads.forEach((l) => {
+          initialNotes[l.id] = l.adminNote || '';
+          initialStatus[l.id] = l.status || 'Yeni';
+        });
+        setNotesState(initialNotes);
+        setStatusState(initialStatus);
+      }
+    } catch (err) {
+      console.error('Leads yüklenirken hata:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLeads();
+  }, []);
+
+  const handleUpdateStatus = async (leadId, newStatus) => {
+    setStatusState((prev) => ({ ...prev, [leadId]: newStatus }));
+    try {
+      const res = await fetch(`/api/leads/${leadId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setLeads((prev) =>
+          prev.map((l) => (l.id === leadId ? { ...l, status: newStatus } : l))
+        );
+        showFeedback('Durum güncellendi.');
+      }
+    } catch (err) {
+      console.error('Durum güncellenemedi:', err);
+    }
+  };
+
+  const handleSaveNote = async (leadId) => {
+    setSavingNoteId(leadId);
+    const noteText = notesState[leadId] || '';
+    try {
+      const res = await fetch(`/api/leads/${leadId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminNote: noteText }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setLeads((prev) =>
+          prev.map((l) => (l.id === leadId ? { ...l, adminNote: noteText } : l))
+        );
+        showFeedback('Not başarıyla kaydedildi.');
+      }
+    } catch (err) {
+      console.error('Not kaydedilemedi:', err);
+    } finally {
+      setSavingNoteId(null);
+    }
+  };
+
+  const handleDeleteLead = async (leadId) => {
+    if (!window.confirm('Bu teklif talebini silmek istediğinize emin misiniz?')) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/leads/${leadId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        setLeads((prev) => prev.filter((l) => l.id !== leadId));
+        showFeedback('Talep silindi.');
+      }
+    } catch (err) {
+      console.error('Lead silinemedi:', err);
+    }
+  };
+
+  const showFeedback = (text) => {
+    setMessage(text);
+    setTimeout(() => setMessage(''), 3000);
+  };
+
+  // Metrics calculation
+  const totalLeadsCount = leads.length;
+  const newLeadsCount = leads.filter((l) => l.status === 'Yeni').length;
+  const inProgressCount = leads.filter(
+    (l) => l.status === 'Arandı' || l.status === 'Teklif Gönderildi'
+  ).length;
+  const closedCount = leads.filter((l) => l.status === 'Poliçeleşti').length;
+
+  // Filtered leads
+  const filteredLeads = leads.filter((l) => {
+    const matchesSearch =
+      (l.fullName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (l.phone || '').includes(searchTerm) ||
+      (l.referenceNo || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (l.details?.plateNumber || '').toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus = statusFilter === 'all' || l.status === statusFilter;
+    const matchesProduct = productFilter === 'all' || l.productType === productFilter;
+
+    return matchesSearch && matchesStatus && matchesProduct;
+  });
+
+  const getProductBadge = (type) => {
+    switch (type) {
+      case 'kasko':
+        return { label: 'Kasko', icon: Car, color: 'text-emerald-700 bg-emerald-50' };
+      case 'trafik':
+        return { label: 'Trafik', icon: Car, color: 'text-blue-700 bg-blue-50' };
+      case 'saglik':
+        return { label: 'Sağlık', icon: HeartPulse, color: 'text-rose-700 bg-rose-50' };
+      case 'konut':
+        return { label: 'Konut/DASK', icon: Home, color: 'text-amber-700 bg-amber-50' };
+      case 'danisman_mesaji':
+        return { label: 'Danışman Sorusu', icon: MessageSquare, color: 'text-teal-700 bg-teal-50' };
+      default:
+        return { label: type || 'Genel', icon: FileText, color: 'text-stone-700 bg-stone-100' };
+    }
+  };
+
+  const formatDate = (isoString) => {
+    if (!isoString) return '-';
+    try {
+      const d = new Date(isoString);
+      return d.toLocaleDateString('tr-TR', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return isoString;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-cream text-dark py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Top Navigation Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border-subtle">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onBackToSite}
+              className="p-2.5 rounded-xl bg-surface-white border border-border-subtle text-dark hover:text-brand-primary hover:bg-surface-soft shadow-warm-sm transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Siteye Dön</span>
+            </button>
+
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-serif text-2xl font-bold text-dark">Ütopya Sigorta</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-primary bg-brand-primary-light px-2.5 py-0.5 rounded-md">
+                  Acente Yönetim Paneli
+                </span>
+              </div>
+              <p className="text-xs text-dark-muted mt-0.5">
+                Müşteri teklif talepleri, iletişim kayıtları ve operasyonel takip ekranı
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={fetchLeads}
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-white border border-border-subtle text-xs font-semibold text-dark hover:bg-surface-soft shadow-warm-sm transition-all cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-brand-primary ${loading ? 'animate-spin' : ''}`} />
+              <span>Yenile</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Feedback Alert */}
+        {message && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2 animate-in fade-in duration-200">
+            <CheckCircle className="w-4 h-4 text-emerald-600" />
+            <span>{message}</span>
+          </div>
+        )}
+
+        {/* 4 Metric Summary Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-surface-white p-5 rounded-2xl border border-border-subtle shadow-warm-sm">
+            <span className="text-xs text-dark-muted font-medium">Toplam Talep</span>
+            <div className="font-serif text-2xl sm:text-3xl font-bold text-dark mt-1">
+              {totalLeadsCount}
+            </div>
+            <span className="text-[11px] text-dark-muted/80 mt-1 block">Tüm gelen kayıtlar</span>
+          </div>
+
+          <div className="bg-surface-white p-5 rounded-2xl border border-amber-200 bg-amber-50/30 shadow-warm-sm">
+            <span className="text-xs text-amber-800 font-medium">Yeni Bekleyen</span>
+            <div className="font-serif text-2xl sm:text-3xl font-bold text-amber-900 mt-1">
+              {newLeadsCount}
+            </div>
+            <span className="text-[11px] text-amber-700/80 mt-1 block">Henüz aranmayanlar</span>
+          </div>
+
+          <div className="bg-surface-white p-5 rounded-2xl border border-blue-200 bg-blue-50/30 shadow-warm-sm">
+            <span className="text-xs text-blue-800 font-medium">Süreçte Olanlar</span>
+            <div className="font-serif text-2xl sm:text-3xl font-bold text-blue-900 mt-1">
+              {inProgressCount}
+            </div>
+            <span className="text-[11px] text-blue-700/80 mt-1 block">Arandı & Teklif iletildi</span>
+          </div>
+
+          <div className="bg-surface-white p-5 rounded-2xl border border-emerald-200 bg-emerald-50/30 shadow-warm-sm">
+            <span className="text-xs text-emerald-800 font-medium">Poliçeleşen</span>
+            <div className="font-serif text-2xl sm:text-3xl font-bold text-emerald-900 mt-1">
+              {closedCount}
+            </div>
+            <span className="text-[11px] text-emerald-700/80 mt-1 block">Başarıyla tamamlandı</span>
+          </div>
+        </div>
+
+        {/* Filters & Search Controls */}
+        <div className="bg-surface-white p-4 sm:p-5 rounded-2xl border border-border-subtle shadow-warm-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-dark-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="İsim, telefon, referans no veya plaka ile ara..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-soft border border-border-subtle text-xs sm:text-sm text-dark placeholder:text-dark-muted/60 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            {/* Status Filter */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-xl bg-surface-soft border border-border-subtle text-xs text-dark py-2.5 px-3 focus:outline-none focus:border-brand-primary"
+            >
+              <option value="all">Tüm Durumlar</option>
+              <option value="Yeni">Yeni</option>
+              <option value="Arandı">Arandı</option>
+              <option value="Teklif Gönderildi">Teklif Gönderildi</option>
+              <option value="Poliçeleşti">Poliçeleşti</option>
+              <option value="İptal">İptal</option>
+            </select>
+
+            {/* Product Filter */}
+            <select
+              value={productFilter}
+              onChange={(e) => setProductFilter(e.target.value)}
+              className="rounded-xl bg-surface-soft border border-border-subtle text-xs text-dark py-2.5 px-3 focus:outline-none focus:border-brand-primary"
+            >
+              <option value="all">Tüm Ürünler</option>
+              <option value="kasko">Kasko</option>
+              <option value="trafik">Trafik</option>
+              <option value="saglik">Sağlık</option>
+              <option value="konut">Konut/DASK</option>
+              <option value="danisman_mesaji">Danışman Mesajı</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Lead List Section */}
+        {loading ? (
+          <div className="p-12 text-center bg-surface-white rounded-3xl border border-border-subtle text-dark-muted space-y-2">
+            <RefreshCw className="w-6 h-6 animate-spin mx-auto text-brand-primary" />
+            <p className="text-sm">Talepler yükleniyor...</p>
+          </div>
+        ) : filteredLeads.length === 0 ? (
+          <div className="p-12 text-center bg-surface-white rounded-3xl border border-border-subtle text-dark-muted space-y-2">
+            <AlertCircle className="w-8 h-8 mx-auto text-dark-muted/50" />
+            <h4 className="font-serif text-lg font-bold text-dark">Kayıt Bulunamadı</h4>
+            <p className="text-xs max-w-sm mx-auto">
+              Arama kriterlerinize uyan herhangi bir teklif talebi bulunmuyor.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredLeads.map((lead) => {
+              const productInfo = getProductBadge(lead.productType);
+              const ProductIcon = productInfo.icon;
+              const currentStatus = statusState[lead.id] || lead.status || 'Yeni';
+              const currentStatusConfig =
+                statusOptions.find((s) => s.value === currentStatus) || statusOptions[0];
+
+              return (
+                <div
+                  key={lead.id}
+                  className="bg-surface-white rounded-2xl md:rounded-3xl border border-border-subtle p-5 sm:p-6 shadow-warm-sm hover:shadow-warm-md transition-shadow space-y-4"
+                >
+                  {/* Top Bar: Name, Ref, Date, Status */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border-subtle/80">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-surface-soft border border-border-subtle flex items-center justify-center font-serif font-bold text-dark">
+                        {lead.fullName ? lead.fullName.substring(0, 2).toUpperCase() : 'ÜS'}
+                      </div>
+                      <div className="text-left">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-serif text-base sm:text-lg font-bold text-dark">
+                            {lead.fullName}
+                          </h4>
+                          <span className="text-[11px] font-mono font-semibold text-dark-muted bg-surface-soft px-2 py-0.5 rounded">
+                            {lead.referenceNo}
+                          </span>
+                        </div>
+                        <span className="text-xs text-dark-muted">
+                          Kayıt: {formatDate(lead.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Status Changer & Quick Actions */}
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <select
+                        value={currentStatus}
+                        onChange={(e) => handleUpdateStatus(lead.id, e.target.value)}
+                        className={`text-xs font-bold py-1.5 px-3 rounded-xl border focus:outline-none cursor-pointer ${currentStatusConfig.color}`}
+                      >
+                        {statusOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      {/* Direct Phone Call Button */}
+                      <a
+                        href={`tel:${lead.phone}`}
+                        className="inline-flex items-center gap-1.5 p-2 rounded-xl bg-surface-soft hover:bg-brand-primary-light hover:text-brand-primary text-dark text-xs font-semibold border border-border-subtle transition-colors"
+                        title="Müşteriyi Ara"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">{lead.phone}</span>
+                      </a>
+
+                      {/* WhatsApp Direct Link for Agent */}
+                      <a
+                        href={`https://web.whatsapp.com/send?phone=9${lead.phone.replace(/\D/g, '')}&text=${encodeURIComponent(`Merhaba Sayın ${lead.fullName}, Ütopya Sigorta'dan ${lead.referenceNo} numaralı teklif talebiniz için yazıyorum.`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 p-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition-colors"
+                        title="Müşteriye WhatsApp'tan Yaz"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">WhatsApp</span>
+                      </a>
+
+                      {/* Delete */}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteLead(lead.id)}
+                        className="p-2 rounded-xl hover:bg-red-50 text-dark-muted hover:text-red-600 transition-colors cursor-pointer"
+                        title="Talebi Sil"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Middle Content: Product Tag, Details & Message */}
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs sm:text-sm">
+                    {/* Left: Product & Details */}
+                    <div className="md:col-span-4 space-y-2 text-left">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold text-xs ${productInfo.color}`}
+                        >
+                          <ProductIcon className="w-3.5 h-3.5" />
+                          <span>{productInfo.label}</span>
+                        </span>
+                        <span className="text-[11px] text-dark-muted">
+                          Kaynak: {lead.source === 'advisor_widget' ? 'Danışman Widget' : 'Teklif Formu'}
+                        </span>
+                      </div>
+
+                      {/* Form Details Preview */}
+                      {lead.details && Object.keys(lead.details).length > 0 && (
+                        <div className="bg-surface-soft/60 p-2.5 rounded-xl border border-border-subtle/80 space-y-1 text-xs">
+                          {lead.details.plateNumber && (
+                            <p>
+                              <strong>Plaka:</strong> {lead.details.plateNumber}
+                            </p>
+                          )}
+                          {lead.details.documentSerial && (
+                            <p>
+                              <strong>Belge Seri/TC:</strong> {lead.details.documentSerial}
+                            </p>
+                          )}
+                          {lead.details.healthType && (
+                            <p>
+                              <strong>Poliçe:</strong> {lead.details.healthType}
+                            </p>
+                          )}
+                          {lead.details.cityDistrict && (
+                            <p>
+                              <strong>Lokasyon:</strong> {lead.details.cityDistrict}
+                            </p>
+                          )}
+                          {lead.details.buildingType && (
+                            <p>
+                              <strong>Konut Tipi:</strong> {lead.details.buildingType}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {lead.message && (
+                        <p className="text-xs text-dark/80 bg-cream p-2.5 rounded-xl border border-border-subtle italic">
+                          "{lead.message}"
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Right: Agent Working Note Field */}
+                    <div className="md:col-span-8 flex flex-col justify-between gap-2">
+                      <div className="flex flex-col gap-1 text-left">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-dark-muted">
+                          Acente Notu (İç Kullanım)
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={notesState[lead.id] || ''}
+                          onChange={(e) =>
+                            setNotesState({ ...notesState, [lead.id]: e.target.value })
+                          }
+                          placeholder="Örn: Anadolu Sigorta 12.400 TL teklif iletildi, yarın aranacak..."
+                          className="w-full text-xs text-dark p-2.5 rounded-xl bg-surface-soft border border-border-subtle focus:bg-white focus:outline-none focus:border-brand-primary resize-none"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] text-dark-muted">
+                          {lead.updatedAt ? `Son işlem: ${formatDate(lead.updatedAt)}` : ''}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSaveNote(lead.id)}
+                          disabled={savingNoteId === lead.id}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-primary text-white text-xs font-semibold hover:bg-brand-primary-hover transition-all cursor-pointer"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          <span>{savingNoteId === lead.id ? 'Kaydediliyor...' : 'Notu Kaydet'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

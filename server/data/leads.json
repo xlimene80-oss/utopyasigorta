@@ -8,9 +8,10 @@
     "source": "advisor_widget",
     "message": "Trafik sigortası basamak indirimim ne kadar?",
     "details": {},
-    "status": "Yeni",
-    "adminNote": "",
-    "createdAt": "2026-11-30T17:58:45.079Z"
+    "status": "Teklif Gönderildi",
+    "adminNote": "Test notu: 15.000 TL teklif iletildi.",
+    "createdAt": "2026-11-30T17:58:45.079Z",
+    "updatedAt": "2026-11-30T18:02:36.591Z"
   },
   {
     "id": "lead-1796061297994",

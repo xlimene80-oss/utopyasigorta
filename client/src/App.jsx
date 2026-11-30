@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import TrustBanner from './components/TrustBanner';
@@ -9,8 +9,36 @@ import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import AdvisorWidget from './components/AdvisorWidget';
+import AdminPanel from './components/AdminPanel';
 
 export default function App() {
+  const [view, setView] = useState('site');
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash === '#/admin' || window.location.hash === '#admin') {
+        setView('admin');
+      } else {
+        setView('site');
+      }
+    };
+
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  if (view === 'admin') {
+    return (
+      <AdminPanel
+        onBackToSite={() => {
+          window.location.hash = '';
+          setView('site');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-cream text-dark flex flex-col selection:bg-brand-primary-light selection:text-brand-primary overflow-x-hidden relative">
       {/* Top utility alert/announcement bar */}
@@ -52,8 +80,13 @@ export default function App() {
         <FaqSection />
       </main>
 
-      {/* 7. Comprehensive Warm Footer */}
-      <Footer />
+      {/* 7. Comprehensive Warm Footer with Admin Access Link */}
+      <Footer
+        onOpenAdmin={() => {
+          window.location.hash = '#/admin';
+          setView('admin');
+        }}
+      />
 
       {/* Floating Interactive Elements: WhatsApp on bottom-left, Advisor Widget on bottom-right */}
       <WhatsAppButton />
