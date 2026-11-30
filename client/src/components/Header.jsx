@@ -17,7 +17,7 @@ export default function Header({ onOpenQuote }) {
   const navLinks = [
     { name: 'Ürünler', href: '#urunler' },
     { name: 'Neden Ütopya', href: '#neden-utopya' },
-    { name: 'Hakkımızda', href: '#hakkimizda' },
+    { name: 'Sorular (SSS)', href: '#sss' },
     { name: 'İletişim', href: '#iletisim' },
   ];
 

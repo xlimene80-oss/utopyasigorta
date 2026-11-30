@@ -22,7 +22,10 @@ lerna-debug.log*
 .env.test.local
 .env.production.local
 
-# Editor
+# Temporary files
+.temp-*/
+*.png
+test-*.js
 .vscode/*
 !.vscode/extensions.json
 .idea
