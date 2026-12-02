@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, HeartHandshake, PhoneCall, Check } from 'lucide-react';
+import Button from './ui/Button';
 import { siteConfig } from '../config/site';
 
 export default function Hero({ onOpenKvkk }) {

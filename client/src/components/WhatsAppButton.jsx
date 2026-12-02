@@ -7,10 +7,6 @@ export default function WhatsAppButton({ isBannerOpen = false }) {
     siteConfig.contact?.whatsappDefaultMessage ||
     'Merhaba, sigorta teklifleri hakkında bilgi alabilir miyim?';
 
-  if (!phoneNumber) {
-    return null;
-  }
-
   const [whatsappUrl, setWhatsappUrl] = useState('');
 
   useEffect(() => {
@@ -26,6 +22,10 @@ export default function WhatsAppButton({ isBannerOpen = false }) {
       setWhatsappUrl(`https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodedMsg}`);
     }
   }, [phoneNumber, defaultMessage]);
+
+  if (!phoneNumber) {
+    return null;
+  }
 
   const handleClick = (e) => {
     const encodedMsg = encodeURIComponent(defaultMessage);

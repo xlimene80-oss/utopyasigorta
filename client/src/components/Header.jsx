@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, Menu, X, ArrowRight } from 'lucide-react';
+import { Phone, Menu, X, ArrowRight, ShieldCheck } from 'lucide-react';
 import Button from './ui/Button';
 import { siteConfig } from '../config/site';
 
