@@ -64,9 +64,17 @@ export default function TestimonialsSection() {
               {/* Author Info */}
               <div className="pt-5 mt-5 border-t border-border-subtle flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-surface-soft border border-border-subtle flex items-center justify-center font-serif font-bold text-dark text-sm">
-                    {item.name ? item.name.substring(0, 2).toUpperCase() : 'ÜS'}
-                  </div>
+                  {item.avatarImage ? (
+                    <img
+                      src={item.avatarImage}
+                      alt={item.name}
+                      className="w-10 h-10 rounded-full object-cover border border-brand-primary/20 bg-surface-soft shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-surface-soft border border-border-subtle flex items-center justify-center font-serif font-bold text-dark text-sm">
+                      {item.name ? item.name.substring(0, 2).toUpperCase() : 'ÜS'}
+                    </div>
+                  )}
                   <div className="text-left">
                     <h4 className="font-serif font-bold text-dark text-sm leading-tight flex items-center gap-1.5">
                       <span>{item.name}</span>

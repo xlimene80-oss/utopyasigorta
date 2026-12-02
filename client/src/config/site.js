@@ -126,7 +126,8 @@ export const siteConfig = {
       comment: 'İş yerim ve araç filomuz için yıllardır Ütopya Sigorta (Allianz) ile çalışıyoruz. Hasar anında bizzat ilgilenip tüm süreci takip ettiler, kendilerine çok teşekkür ederim.',
       stars: 5,
       product: 'Kasko & İş Yeri',
-      year: '3 Yıllık Müşteri'
+      year: '3 Yıllık Müşteri',
+      avatarImage: '/images/avatars/mehmet-kaan.svg',
     },
     {
       id: 't2',
@@ -135,7 +136,8 @@ export const siteConfig = {
       comment: 'Tamamlayıcı Sağlık Sigortamızı Ütopya Sigorta aracılığıyla yaptırdık. Gaziantep’teki hastane süreçlerinde ve poliçe yenilemelerinde gösterdikleri ilgi harika.',
       stars: 5,
       product: 'Sağlık Sigortası (TSS)',
-      year: '2 Yıllık Müşteri'
+      year: '2 Yıllık Müşteri',
+      avatarImage: '/images/avatars/zeynep-aksay.svg',
     }
   ],
 };

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" fill="#eaf1fa"/>
+  <!-- Head -->
+  <circle cx="100" cy="80" r="36" fill="#f0c8a0"/>
+  <!-- Hair -->
+  <path d="M64 80 C62 42 82 30 100 30 C118 30 138 42 136 80 C130 62 112 54 100 54 C88 54 70 62 64 80 Z" fill="#c98d4b"/>
+  <!-- Bun -->
+  <circle cx="100" cy="26" r="10" fill="#c98d4b"/>
+  <!-- Body -->
+  <path d="M40 200 C40 155 70 140 100 140 C130 140 160 155 160 200 Z" fill="#00357B"/>
+  <!-- Neck -->
+  <rect x="90" y="112" width="20" height="20" fill="#e8b98a"/>
+</svg>

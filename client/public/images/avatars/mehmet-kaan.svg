@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" fill="#eaf1fa"/>
+  <!-- Head -->
+  <circle cx="100" cy="80" r="36" fill="#e8b98a"/>
+  <!-- Hair -->
+  <path d="M64 78 C62 40 82 28 100 28 C118 28 138 40 136 78 C140 62 120 52 100 52 C80 52 60 62 64 78 Z" fill="#4a2f1d"/>
+  <!-- Body -->
+  <path d="M40 200 C40 155 70 140 100 140 C130 140 160 155 160 200 Z" fill="#00357B"/>
+  <!-- Shirt -->
+  <path d="M80 170 L100 190 L120 170 L120 200 L80 200 Z" fill="#eaf1fa"/>
+</svg>
