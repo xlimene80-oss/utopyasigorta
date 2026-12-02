@@ -81,7 +81,7 @@ export default function Hero({ onOpenKvkk }) {
             )}
 
             {/* Serif Heading */}
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-bold tracking-tight text-dark leading-[1.15]">
+            <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-dark leading-[1.1]">
               Beklenmedik anlarda,{' '}
               <span className="text-brand-primary relative inline-block">
                 daima yanınızda

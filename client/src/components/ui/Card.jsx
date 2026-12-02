@@ -29,7 +29,7 @@ export default function Card({
         ${variants[variant] || variants.white}
         ${paddings[padding] || paddings.default}
         ${border ? 'border border-border-subtle' : ''}
-        shadow-warm-sm hover:shadow-warm-md transition-shadow duration-300
+        shadow-warm-md hover:shadow-warm-lg transition-shadow duration-300
         ${className}
       `}
       {...props}

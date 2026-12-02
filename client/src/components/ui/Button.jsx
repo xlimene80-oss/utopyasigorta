@@ -31,8 +31,8 @@ export default function Button({
 
   const sizes = {
     sm: 'text-xs px-3.5 py-1.5 rounded-xl gap-1.5',
-    md: 'text-sm px-4.5 py-2.5 rounded-xl gap-2 font-semibold',
-    lg: 'text-base px-6 py-3.5 rounded-2xl gap-2.5 font-semibold',
+    md: 'text-sm px-6 py-3 rounded-xl gap-2 font-semibold',
+    lg: 'text-base px-8 py-4 rounded-2xl gap-2.5 font-semibold',
   };
 
   return (
