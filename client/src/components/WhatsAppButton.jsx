@@ -49,7 +49,7 @@ export default function WhatsAppButton({ isBannerOpen = false }) {
       rel="noopener noreferrer"
       aria-label="WhatsApp üzerinden acentemize yazın"
       title="WhatsApp Danışma Hattı"
-      className={`fixed ${isBannerOpen ? 'bottom-[10.5rem] sm:bottom-[8.5rem]' : 'bottom-[4.5rem]'} right-4 sm:right-6 z-40 group flex items-center gap-2 bg-[#25D366] text-white p-2.5 sm:px-3 sm:py-2 rounded-full shadow-warm-md hover:bg-[#20BD5A] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer border border-white/20`}
+      className={`fixed ${isBannerOpen ? 'bottom-[7.5rem] sm:bottom-[5.5rem]' : 'bottom-5'} left-4 sm:left-6 z-40 group flex items-center gap-2 bg-[#25D366] text-white px-3.5 py-2.5 rounded-full shadow-warm-md hover:bg-[#20BD5A] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer border border-white/20`}
     >
       <svg
         viewBox="0 0 24 24"

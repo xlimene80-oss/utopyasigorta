@@ -276,6 +276,16 @@ export default function AdminPanel({ onBackToSite }) {
         return { label: 'Sağlık', icon: HeartPulse, color: 'text-rose-700 bg-rose-50' };
       case 'konut':
         return { label: 'Konut/DASK', icon: Home, color: 'text-amber-700 bg-amber-50' };
+      case 'bes':
+        return { label: 'BES', icon: ShieldCheck, color: 'text-indigo-700 bg-indigo-50' };
+      case 'hayat':
+        return { label: 'Hayat', icon: HeartPulse, color: 'text-pink-700 bg-pink-50' };
+      case 'seyahat':
+        return { label: 'Seyahat', icon: FileText, color: 'text-sky-700 bg-sky-50' };
+      case 'evcil_hayvan':
+        return { label: 'Evcil Hayvan', icon: FileText, color: 'text-orange-700 bg-orange-50' };
+      case 'hasar_bildirimi':
+        return { label: 'Hasar İhbarı', icon: AlertCircle, color: 'text-red-700 bg-red-50' };
       case 'danisman_mesaji':
         return { label: 'Danışman Sorusu', icon: MessageSquare, color: 'text-teal-700 bg-teal-50' };
       default:
@@ -517,6 +527,12 @@ export default function AdminPanel({ onBackToSite }) {
               <option value="trafik">Trafik</option>
               <option value="saglik">Sağlık</option>
               <option value="konut">Konut/DASK</option>
+              <option value="bes">Bireysel Emeklilik (BES)</option>
+              <option value="hayat">Bireysel Hayat</option>
+              <option value="seyahat">Seyahat Sağlık</option>
+              <option value="evcil_hayvan">Evcil Hayvan</option>
+              <option value="diger">Diğer Ürünler</option>
+              <option value="hasar_bildirimi">Online Hasar İhbarı</option>
               <option value="danisman_mesaji">Danışman Mesajı</option>
             </select>
           </div>

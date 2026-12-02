@@ -27,6 +27,8 @@ export default function Button({
       'border border-border-subtle bg-surface-white text-dark hover:bg-surface-soft shadow-warm-sm focus:ring-brand-primary/20',
     ghost:
       'text-dark hover:bg-surface-soft hover:text-brand-primary focus:ring-brand-primary/20',
+    link:
+      'bg-transparent text-brand-primary hover:text-brand-primary-hover underline-offset-4 hover:underline p-0 shadow-none',
   };
 
   const sizes = {
@@ -43,7 +45,7 @@ export default function Button({
       className={`
         ${baseStyles}
         ${variants[variant] || variants.primary}
-        ${sizes[size] || sizes.md}
+        ${variant === 'link' ? 'text-xs font-semibold gap-1.5' : sizes[size] || sizes.md}
         ${fullWidth ? 'w-full' : ''}
         ${className}
       `}

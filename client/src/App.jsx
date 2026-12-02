@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import TrustBanner from './components/TrustBanner';
@@ -22,8 +22,39 @@ import ClaimModal from './components/ClaimModal';
 import PremiumCalculatorModal from './components/PremiumCalculatorModal';
 import { siteConfig } from './config/site';
 
+const MODAL_HASHES = [
+  '#/musteri-giris',
+  '#musteri-giris',
+  '#/musteri',
+  '#musteri',
+  '#/hasar-bildir',
+  '#hasar-bildir',
+  '#/hasar',
+  '#hasar',
+  '#/prim-hesapla',
+  '#prim-hesapla',
+  '#/hesapla',
+  '#hesapla',
+];
+
+const MODAL_PATHS = [
+  '/musteri-giris',
+  '/musteri',
+  '/hasar-bildir',
+  '/hasar',
+  '/prim-hesapla',
+  '/hesapla',
+];
+
 export default function App() {
   const [view, setView] = useState('site');
+  const [activeProductCategory, setActiveProductCategory] = useState('arac');
+  const [selectedQuote, setSelectedQuote] = useState({
+    tab: 'kasko',
+    productLabel: '',
+    nonce: 0,
+  });
+
   const [isKvkkOpen, setIsKvkkOpen] = useState(false);
   const [isCookieBannerOpen, setIsCookieBannerOpen] = useState(false);
   const [isCookiePreferencesOpen, setIsCookiePreferencesOpen] = useState(false);
@@ -31,6 +62,15 @@ export default function App() {
   const [isCustomerPortalOpen, setIsCustomerPortalOpen] = useState(false);
   const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
+
+  const clearModalUrl = useCallback(() => {
+    if (MODAL_HASHES.includes(window.location.hash)) {
+      window.history.replaceState(null, '', window.location.pathname || '/');
+    }
+    if (MODAL_PATHS.includes(window.location.pathname)) {
+      window.history.replaceState(null, '', '/');
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -58,11 +98,23 @@ export default function App() {
       const isPathCookie = path === '/cerez-politikasi';
       const isHashCookie = hash === '#/cerez-politikasi' || hash === '#cerez-politikasi';
       const isPathCustomer = path === '/musteri-giris' || path === '/musteri';
-      const isHashCustomer = hash === '#/musteri-giris' || hash === '#musteri-giris' || hash === '#/musteri' || hash === '#musteri';
+      const isHashCustomer =
+        hash === '#/musteri-giris' ||
+        hash === '#musteri-giris' ||
+        hash === '#/musteri' ||
+        hash === '#musteri';
       const isPathClaim = path === '/hasar-bildir' || path === '/hasar';
-      const isHashClaim = hash === '#/hasar-bildir' || hash === '#hasar-bildir' || hash === '#/hasar' || hash === '#hasar';
+      const isHashClaim =
+        hash === '#/hasar-bildir' ||
+        hash === '#hasar-bildir' ||
+        hash === '#/hasar' ||
+        hash === '#hasar';
       const isPathCalculator = path === '/prim-hesapla' || path === '/hesapla';
-      const isHashCalculator = hash === '#/prim-hesapla' || hash === '#prim-hesapla' || hash === '#/hesapla' || hash === '#hesapla';
+      const isHashCalculator =
+        hash === '#/prim-hesapla' ||
+        hash === '#prim-hesapla' ||
+        hash === '#/hesapla' ||
+        hash === '#hesapla';
 
       if (isPathAdmin || isHashAdmin) {
         setView('admin');
@@ -72,13 +124,13 @@ export default function App() {
         setView('cerez-politikasi');
       } else if (isPathCustomer || isHashCustomer) {
         setView('site');
-        setTimeout(() => setIsCustomerPortalOpen(true), 100);
+        setIsCustomerPortalOpen(true);
       } else if (isPathClaim || isHashClaim) {
         setView('site');
-        setTimeout(() => setIsClaimModalOpen(true), 100);
+        setIsClaimModalOpen(true);
       } else if (isPathCalculator || isHashCalculator) {
         setView('site');
-        setTimeout(() => setIsCalculatorOpen(true), 100);
+        setIsCalculatorOpen(true);
       } else {
         setView('site');
       }
@@ -99,6 +151,37 @@ export default function App() {
       window.dispatchEvent(new CustomEvent('cookie_consent_updated', { detail: newPrefs }));
     } catch {}
   };
+
+  const handleSelectCategory = useCallback((categoryId, { scrollToProducts = true } = {}) => {
+    setActiveProductCategory(categoryId);
+    if (scrollToProducts) {
+      setTimeout(() => {
+        const el = document.getElementById('urunler');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    }
+  }, []);
+
+  const handleRequestQuote = useCallback((tab = 'kasko', productLabel = '') => {
+    setSelectedQuote((prev) => ({
+      tab,
+      productLabel,
+      nonce: prev.nonce + 1,
+    }));
+    setTimeout(() => {
+      const el = document.getElementById('teklif-al');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 50);
+  }, []);
+
+  const handleScrollToQuote = useCallback(() => {
+    const el = document.getElementById('teklif-al');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, []);
 
   if (view === 'admin') {
     return (
@@ -156,11 +239,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-cream text-dark flex flex-col selection:bg-brand-primary-light selection:text-brand-primary overflow-x-hidden relative">
-      {/* Top utility alert/announcement bar */}
+      {/* Top utility announcement bar */}
       <div className="bg-surface-soft border-b border-border-subtle py-2 px-4 text-center text-xs text-dark-muted font-medium">
         <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
           <span className="w-1.5 h-1.5 rounded-full bg-brand-primary" />
-          <span>{siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'} • Kişiye ve İhtiyaca Özel Sigorta Danışmanlığı</span>
+          <span>
+            {siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'} • Kişiye ve İhtiyaca Özel Sigorta Danışmanlığı
+          </span>
           {hasPhone && (
             <>
               <span className="hidden sm:inline mx-1.5 text-border-subtle">|</span>
@@ -175,8 +260,11 @@ export default function App() {
         </span>
       </div>
 
-      {/* Main Header with navigation and action buttons */}
+      {/* Main Header with Allianz-style Ürünler Mega Menu */}
       <Header
+        activeCategory={activeProductCategory}
+        onSelectCategory={handleSelectCategory}
+        onScrollToQuote={handleScrollToQuote}
         onOpenCustomerPortal={() => setIsCustomerPortalOpen(true)}
         onOpenClaimModal={() => setIsClaimModalOpen(true)}
         onOpenCalculator={() => setIsCalculatorOpen(true)}
@@ -184,32 +272,40 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 w-full overflow-x-hidden">
-        {/* 1. Hero Section with Left Content & Right Tabbed Quote Form */}
-        <Hero onOpenKvkk={() => setIsKvkkOpen(true)} />
+        {/* 1. Hero Section with Left Content & Right Live Hızlı Teklif Al Form */}
+        <Hero
+          onOpenKvkk={() => setIsKvkkOpen(true)}
+          onOpenCalculator={() => setIsCalculatorOpen(true)}
+          selectedQuote={selectedQuote}
+        />
 
-        {/* 2. Trust Banner with 4 Badges */}
+        {/* 2. Trust Banner */}
         <TrustBanner />
 
         {/* 3. Animated Counter Statistics */}
         <CounterAnimation />
 
-        {/* 4. Products Showcase (9 Products across 3 Categories) */}
-        <ProductsSection />
+        {/* 4. Allianz 8-Category Products Showcase */}
+        <ProductsSection
+          activeCategory={activeProductCategory}
+          onSelectCategory={handleSelectCategory}
+          onRequestQuote={handleRequestQuote}
+        />
 
-        {/* 5. Why Utopya Section (4 Core Human-Centered Pillars) */}
+        {/* 5. Why Utopya Section */}
         <WhyUtopyaSection />
 
-        {/* 5. Customer Testimonials (Authentic Social Proof) */}
+        {/* 6. Customer Testimonials */}
         <TestimonialsSection />
 
-        {/* 6. Frequently Asked Questions (Interactive Accordion) */}
+        {/* 7. Frequently Asked Questions */}
         <FaqSection />
 
-        {/* 7. Contact & Office Section */}
+        {/* 8. Contact & Office Section */}
         <ContactSection />
       </main>
 
-      {/* 8. Comprehensive Warm Footer with Admin Access Link */}
+      {/* Footer */}
       <Footer
         onOpenAdmin={() => {
           window.location.hash = '#/admin';
@@ -217,9 +313,14 @@ export default function App() {
         }}
         onOpenKvkk={() => setIsKvkkOpen(true)}
         onOpenCookiePreferences={() => setIsCookiePreferencesOpen(true)}
+        onSelectCategory={handleSelectCategory}
+        onScrollToQuote={handleScrollToQuote}
+        onOpenCustomerPortal={() => setIsCustomerPortalOpen(true)}
+        onOpenClaimModal={() => setIsClaimModalOpen(true)}
+        onOpenCalculator={() => setIsCalculatorOpen(true)}
       />
 
-      {/* Floating Interactive Elements: WhatsApp on bottom-left, Advisor Widget on bottom-right */}
+      {/* Floating Interactive Elements: WhatsApp bottom-left, Advisor Widget bottom-right */}
       <WhatsAppButton isBannerOpen={isCookieBannerOpen} />
       <AdvisorWidget
         isBannerOpen={isCookieBannerOpen}
@@ -229,19 +330,34 @@ export default function App() {
       {/* CUSTOMER PORTAL MODAL */}
       <CustomerPortalModal
         isOpen={isCustomerPortalOpen}
-        onClose={() => setIsCustomerPortalOpen(false)}
+        onClose={() => {
+          setIsCustomerPortalOpen(false);
+          clearModalUrl();
+        }}
       />
 
       {/* ONLINE CLAIM MODAL */}
       <ClaimModal
         isOpen={isClaimModalOpen}
-        onClose={() => setIsClaimModalOpen(false)}
+        onClose={() => {
+          setIsClaimModalOpen(false);
+          clearModalUrl();
+        }}
+        onOpenKvkk={() => setIsKvkkOpen(true)}
       />
 
       {/* PREMIUM CALCULATOR MODAL */}
       <PremiumCalculatorModal
         isOpen={isCalculatorOpen}
-        onClose={() => setIsCalculatorOpen(false)}
+        onClose={() => {
+          setIsCalculatorOpen(false);
+          clearModalUrl();
+        }}
+        onRequestExactQuote={(tab, label) => {
+          setIsCalculatorOpen(false);
+          clearModalUrl();
+          handleRequestQuote(tab, label);
+        }}
       />
 
       {/* KVKK Aydınlatma Metni Modal */}
@@ -250,7 +366,7 @@ export default function App() {
         onClose={() => {
           setIsKvkkOpen(false);
           if (window.location.hash.includes('kvkk')) {
-            window.location.hash = '';
+            window.history.replaceState(null, '', window.location.pathname || '/');
           }
           if (window.location.pathname === '/kvkk') {
             window.history.pushState(null, '', '/');

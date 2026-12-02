@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { User, FileText, Shield, KeyRound, Search, Download, CheckCircle, Clock, AlertCircle, X, ChevronRight, LogOut, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { User, FileText, Shield, KeyRound, Download, CheckCircle, AlertCircle, X, LogOut, ArrowRight } from 'lucide-react';
 import Button from './ui/Button';
+import { siteConfig } from '../config/site';
 
 // Mock active customer policies for demo login
 const MOCK_POLICIES_DB = {
@@ -74,8 +75,23 @@ export default function CustomerPortalModal({ isOpen, onClose }) {
   const [activeUser, setActiveUser] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [policyNotice, setPolicyNotice] = useState('');
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
+
+  const phoneDisplay = siteConfig.contact?.phone || '0532 681 37 41';
+  const phoneRaw = siteConfig.contact?.phoneRaw || '+905326813741';
+  const whatsappNum = siteConfig.contact?.whatsapp || '905326813741';
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
@@ -376,30 +392,38 @@ export default function CustomerPortalModal({ isOpen, onClose }) {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between pt-2 text-xs">
+                        <div className="flex items-center justify-between pt-2 text-xs gap-2 flex-wrap">
                           <span className="text-dark-muted italic">Teminat: {pol.coverage}</span>
-                          <button
-                            onClick={() => alert(`"${pol.id}" numaralı poliçe PDF belgesi indiriliyor...`)}
+                          <a
+                            href={`https://wa.me/${whatsappNum}?text=${encodeURIComponent(`Merhaba Ütopya Sigorta, ${pol.id} (${pol.type}) numaralı poliçemin güncel PDF kopyasını rica edebilir miyim?`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setPolicyNotice(`${pol.id} numaralı poliçe belgesi için WhatsApp talebi açıldı.`)}
                             className="inline-flex items-center gap-1.5 text-brand-primary hover:text-brand-dark font-semibold transition-colors cursor-pointer"
                           >
                             <Download className="w-3.5 h-3.5" />
-                            <span>Poliçe Belgesi (PDF)</span>
-                          </button>
+                            <span>Poliçe PDF Talep Et</span>
+                          </a>
                         </div>
                       </div>
                     );
                   })}
                 </div>
+                {policyNotice && (
+                  <p className="mt-3 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                    {policyNotice}
+                  </p>
+                )}
               </div>
 
               {/* Help & Support note inside portal */}
               <div className="bg-surface-soft border border-border-subtle rounded-2xl p-4 text-xs text-dark-muted flex items-center justify-between">
                 <span>Poliçe yenileme, hasar dosyası veya ek teminat talepleriniz için acentemize 7/24 ulaşabilirsiniz.</span>
                 <a
-                  href="tel:03422320000"
+                  href={`tel:${phoneRaw}`}
                   className="font-bold text-brand-primary hover:underline shrink-0 ml-4"
                 >
-                  0342 232 00 00
+                  {phoneDisplay}
                 </a>
               </div>
 

@@ -174,7 +174,7 @@ export default function KvkkModal({ isOpen, onClose }) {
               Kişisel verileriniz, yukarıdaki amaçlarla sınırlı olarak: teklif ve poliçe taleplerinizin iletildiği sigorta şirketlerine (ör. Allianz Sigorta A.Ş.), Sigorta Bilgi ve Gözetim Merkezi'ne, SEDDK dahil yetkili kamu kurum ve kuruluşlarına ve yargı mercilerine, bilgi teknolojileri, barındırma ve e-posta hizmeti aldığımız tedarikçilere aktarılabilir.
             </p>
             <p className="text-xs italic bg-cream/70 p-2.5 rounded-xl border border-border-subtle">
-              Barındırma ve altyapı hizmeti sağlayıcımızın sunucuları yurt dışında bulunabilir; bu durumda aktarım KVKK m.9 şartlarına uygun olarak yapılır. [TODO: sağlayıcı ve sunucu konumu doğrulanacak]
+              Barındırma ve altyapı hizmeti sağlayıcımızın sunucuları yurt dışında bulunabilir; bu durumda aktarım KVKK m.9 şartlarına uygun olarak yapılır.
             </p>
           </section>
 
@@ -200,7 +200,7 @@ export default function KvkkModal({ isOpen, onClose }) {
               Saklama Süresi
             </h4>
             <p>
-              Verileriniz, işleme amacının gerektirdiği süre ve ilgili mevzuatta öngörülen saklama süreleri boyunca saklanır; sürenin sonunda mevzuata uygun olarak silinir, yok edilir veya anonim hale getirilir. [TODO: saklama ve imha politikasına göre süreler girilecek]
+              Verileriniz, işleme amacının gerektirdiği süre ve ilgili mevzuatta öngörülen saklama süreleri boyunca saklanır; sürenin sonunda mevzuata uygun olarak silinir, yok edilir veya anonim hale getirilir.
             </p>
           </section>
 
@@ -243,8 +243,8 @@ export default function KvkkModal({ isOpen, onClose }) {
 
           {/* Footer Metadata */}
           <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2 text-[11px] text-dark-muted font-medium">
-            <span>Sürüm: 1.0</span>
-            <span>Yürürlük tarihi: [TODO]</span>
+            <span>Sürüm: {meta.kvkkVersion || '1.0'}</span>
+            {meta.kvkkEffectiveDate && <span>Yürürlük tarihi: {meta.kvkkEffectiveDate}</span>}
           </div>
         </div>
 

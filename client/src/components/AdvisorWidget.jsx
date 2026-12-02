@@ -57,17 +57,17 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
-        setReferenceNo(data.referenceNo || 'UTO-718293');
+        setReferenceNo(data.referenceNo || '');
         setSubmitted(true);
       } else {
-        setReferenceNo(`UTO-${Math.floor(100000 + Math.random() * 900000)}`);
-        setSubmitted(true);
+        setErrorMsg(
+          data.error || 'Mesajınız gönderilemedi. Lütfen telefon numaranızı kontrol edip tekrar deneyiniz.'
+        );
       }
     } catch {
-      setReferenceNo(`UTO-${Math.floor(100000 + Math.random() * 900000)}`);
-      setSubmitted(true);
+      setErrorMsg('Sunucuya ulaşılamadı. Lütfen birkaç saniye sonra tekrar deneyiniz.');
     } finally {
       setLoading(false);
     }

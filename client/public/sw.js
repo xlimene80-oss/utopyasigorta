@@ -8,7 +8,7 @@
  * 3. Uygulama kabuğu (HTML/JS/CSS/Font/İkonlar) önbelleğe alınarak hızlı açılış sağlanır.
  */
 
-const CACHE_NAME = 'utopya-cache-v1.0.1';
+const CACHE_NAME = 'utopya-cache-v1.0.2';
 
 // Başlangıçta önbelleğe alınacak temel statik dosyalar
 const PRECACHE_ASSETS = [

@@ -9,12 +9,22 @@ import {
   ArrowUp,
   FileText,
   Lock,
-  Building2,
-  Cookie
+  Cookie,
 } from 'lucide-react';
 import { siteConfig } from '../config/site';
+import { ALLIANZ_CATEGORIES } from '../data/allianzProducts';
+import InstallAppButton from './InstallAppButton';
 
-export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreferences }) {
+export default function Footer({
+  onOpenAdmin,
+  onOpenKvkk,
+  onOpenCookiePreferences,
+  onSelectCategory,
+  onScrollToQuote,
+  onOpenCustomerPortal,
+  onOpenClaimModal,
+  onOpenCalculator,
+}) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -27,23 +37,24 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
   const hasEmail = Boolean(siteConfig.contact?.email);
   const hasAddress = Boolean(siteConfig.contact?.address);
 
-  // SEDDK Levha No: Yalnızca doluysa gösterilir, sahte numara kesinlikle basılmaz.
-  const hasLevha = Boolean(siteConfig.credentials?.seddkLevhaNo && siteConfig.credentials.seddkLevhaNo.trim() !== '');
-  const hasSaik = Boolean(siteConfig.credentials?.saikStatus && siteConfig.credentials.saikStatus.trim() !== '');
+  const hasLevha = Boolean(
+    siteConfig.credentials?.seddkLevhaNo && siteConfig.credentials.seddkLevhaNo.trim() !== ''
+  );
+  const hasSaik = Boolean(
+    siteConfig.credentials?.saikStatus && siteConfig.credentials.saikStatus.trim() !== ''
+  );
   const hasCredentials = hasLevha || hasSaik;
 
   const hasWeekday = Boolean(siteConfig.workingHours?.weekday);
-  const hasSaturday = Boolean(siteConfig.workingHours?.saturday);
   const hasSunday = Boolean(siteConfig.workingHours?.sunday);
   const hasEmergency = Boolean(siteConfig.workingHours?.emergency);
-  const hasWorkingHours = hasWeekday || hasSaturday || hasSunday || hasEmergency;
+  const hasWorkingHours = hasWeekday || hasSunday || hasEmergency;
 
   const legalTitle = siteConfig.agency?.legalName || 'ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD.ŞTİ.';
 
   return (
     <footer className="bg-surface-white border-t border-border-subtle pt-14 pb-10 text-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top: Partner Brands Strip (Rendered ONLY if partnerCompanies is non-empty) */}
         {hasPartners && (
           <div className="pb-12 border-b border-border-subtle/80 text-center space-y-4">
             <span className="text-xs font-bold uppercase tracking-wider text-dark-muted/80">
@@ -53,7 +64,7 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
               {partnerCompanies.map((name, i) => (
                 <span
                   key={i}
-                  className="px-3 py-1.5 rounded-xl bg-surface-soft/80 border border-border-subtle text-xs font-semibold text-dark/75 hover:text-brand-primary transition-colors"
+                  className="px-3 py-1.5 rounded-xl bg-surface-soft/80 border border-border-subtle text-xs font-semibold text-dark/75"
                 >
                   {name}
                 </span>
@@ -64,9 +75,16 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
 
         {/* Middle: Grid Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 py-12">
-          {/* Col 1 & 2: Brand, Legal Title & Agency Info */}
+          {/* Col 1 & 2: Brand & Agency Info */}
           <div className="lg:col-span-2 space-y-4 text-left">
-            <a href="#" className="inline-flex items-center gap-3">
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToTop();
+              }}
+              className="inline-flex items-center gap-3"
+            >
               <div className="w-10 h-10 rounded-2xl bg-brand-primary-light flex items-center justify-center border border-brand-primary/20 text-brand-primary">
                 <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
               </div>
@@ -74,7 +92,7 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
                 <span className="font-serif text-2xl font-bold tracking-tight text-dark flex items-center">
                   {siteConfig.agency?.shortName || 'Ütopya'}
                   <span className="text-brand-primary ml-0.5">.</span>
-                  <span className="text-base font-sans font-normal text-dark-muted ml-1.5 opacity-80">
+                  <span className="text-base font-sans font-normal text-dark-muted ml-1.5">
                     Sigorta
                   </span>
                 </span>
@@ -86,11 +104,8 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
               </div>
             </a>
 
-            {/* Commercial Title & Authorized Agency Badge */}
-            <div className="space-y-1 pt-1">
-              <p className="text-xs font-bold text-dark tracking-wide uppercase">
-                {legalTitle}
-              </p>
+            <div className="space-y-1.5 pt-1">
+              <p className="text-xs font-bold text-dark tracking-wide uppercase">{legalTitle}</p>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-primary-light/70 text-brand-primary text-xs font-semibold border border-brand-primary/20">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>{siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'}</span>
@@ -101,7 +116,11 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
               Ailenizin, evinizin, sağlığınızın ve emeğinizin güvencesi için karmaşık terimler yerine şeffaf, samimi ve güvenilir çözümler üretiyoruz.
             </p>
 
-            {/* Official Credentials Box (Rendered ONLY if levha or saik info is genuinely present) */}
+            {/* Compact PWA App Install Trigger */}
+            <div className="pt-1">
+              <InstallAppButton variant="desktop" />
+            </div>
+
             {hasCredentials && (
               <div className="pt-2 space-y-1 text-xs text-dark-muted/90 bg-cream p-3 rounded-xl border border-border-subtle max-w-sm">
                 <p className="font-semibold text-dark flex items-center gap-1.5">
@@ -116,46 +135,29 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
             )}
           </div>
 
-          {/* Col 3: Quick Products */}
+          {/* Col 3: Allianz 8 Product Categories */}
           <div className="space-y-3 text-left">
-            <h4 className="font-serif font-bold text-dark text-base">Hızlı Ürünler</h4>
+            <h4 className="font-serif font-bold text-dark text-base">Allianz Ürünlerimiz</h4>
             <ul className="space-y-2 text-xs sm:text-sm text-dark-muted">
-              <li>
-                <a href="#urunler" className="hover:text-brand-primary transition-colors">
-                  Genişletilmiş Kasko
-                </a>
-              </li>
-              <li>
-                <a href="#urunler" className="hover:text-brand-primary transition-colors">
-                  Zorunlu Trafik Sigortası
-                </a>
-              </li>
-              <li>
-                <a href="#urunler" className="hover:text-brand-primary transition-colors">
-                  Limitsiz İMM Sigortası
-                </a>
-              </li>
-              <li>
-                <a href="#urunler" className="hover:text-brand-primary transition-colors">
-                  Tamamlayıcı Sağlık (TSS)
-                </a>
-              </li>
-              <li>
-                <a href="#urunler" className="hover:text-brand-primary transition-colors">
-                  Özel Sağlık Sigortası (ÖSS)
-                </a>
-              </li>
-              <li>
-                <a href="#urunler" className="hover:text-brand-primary transition-colors">
-                  Konut & DASK Poliçesi
-                </a>
-              </li>
+              {ALLIANZ_CATEGORIES.map((cat) => (
+                <li key={cat.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onSelectCategory) onSelectCategory(cat.id, { scrollToProducts: true });
+                    }}
+                    className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                  >
+                    {cat.name}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Col 4: Corporate & Info */}
+          {/* Col 4: Corporate & Online Services */}
           <div className="space-y-3 text-left">
-            <h4 className="font-serif font-bold text-dark text-base">Kurumsal</h4>
+            <h4 className="font-serif font-bold text-dark text-base">Kurumsal & Online</h4>
             <ul className="space-y-2 text-xs sm:text-sm text-dark-muted">
               <li>
                 <a href="#neden-utopya" className="hover:text-brand-primary transition-colors">
@@ -173,17 +175,59 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
                 </a>
               </li>
               <li>
-                <a href="#teklif-al" className="hover:text-brand-primary transition-colors">
-                  Hızlı Teklif Karşılaştırma
-                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onScrollToQuote) onScrollToQuote();
+                  }}
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                >
+                  Hızlı Teklif Al
+                </button>
               </li>
               <li>
-                <a
-                  href="#/kvkk"
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onOpenCustomerPortal) onOpenCustomerPortal();
+                  }}
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                >
+                  Müşteri Girişi & Poliçem
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onOpenClaimModal) onOpenClaimModal();
+                  }}
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                >
+                  Online Hasar Bildirimi
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onOpenCalculator) onOpenCalculator();
+                  }}
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                >
+                  Prim Hesaplama Aracı
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onOpenKvkk) onOpenKvkk();
+                  }}
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
                 >
                   KVKK Aydınlatma Metni
-                </a>
+                </button>
               </li>
               <li>
                 <a
@@ -191,39 +235,6 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
                   className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
                 >
                   Çerez Politikası
-                </a>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenCookiePreferences}
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
-                >
-                  Çerez Tercihleri
-                </button>
-              </li>
-              <li>
-                <a
-                  href="#/musteri-giris"
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
-                >
-                  Müşteri Girişi & Poliçem
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#/hasar-bildir"
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
-                >
-                  Online Hasar Bildirimi
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#/prim-hesapla"
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
-                >
-                  Prim Hesaplama Aracı
                 </a>
               </li>
             </ul>
@@ -272,7 +283,9 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
                     <Clock className="w-4 h-4" />
                   </div>
                   <div className="text-xs space-y-0.5">
-                    {hasWeekday && <p className="font-semibold text-dark">{siteConfig.workingHours.weekday}</p>}
+                    {hasWeekday && (
+                      <p className="font-semibold text-dark">{siteConfig.workingHours.weekday}</p>
+                    )}
                     {hasSunday && <p className="text-dark-muted">{siteConfig.workingHours.sunday}</p>}
                     {hasEmergency && (
                       <p className="text-brand-primary font-semibold pt-0.5">
@@ -288,7 +301,9 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
 
         {/* Bottom Strip */}
         <div className="pt-8 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-dark-muted">
-          <p>© {new Date().getFullYear()} {legalTitle} Tüm hakları saklıdır.</p>
+          <p>
+            © {new Date().getFullYear()} {legalTitle} Tüm hakları saklıdır.
+          </p>
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <span className="flex items-center gap-1">
@@ -296,7 +311,6 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
               <Heart className="w-3.5 h-3.5 text-brand-primary fill-brand-primary inline" />
             </span>
 
-            {/* Cookie Preferences Link */}
             <button
               type="button"
               onClick={onOpenCookiePreferences}
@@ -306,7 +320,6 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
               <span>Çerez Tercihleri</span>
             </button>
 
-            {/* Admin Panel Entry Link */}
             <button
               type="button"
               onClick={onOpenAdmin}

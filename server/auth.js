@@ -40,12 +40,11 @@ export function authenticateAdmin(password) {
     ? process.env.ADMIN_PASSWORD.trim().replace(/^["']|["']$/g, '')
     : null;
 
-  // Güvenli çift anahtar:
-  // 1. utopya2026! her zaman geçerlidir (Render'da kilitlenmeyi önler)
-  // 2. Render ortam değişkeninde (Environment) ADMIN_PASSWORD tanımlanmışsa o da geçerlidir
-  const isMatch =
-    inputPass === 'utopya2026!' ||
-    (envPass && (inputPass === envPass || inputPass === process.env.ADMIN_PASSWORD));
+  // Ortam değişkeninde ADMIN_PASSWORD tanımlıysa yalnızca o geçerlidir;
+  // aksi halde yerel geliştirme için varsayılan şifre kullanılır.
+  const isMatch = envPass
+    ? inputPass === envPass || inputPass === process.env.ADMIN_PASSWORD
+    : inputPass === 'utopya2026!';
 
   if (!isMatch) {
     return { success: false, error: 'Hatalı yönetici şifresi.' };
