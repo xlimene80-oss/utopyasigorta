@@ -1,11 +1,9 @@
 import React from 'react';
 import { ShieldCheck, HeartHandshake, PhoneCall, Check } from 'lucide-react';
-import QuickQuoteForm from './QuickQuoteForm';
 import { siteConfig } from '../config/site';
 
 export default function Hero({ onOpenKvkk }) {
   const hasSubTagline = Boolean(siteConfig.agency?.subTagline);
-  const hasPromise = Boolean(siteConfig.agency?.quotePromise);
 
   return (
     <section className="relative overflow-hidden pt-8 pb-14 md:pt-14 md:pb-20 lg:pt-18 lg:pb-24">
@@ -70,7 +68,7 @@ export default function Hero({ onOpenKvkk }) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Heading, Subtext, Trust Points */}
+          {/* Left Column: Strong Typography Heading, Subtitle, Two Action Buttons */}
           <div className="lg:col-span-6 xl:col-span-7 space-y-6 text-left">
             {/* Soft badge */}
             {hasSubTagline && (
@@ -108,56 +106,62 @@ export default function Hero({ onOpenKvkk }) {
               Küçük yazılar ve karmaşık şartlar yok. {siteConfig.agency?.name || 'Ütopya Sigorta'} ile ihtiyacınıza en uygun poliçeyi {siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'} güvencesiyle hazırlıyor, bütçenizi koruyarak en doğru teminatları sunuyoruz.
             </p>
 
-            {/* Micro value props with friendly line icons */}
-            <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
-              <div className="flex items-center gap-2.5 text-sm text-dark font-medium bg-surface-white/70 backdrop-blur-xs p-2.5 rounded-xl border border-border-subtle">
-                <div className="w-6 h-6 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary shrink-0">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <span>{siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'}</span>
-              </div>
-
-              <div className="flex items-center gap-2.5 text-sm text-dark font-medium bg-surface-white/70 backdrop-blur-xs p-2.5 rounded-xl border border-border-subtle">
-                <div className="w-6 h-6 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary shrink-0">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <span>Hasar Anında Birebir Danışman</span>
-              </div>
-
-              <div className="flex items-center gap-2.5 text-sm text-dark font-medium bg-surface-white/70 backdrop-blur-xs p-2.5 rounded-xl border border-border-subtle">
-                <div className="w-6 h-6 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary shrink-0">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <span>En İyi Fiyat ve İndirim Garantisi</span>
-              </div>
-
-              <div className="flex items-center gap-2.5 text-sm text-dark font-medium bg-surface-white/70 backdrop-blur-xs p-2.5 rounded-xl border border-border-subtle">
-                <div className="w-6 h-6 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary shrink-0">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <span>Yalnızca 5 Dakikada Çözüm</span>
-              </div>
+            {/* Two Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-3 max-w-md">
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => window.location.hash = '#urunler'}
+                className="flex items-center justify-center rounded-lg shadow-warm-sm px-6 py-3 text-white font-semibold text-lg transition-colors hover:shadow-warm-lg hover:opacity-95"
+              >
+                <span>Ürünleri İncele</span>
+              </Button>
+              <Button
+                variant="accent"
+                size="lg"
+                onClick={() => window.location.hash = '#teklif-al'}
+                className="flex items-center justify-center rounded-lg px-6 py-3 text-white font-semibold text-lg transition-colors hover:opacity-95"
+              >
+                Hızlı Teklif Al
+              </Button>
             </div>
-
-            {/* Warm Agency Note (Shown only if quotePromise is non-empty) */}
-            {hasPromise && (
-              <div className="pt-3 flex items-center gap-3 text-xs text-dark-muted">
-                <div className="flex -space-x-1.5 overflow-hidden">
-                  <div className="inline-block h-7 w-7 rounded-full bg-brand-primary/10 border border-surface-white flex items-center justify-center text-brand-primary text-[10px] font-bold">
-                    ÜS
-                  </div>
-                  <div className="inline-block h-7 w-7 rounded-full bg-brand-primary-light border border-surface-white flex items-center justify-center text-brand-primary text-[10px] font-bold">
-                    7/24
-                  </div>
-                </div>
-                <span>"{siteConfig.agency.quotePromise}"</span>
-              </div>
-            )}
           </div>
 
-          {/* Right Column: Tabbed Quick Quote Form */}
-          <div className="lg:col-span-6 xl:col-span-5 w-full">
-            <QuickQuoteForm onOpenKvkk={onOpenKvkk} />
+          {/* Right Column: Visual/Graphic Composition + Trust Badges */}
+          <div className="lg:col-span-6 xl:col-span-5 w-full lg:pt-6">
+            {/* Visual composition: decorative cards/boxes */}
+            <div className="grid grid-cols-2 gap-4 lg:gap-6">
+              <div
+                className="relative rounded-2xl bg-surface-soft p-4 lg:p-6 border border-border-subtle/50"
+                style={{ background: 'var(--bg-secondary, #F1EBDF)' }}
+              >
+                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">ÜS</div>
+                <h4 className="font-medium text-dark mb-2">Allianz Yetkili Acentesi</h4>
+                <p className="text-xs text-dark-muted/70">
+                  Şeffaflık ve kalite güvencesiyle hizmet veriyoruz
+                </p>
+              </div>
+              <div
+                className="relative rounded-2xl bg-surface-soft p-4 lg:p-6 border border-border-subtle/50"
+                style={{ background: 'var(--bg-secondary, #F1EBDF)' }}
+              >
+                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">⚡</div>
+                <h4 className="font-medium text-dark mb-2">7/24 Hasar Desteği</h4>
+                <p className="text-xs text-dark-muted/70">
+                  Her an, her yerde uzman destek
+                </p>
+              </div>
+              <div
+                className="relative rounded-2xl bg-surface-soft p-4 lg:p-6 border border-border-subtle/50"
+                style={{ background: 'var(--bg-secondary, #F1EBDF)' }}
+              >
+                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">💰</div>
+                <h4 className="font-medium text-dark mb-2">En İyi Fiyat Garantisi</h4>
+                <p className="text-xs text-dark-muted/70">
+                  Bütçenize en uygun çözüm
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
