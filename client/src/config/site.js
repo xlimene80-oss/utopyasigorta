@@ -19,6 +19,15 @@ export const siteConfig = {
     authorizedAgencyNotice: 'Allianz Sigorta Yetkili Acentesi',
   },
 
+  // Hero Bölümü Görsel Ayarları
+  // DİKKAT: video veya image boş bırakılırsa arkaplan soyut tasarımla render edilir.
+  hero: {
+    // Örnek: '/videos/hero-intro.mp4' (client/public/ altına koyulmalı)
+    video: '',
+    // Örnek: '/images/hero-bg.jpg'
+    image: '',
+  },
+
   // İletişim Bilgileri (Gaziantep Şehitkamil Ofisi)
   contact: {
     phone: '0532 681 37 41',

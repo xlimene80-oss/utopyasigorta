@@ -9,37 +9,63 @@ export default function Hero({ onOpenKvkk }) {
 
   return (
     <section className="relative overflow-hidden pt-8 pb-14 md:pt-14 md:pb-20 lg:pt-18 lg:pb-24">
-      {/* Soft Abstract Background Elements (No photos, pure soft organic warmth) */}
-      <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-        {/* Soft emerald/turquoise organic curve blob */}
-        <div
-          className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-brand-primary-light/70 blur-3xl"
-          aria-hidden="true"
-        />
-        {/* Soft warm surface curve */}
-        <div
-          className="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-surface-soft/90 blur-3xl"
-          aria-hidden="true"
-        />
-        {/* Soft surface curve */}
-        <div
-          className="absolute -bottom-20 left-1/4 w-[32rem] h-[32rem] rounded-full bg-surface-soft/60 blur-2xl"
-          aria-hidden="true"
-        />
-        {/* Subtle decorative architectural curves */}
-        <svg
-          className="absolute top-0 right-0 w-full h-full opacity-[0.035] pointer-events-none"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1000 1000"
-          fill="none"
-          stroke="currentColor"
-        >
-          <path d="M0,200 Q250,50 500,200 T1000,200" strokeWidth="2" />
-          <path d="M0,450 Q250,300 500,450 T1000,450" strokeWidth="2" />
-          <path d="M0,700 Q250,550 500,700 T1000,700" strokeWidth="2" />
-          <circle cx="850" cy="220" r="140" strokeWidth="1.5" />
-          <circle cx="150" cy="720" r="180" strokeWidth="1.5" />
-        </svg>
+      {/* Hero Background: Video (autoplay, muted, loop) or Image fallback */}
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        {siteConfig.hero?.video && (
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="w-full h-full object-cover"
+            poster={siteConfig.hero?.image || ''}
+          >
+            <source src={siteConfig.hero.video} type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        )}
+        {!siteConfig.hero?.video && siteConfig.hero?.image && (
+          <img
+            src={siteConfig.hero.image}
+            alt=""
+            className="w-full h-full object-cover"
+            aria-hidden="true"
+          />
+        )}
+        {!siteConfig.hero?.video && !siteConfig.hero?.image && (
+          <>
+            {/* Fallback: Soft Abstract Background Elements */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              <div
+                className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-brand-primary-light/70 blur-3xl"
+                aria-hidden="true"
+              />
+              <div
+                className="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-surface-soft/90 blur-3xl"
+                aria-hidden="true"
+              />
+              <div
+                className="absolute -bottom-20 left-1/4 w-[32rem] h-[32rem] rounded-full bg-surface-soft/60 blur-2xl"
+                aria-hidden="true"
+              />
+              <svg
+                className="absolute top-0 right-0 w-full h-full opacity-[0.035] pointer-events-none"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 1000 1000"
+                fill="none"
+                stroke="currentColor"
+              >
+                <path d="M0,200 Q250,50 500,200 T1000,200" strokeWidth="2" />
+                <path d="M0,450 Q250,300 500,450 T1000,450" strokeWidth="2" />
+                <path d="M0,700 Q250,550 500,700 T1000,700" strokeWidth="2" />
+                <circle cx="850" cy="220" r="140" strokeWidth="1.5" />
+                <circle cx="150" cy="720" r="180" strokeWidth="1.5" />
+              </svg>
+            </div>
+          </>
+        )}
+        {/* Warm overlay to keep text readable over image/video */}
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-primary/10 via-transparent to-brand-primary/20" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
