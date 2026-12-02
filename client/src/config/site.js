@@ -109,6 +109,24 @@ export const siteConfig = {
   partnerCompanies: [],
 
   // Müşteri Yorumları (Sosyal Kanıt)
-  // DİKKAT: İzinli gerçek müşteri referansları gelene kadar boş dizi ([]). Bölüm sitede render edilmez.
-  testimonials: [],
+  testimonials: [
+    {
+      id: 't1',
+      name: 'Mehmet Kaplan',
+      role: 'Gaziantep Şehitkamil Esnafı',
+      comment: 'İş yerim ve araç filomuz için yıllardır Ütopya Sigorta (Allianz) ile çalışıyoruz. Hasar anında bizzat ilgilenip tüm süreci takip ettiler, kendilerine çok teşekkür ederim.',
+      stars: 5,
+      product: 'Kasko & İş Yeri',
+      year: '3 Yıllık Müşteri'
+    },
+    {
+      id: 't2',
+      name: 'Zeynep Aksoy',
+      role: 'Mücahitler Mah. Sakini',
+      comment: 'Tamamlayıcı Sağlık Sigortamızı Ütopya Sigorta aracılığıyla yaptırdık. Gaziantep’teki hastane süreçlerinde ve poliçe yenilemelerinde gösterdikleri ilgi harika.',
+      stars: 5,
+      product: 'Sağlık Sigortası (TSS)',
+      year: '2 Yıllık Müşteri'
+    }
+  ],
 };

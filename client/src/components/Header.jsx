@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, Menu, X, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Phone, Menu, X, ArrowRight, ShieldCheck, User, FileText, Calculator } from 'lucide-react';
 import Button from './ui/Button';
 import InstallAppButton from './InstallAppButton';
 import { siteConfig } from '../config/site';
 
-export default function Header() {
+export default function Header({
+  onOpenCustomerPortal,
+  onOpenClaimModal,
+  onOpenCalculator,
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -19,8 +23,15 @@ export default function Header() {
   const navLinks = [
     { name: 'Ürünler', href: '#urunler' },
     { name: 'Neden Ütopya', href: '#neden-utopya' },
+    { name: 'Hasar Bildir', href: '#/hasar-bildir', mobileOnly: true },
     { name: 'Sorular (SSS)', href: '#sss' },
     { name: 'İletişim', href: '#iletisim' },
+  ];
+
+  const specialActions = [
+    { name: 'Müşteri Girişi', icon: User, hash: '#/musteri-giris' },
+    { name: 'Hasar Bildir', icon: FileText, hash: '#/hasar-bildir' },
+    { name: 'Prim Hesapla', icon: Calculator, hash: '#/prim-hesapla' },
   ];
 
   const handleScrollToQuote = (e) => {
@@ -110,6 +121,35 @@ export default function Header() {
             >
               Teklif Al
             </Button>
+          </div>
+
+          {/* Desktop Quick Actions */}
+          <div className="hidden lg:flex items-center gap-2.5 ml-2">
+            {specialActions.map((action) => {
+              const ActionIcon = action.icon;
+              const handleClick = () => {
+                setMobileMenuOpen(false);
+                if (onOpenCustomerPortal) onOpenCustomerPortal();
+                if (onOpenClaimModal) onOpenClaimModal();
+                if (onOpenCalculator) onOpenCalculator();
+              };
+              const isActionOpenable = action.name === 'Müşteri Girişi' ? onOpenCustomerPortal : action.name === 'Hasar Bildir' ? onOpenClaimModal : onOpenCalculator;
+              const shouldRender = action.name === 'Müşteri Girişi' ? Boolean(onOpenCustomerPortal) : action.name === 'Hasar Bildir' ? Boolean(onOpenClaimModal) : Boolean(onOpenCalculator);
+
+              if (!shouldRender) return null;
+
+              return (
+                <button
+                  key={action.name}
+                  type="button"
+                  onClick={handleClick}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-white border border-border-subtle text-dark hover:border-brand-primary/50 hover:text-brand-primary hover:bg-surface-soft transition-all duration-200 cursor-pointer"
+                >
+                  <ActionIcon className="w-4 h-4 text-brand-primary" />
+                  <span className="text-xs font-semibold hidden xl:inline">{action.name}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Mobile Hamburger Button */}

@@ -16,6 +16,9 @@ import KvkkPage from './components/KvkkPage';
 import CookiePolicyPage from './components/CookiePolicyPage';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import CookiePreferencesModal from './components/CookiePreferencesModal';
+import CustomerPortalModal from './components/CustomerPortalModal';
+import ClaimModal from './components/ClaimModal';
+import PremiumCalculatorModal from './components/PremiumCalculatorModal';
 import { siteConfig } from './config/site';
 
 export default function App() {
@@ -24,6 +27,9 @@ export default function App() {
   const [isCookieBannerOpen, setIsCookieBannerOpen] = useState(false);
   const [isCookiePreferencesOpen, setIsCookiePreferencesOpen] = useState(false);
   const [cookiePreferences, setCookiePreferences] = useState(null);
+  const [isCustomerPortalOpen, setIsCustomerPortalOpen] = useState(false);
+  const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -50,6 +56,12 @@ export default function App() {
       const isHashKvkk = hash === '#/kvkk' || hash === '#kvkk';
       const isPathCookie = path === '/cerez-politikasi';
       const isHashCookie = hash === '#/cerez-politikasi' || hash === '#cerez-politikasi';
+      const isPathCustomer = path === '/musteri-giris' || path === '/musteri';
+      const isHashCustomer = hash === '#/musteri-giris' || hash === '#musteri-giris' || hash === '#/musteri' || hash === '#musteri';
+      const isPathClaim = path === '/hasar-bildir' || path === '/hasar';
+      const isHashClaim = hash === '#/hasar-bildir' || hash === '#hasar-bildir' || hash === '#/hasar' || hash === '#hasar';
+      const isPathCalculator = path === '/prim-hesapla' || path === '/hesapla';
+      const isHashCalculator = hash === '#/prim-hesapla' || hash === '#prim-hesapla' || hash === '#/hesapla' || hash === '#hesapla';
 
       if (isPathAdmin || isHashAdmin) {
         setView('admin');
@@ -57,6 +69,15 @@ export default function App() {
         setView('kvkk');
       } else if (isPathCookie || isHashCookie) {
         setView('cerez-politikasi');
+      } else if (isPathCustomer || isHashCustomer) {
+        setView('site');
+        setTimeout(() => setIsCustomerPortalOpen(true), 100);
+      } else if (isPathClaim || isHashClaim) {
+        setView('site');
+        setTimeout(() => setIsClaimModalOpen(true), 100);
+      } else if (isPathCalculator || isHashCalculator) {
+        setView('site');
+        setTimeout(() => setIsCalculatorOpen(true), 100);
       } else {
         setView('site');
       }
@@ -154,7 +175,11 @@ export default function App() {
       </div>
 
       {/* Main Header with navigation and action buttons */}
-      <Header />
+      <Header
+        onOpenCustomerPortal={() => setIsCustomerPortalOpen(true)}
+        onOpenClaimModal={() => setIsClaimModalOpen(true)}
+        onOpenCalculator={() => setIsCalculatorOpen(true)}
+      />
 
       {/* Main Content Area */}
       <main className="flex-1 w-full overflow-x-hidden">
@@ -195,6 +220,24 @@ export default function App() {
       <AdvisorWidget
         isBannerOpen={isCookieBannerOpen}
         onOpenKvkk={() => setIsKvkkOpen(true)}
+      />
+
+      {/* CUSTOMER PORTAL MODAL */}
+      <CustomerPortalModal
+        isOpen={isCustomerPortalOpen}
+        onClose={() => setIsCustomerPortalOpen(false)}
+      />
+
+      {/* ONLINE CLAIM MODAL */}
+      <ClaimModal
+        isOpen={isClaimModalOpen}
+        onClose={() => setIsClaimModalOpen(false)}
+      />
+
+      {/* PREMIUM CALCULATOR MODAL */}
+      <PremiumCalculatorModal
+        isOpen={isCalculatorOpen}
+        onClose={() => setIsCalculatorOpen(false)}
       />
 
       {/* KVKK Aydınlatma Metni Modal */}

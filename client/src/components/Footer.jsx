@@ -202,6 +202,30 @@ export default function Footer({ onOpenAdmin, onOpenKvkk, onOpenCookiePreference
                   Çerez Tercihleri
                 </button>
               </li>
+              <li>
+                <a
+                  href="#/musteri-giris"
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
+                >
+                  Müşteri Girişi & Poliçem
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#/hasar-bildir"
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
+                >
+                  Online Hasar Bildirimi
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#/prim-hesapla"
+                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
+                >
+                  Prim Hesaplama Aracı
+                </a>
+              </li>
             </ul>
           </div>
 
