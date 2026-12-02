@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Car, HeartPulse, Stethoscope, Activity, Home, Building, Store, Sparkles } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Car, HeartPulse, Stethoscope, Activity, Home, Building, Store, CheckCircle2, Sparkles } from 'lucide-react';
 import Button from './ui/Button';
 import { siteConfig } from '../config/site';
 
