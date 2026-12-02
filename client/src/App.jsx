@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import TrustBanner from './components/TrustBanner';
+import CounterAnimation from './components/CounterAnimation';
 import ProductsSection from './components/ProductsSection';
 import WhyUtopyaSection from './components/WhyUtopyaSection';
 import TestimonialsSection from './components/TestimonialsSection';
@@ -189,10 +190,13 @@ export default function App() {
         {/* 2. Trust Banner with 4 Badges */}
         <TrustBanner />
 
-        {/* 3. Products Showcase (9 Products across 3 Categories) */}
+        {/* 3. Animated Counter Statistics */}
+        <CounterAnimation />
+
+        {/* 4. Products Showcase (9 Products across 3 Categories) */}
         <ProductsSection />
 
-        {/* 4. Why Utopya Section (4 Core Human-Centered Pillars) */}
+        {/* 5. Why Utopya Section (4 Core Human-Centered Pillars) */}
         <WhyUtopyaSection />
 
         {/* 5. Customer Testimonials (Authentic Social Proof) */}

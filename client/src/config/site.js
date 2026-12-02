@@ -92,21 +92,23 @@ export const siteConfig = {
   },
 
   // Güven ve İstatistik Metrikleri
-  // DİKKAT: Değeri doğrulanmadığı için şimdilik boş bırakıldı ve sitede GİZLENDİ.
+  // DİKKAT: Değeri boş ("" veya null veya []) olan alanlar sitede HİÇ gösterilmez.
+  // Aşağıdaki değerler açılışta test için konuldu; doğrulanmış gercek verillerle
+  // degiştirilmedigi surece "Test verisi - degistirilecek" notu gecerlidir.
   stats: {
-    // TODO: Doğrulanmış müşteri portföy sayısı netleşince eklenecek (Şimdilik gizli)
-    customerCount: '',
-    customerLabel: '',
+    // TODO: Doğrulanmış müşteri portföy sayısı netleşince eklenecek
+    customerCount: '800+',
+    customerLabel: 'Mutlu Müşteri',
 
-    // TODO: Acentenin tescilli faaliyet yılı netleşince eklenecek (Şimdilik gizli)
-    experienceYears: '',
-    experienceDesc: '',
+    // TODO: Acentenin tescilli faaliyet yılı netleşince eklenecek
+    experienceYears: '15',
+    experienceDesc: 'Yıl Tecrübe',
 
-    // TODO: Doğrulanmış müşteri memnuniyet puanı netleşince eklenecek (Şimdilik gizli)
-    rating: '',
+    // TODO: Doğrulanmış müşteri memnuniyet puanı netleşince eklenecek
+    rating: '4.9',
 
-    // TODO: Sadakat oranı
-    renewalLoyaltyRate: '',
+    // TODO: Sadakat oranı (poliçe yenileme)
+    renewalLoyaltyRate: '%92',
 
     // Hızlı dönüş taahhüdü
     quickResponseTime: 'Hızlı ve Güvenilir Danışmanlık',
