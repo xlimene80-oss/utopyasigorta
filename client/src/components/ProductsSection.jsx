@@ -15,6 +15,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import Button from './ui/Button';
+import { siteConfig } from '../config/site';
 
 export default function ProductsSection() {
   const [activeCategory, setActiveCategory] = useState('arac');
@@ -397,21 +398,28 @@ export default function ProductsSection() {
 
               {/* Bottom Action Footer */}
               <div className="pt-6 mt-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-xs text-dark-muted text-center sm:text-left">
-                  <span className="font-semibold text-dark block">Allianz Sigorta Yetkili Acentesi</span>
-                  <span>En uygun prim ve kapsamlı teminat garantisi</span>
+                <div className="flex flex-col gap-1 w-full sm:w-auto">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={() => handleScrollToQuoteWithProduct(activeProduct.targetTab)}
+                    fullWidth
+                    className="font-bold shadow-warm-sm"
+                  >
+                    Teklif Al
+                  </Button>
                 </div>
-
-                <Button
-                  variant="accent"
-                  size="md"
-                  onClick={() => handleScrollToQuoteWithProduct(activeProduct.targetTab)}
-                  icon={ArrowRight}
-                  iconPosition="right"
-                  className="w-full sm:w-auto font-bold shadow-warm-sm"
-                >
-                  Bu Ürün İçin Teklif Al
-                </Button>
+                <div className="flex flex-col gap-1 w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={() => window.open(`https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent(`${activeProduct.title} hakkında bilgi almak istiyorum.`)}`, '_blank')}
+                    fullWidth
+                    className="font-bold border-brand-primary/20 text-brand-primary"
+                  >
+                    WhatsApp'tan Sor
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
