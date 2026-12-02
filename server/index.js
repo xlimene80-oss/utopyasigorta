@@ -155,20 +155,40 @@ const clientDistPath = path.join(__dirname, '../client/dist');
 // Serve Service Worker with no-cache so updates are immediately picked up
 app.get('/sw.js', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  res.setHeader('Content-Type', 'application/javascript');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   res.sendFile(path.join(clientDistPath, 'sw.js'));
 });
 
 // Serve web app manifest with correct MIME type
 app.get('/manifest.webmanifest', (req, res) => {
-  res.setHeader('Content-Type', 'application/manifest+json');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.sendFile(path.join(clientDistPath, 'manifest.webmanifest'));
 });
 
-app.use(express.static(clientDistPath));
+// Immutable caching for hashed Vite assets, short/no-cache for index.html
+app.use(
+  '/assets',
+  express.static(path.join(clientDistPath, 'assets'), {
+    maxAge: '1y',
+    immutable: true,
+  })
+);
+
+app.use(
+  express.static(clientDistPath, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html') || filePath.endsWith('offline.html')) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      }
+    },
+  })
+);
 
 // Fallback to index.html for SPA routing (Express 5 compatible)
 app.use((req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(clientDistPath, 'index.html'));
 });
 

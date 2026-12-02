@@ -20,6 +20,7 @@ import CookiePreferencesModal from './components/CookiePreferencesModal';
 import CustomerPortalModal from './components/CustomerPortalModal';
 import ClaimModal from './components/ClaimModal';
 import PremiumCalculatorModal from './components/PremiumCalculatorModal';
+import PwaStatusBanner from './components/PwaStatusBanner';
 import { siteConfig } from './config/site';
 
 const MODAL_HASHES = [
@@ -239,6 +240,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-cream text-dark flex flex-col selection:bg-brand-primary-light selection:text-brand-primary overflow-x-hidden relative">
+      {/* PWA Offline Connectivity & New Version Update Banner */}
+      <PwaStatusBanner />
+
       {/* Top utility announcement bar */}
       <div className="bg-surface-soft border-b border-border-subtle py-2 px-4 text-center text-xs text-dark-muted font-medium">
         <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">

@@ -1,14 +1,19 @@
 {
-  "name": "Ütopya Sigorta",
-  "short_name": "Ütopya",
-  "description": "Ütopya Sigorta - Allianz Sigorta Yetkili Acentesi olarak uzman sigortacılık ve danışmanlık hizmeti.",
-  "start_url": "/",
+  "id": "/",
+  "name": "Ütopya Sigorta — Allianz Yetkili Acentesi",
+  "short_name": "Ütopya Sigorta",
+  "description": "Ütopya Sigorta - Allianz Sigorta Yetkili Acentesi. Kasko, Trafik, Sağlık, Konut, DASK, BES, Hayat, Seyahat ve Evcil Hayvan sigortalarında hızlı teklif ve 7/24 hasar desteği.",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "theme_color": "#0E7C66",
   "background_color": "#FAF6EF",
-  "lang": "tr",
+  "lang": "tr-TR",
+  "dir": "ltr",
+  "categories": ["finance", "business"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/pwa-192x192.png",
@@ -27,6 +32,36 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hızlı Teklif Al",
+      "short_name": "Teklif Al",
+      "description": "1 dakikada Allianz sigorta teklifi oluşturun",
+      "url": "/#teklif-al",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Online Hasar Bildir",
+      "short_name": "Hasar Bildir",
+      "description": "7/24 online hasar ihbarı oluşturun",
+      "url": "/#/hasar-bildir",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Prim Hesapla",
+      "short_name": "Prim Hesapla",
+      "description": "Tahmini sigorta priminizi hesaplayın",
+      "url": "/#/prim-hesapla",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Allianz Ürünleri",
+      "short_name": "Ürünler",
+      "description": "8 ana branşta Allianz sigorta ürünlerini inceleyin",
+      "url": "/#urunler",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

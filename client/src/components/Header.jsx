@@ -11,6 +11,7 @@ import {
   UserCircle2,
 } from 'lucide-react';
 import Button from './ui/Button';
+import InstallAppButton from './InstallAppButton';
 import { siteConfig } from '../config/site';
 import { ALLIANZ_CATEGORIES } from '../data/allianzProducts';
 
@@ -454,6 +455,11 @@ export default function Header({
               >
                 Hızlı Teklif Al
               </Button>
+            </div>
+
+            {/* PWA Install Card in Mobile Drawer */}
+            <div className="pt-1">
+              <InstallAppButton variant="mobile" />
             </div>
           </div>
         </div>
