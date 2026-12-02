@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, HeartHandshake, PhoneCall, Check } from 'lucide-react';
+import { ShieldCheck, HeartHandshake, PhoneCall, Check, Award, Clock, BadgeCheck } from 'lucide-react';
 import Button from './ui/Button';
 import { siteConfig } from '../config/site';
 
@@ -112,7 +112,11 @@ export default function Hero({ onOpenKvkk }) {
               <Button
                 variant="primary"
                 size="lg"
-                onClick={() => window.location.hash = '#urunler'}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const element = document.getElementById('urunler');
+                  if (element) element.scrollIntoView({ behavior: 'smooth' });
+                }}
                 className="flex items-center justify-center rounded-lg shadow-warm-sm px-6 py-3 text-white font-semibold text-lg transition-colors hover:shadow-warm-lg hover:opacity-95"
               >
                 <span>Ürünleri İncele</span>
@@ -120,7 +124,11 @@ export default function Hero({ onOpenKvkk }) {
               <Button
                 variant="accent"
                 size="lg"
-                onClick={() => window.location.hash = '#teklif-al'}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const element = document.getElementById('teklif-al');
+                  if (element) element.scrollIntoView({ behavior: 'smooth' });
+                }}
                 className="flex items-center justify-center rounded-lg px-6 py-3 text-white font-semibold text-lg transition-colors hover:opacity-95"
               >
                 Hızlı Teklif Al
@@ -136,7 +144,9 @@ export default function Hero({ onOpenKvkk }) {
                 className="relative rounded-2xl bg-surface-soft p-4 lg:p-6 border border-border-subtle/50"
                 style={{ background: 'var(--bg-secondary, #F1EBDF)' }}
               >
-                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">ÜS</div>
+                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">
+                  <Award className="w-5 h-5" />
+                </div>
                 <h4 className="font-medium text-dark mb-2">Allianz Yetkili Acentesi</h4>
                 <p className="text-xs text-dark-muted/70">
                   Şeffaflık ve kalite güvencesiyle hizmet veriyoruz
@@ -146,7 +156,9 @@ export default function Hero({ onOpenKvkk }) {
                 className="relative rounded-2xl bg-surface-soft p-4 lg:p-6 border border-border-subtle/50"
                 style={{ background: 'var(--bg-secondary, #F1EBDF)' }}
               >
-                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">⚡</div>
+                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">
+                  <Clock className="w-5 h-5" />
+                </div>
                 <h4 className="font-medium text-dark mb-2">7/24 Hasar Desteği</h4>
                 <p className="text-xs text-dark-muted/70">
                   Her an, her yerde uzman destek
@@ -156,7 +168,9 @@ export default function Hero({ onOpenKvkk }) {
                 className="relative rounded-2xl bg-surface-soft p-4 lg:p-6 border border-border-subtle/50"
                 style={{ background: 'var(--bg-secondary, #F1EBDF)' }}
               >
-                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">💰</div>
+                <div className="absolute -top-2 -left-2 rounded-xl bg-brand-primary/5 border-brand-primary/20 w-14 h-14 flex items-center justify-center text-brand-primary text-xs font-bold">
+                  <BadgeCheck className="w-5 h-5" />
+                </div>
                 <h4 className="font-medium text-dark mb-2">En İyi Fiyat Garantisi</h4>
                 <p className="text-xs text-dark-muted/70">
                   Bütçenize en uygun çözüm

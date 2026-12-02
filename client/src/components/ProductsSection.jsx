@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Car, ShieldAlert, ShieldCheck, HeartPulse, Stethoscope, Activity, Home, Building, Store, CheckCircle2, ArrowRight, Info, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { Car, HeartPulse, Stethoscope, Activity, Home, Building, Store, Sparkles } from 'lucide-react';
 import Button from './ui/Button';
 import { siteConfig } from '../config/site';
 
@@ -98,7 +98,8 @@ export default function ProductsSection() {
     setSelectedProductIndex(0);
   };
 
-  const handleScrollToQuoteWithProduct = (targetTab) => {
+  const handleScrollToQuoteWithProduct = (targetTab, e) => {
+    if (e) e.preventDefault();
     const quoteElement = document.getElementById('teklif-al');
     if (quoteElement) {
       quoteElement.scrollIntoView({ behavior: 'smooth' });
@@ -166,159 +167,52 @@ export default function ProductsSection() {
           </div>
         </div>
 
-        {/* Products Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Left Column: Category Pill Buttons */}
-          <div className="lg:col-span-1">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-8 md:mb-10 overflow-x-auto pb-2 scrollbar-none">
-              {categories.map((cat) => {
-                const Icon = cat.icon;
-                const isCatActive = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => handleCategoryChange(cat.id)}
-                    className={`
-                      flex items-center gap-2 px-4.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-200 shrink-0 cursor-pointer
-                      ${
-                        isCatActive
-                          ? 'bg-brand-primary text-white shadow-warm-md scale-[1.02]'
-                          : 'bg-surface-white text-dark hover:bg-surface-soft border border-border-subtle'
-                      }
-                    `}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{cat.name}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                        isCatActive ? 'bg-white/20 text-white' : 'bg-surface-soft text-dark-muted'
+        {/* Products Grid - 3 Column Layout */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {categories.map((cat) => {
+            const Icon = cat.icon;
+            const isCatActive = activeCategory === cat.id;
+            const currentProducts = productsByCategory[cat.id] || [];
+
+            return (
+              <div
+                key={cat.id}
+                className={`
+                  rounded-3xl border transition-all duration-200 cursor-pointer
+                  hover:shadow-warm-md
+                  ${
+                    isCatActive
+                      ? 'bg-brand-primary text-white'
+                      : 'bg-surface-white border border-border-subtle hover:border-dark-muted/30 shadow-warm-sm'
+                  }
+                `}
+              >
+                <div className="p-5">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors relative ${
+                        isCatActive ? 'bg-white text-brand-primary shadow-warm-sm' : 'bg-white text-brand-primary/60'
                       }`}
                     >
-                      {cat.count || 0}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right Column: Products Grid */}
-          <div className="lg:col-span-1">
-            {/* Showcase Layout */}
-            <div className="grid grid-cols-1 gap-3">
-              {categories.map((cat) => {
-                const Icon = cat.icon;
-                const isCatActive = activeCategory === cat.id;
-                const currentProducts = productsByCategory[cat.id] || [];
-
-                return (
-                  <div
-                    key={cat.id}
-                    className={`
-                      rounded-3xl border transition-all duration-200 cursor-pointer
-                      ${
-                        isCatActive
-                          ? 'bg-brand-primary text-white shadow-warm-md ring-2 ring-brand-primary/10'
-                          : 'bg-surface-white/70 hover:bg-surface-white border border-border-subtle hover:border-dark-muted/30 shadow-warm-sm'
-                      }
-                    `}
-                  >
-                    <div className="p-5">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors relative ${
-                            isCatActive ? 'bg-white text-brand-primary shadow-warm-sm' : 'bg-white text-brand-primary/60'
-                          }`}
-                        >
-                          {Icon && <Icon className="w-5 h-5" />}
-                        </div>
-                        <div>
-                          <h4 className="font-serif font-bold text-lg">
-                            {cat.name}
-                          </h4>
-                          <span className="text-xs text-brand-primary/80">
-                            {currentProducts.length} ürün
-                          </span>
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-dark-muted line-clamp-2">
-                        {cat.description || 'Sigorta çözümleri ve avantajları...'}
-                      </p>
+                      {Icon && <Icon className="w-5 h-5" />}
+                    </div>
+                    <div>
+                      <h4 className="font-serif font-bold text-lg">
+                        {cat.name}
+                      </h4>
+                      <span className="text-xs text-brand-primary/80">
+                        {currentProducts.length} ürün
+                      </span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
 
-            {/* Quick summary box */}
-            <div className="mt-4 p-4 rounded-2xl bg-cream border border-border-subtle text-xs text-dark-muted flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
-              <span>
-                Farklı bir poliçe ihtiyacınız mı var? Seyahat sağlık, yat, nakliat ve mühendislik sigortaları için doğrudan temsilcimizle görüşebilirsiniz.
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Quote Form at the bottom of products section */}
-        <div className="mt-12 p-6 rounded-3xl bg-cream border border-border-subtle shadow-warm-sm">
-          <h3 className="font-serif text-xl font-bold text-dark mb-4 tracking-tight">
-            Hızlı Teklif Al
-          </h3>
-          <p className="text-sm text-dark-muted mb-4">
-            İhtiyacınız olan korumayı bulmak için kısa bir form doldurun. Danışmanlarımız en uygun primleri sizin için hazırlar.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs text-dark-muted mb-2">
-                Ad Soyad
-              </label>
-              <input
-                type="text"
-                className="w-full rounded-xl border border-border-subtle px-4 py-3 bg-surface-white text-dark placeholder:text-dark-muted focus:outline-none focus:border-brand-primary transition-colors"
-                placeholder="Adınızı giriniz"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-dark-muted mb-2">
-                Telefon
-              </label>
-              <input
-                type="tel"
-                className="w-full rounded-xl border border-border-subtle px-4 py-3 bg-surface-white text-dark placeholder:text-dark-muted focus:outline-none focus:border-brand-primary transition-colors"
-                placeholder="Telefon numaranız"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-xs text-dark-muted mb-2">
-                Sigorta Tipi
-              </label>
-              <select
-                className="w-full rounded-xl border border-border-subtle px-4 py-3 bg-surface-white text-dark focus:outline-none focus:border-brand-primary transition-colors appearance-none bg-no-repeat right-4 top-1/2 transform -translate-y-1/2"
-              >
-                <option value="">Ürün seçiniz...</option>
-                <option value="kasko">Kasko Sigortası</option>
-                <option value="trafik">Zorunlu Trafik Sigortası</option>
-                <option value="tss">Tamamlayıcı Sağlık Sigortası</option>
-                <option value="öss">Özel Sağlık Sigortası</option>
-                <option value="dask">Zorunlu Deprem Sigortası (DASK)</option>
-                <option value="konut">Konut Sigortası</option>
-              </select>
-            </div>
-          </div>
-          <div className="mt-4">
-            <Button
-              variant="accent"
-              size="lg"
-              fullWidth
-              onClick={() => handleScrollToQuoteWithProduct('kasko')}
-              className="font-bold shadow-warm-sm"
-            >
-              Teklif Al
-            </Button>
-          </div>
+                  <p className="text-sm text-dark-muted line-clamp-2">
+                    {cat.description || 'Sigorta çözümleri ve avantajları...'}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
