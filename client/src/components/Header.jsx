@@ -124,7 +124,7 @@ export default function Header({
           </div>
 
           {/* Desktop Quick Actions */}
-          <div className="hidden xl:flex items-center gap-2 ml-1">
+          <div className="hidden xl:flex items-center gap-4 ml-2">
             {specialActions.map((action) => {
               const ActionIcon = action.icon;
               const handleClick = () => {
