@@ -124,16 +124,19 @@ export default function Header({
           </div>
 
           {/* Desktop Quick Actions */}
-          <div className="hidden lg:flex items-center gap-2.5 ml-2">
+          <div className="hidden xl:flex items-center gap-2 ml-1">
             {specialActions.map((action) => {
               const ActionIcon = action.icon;
               const handleClick = () => {
                 setMobileMenuOpen(false);
-                if (onOpenCustomerPortal) onOpenCustomerPortal();
-                if (onOpenClaimModal) onOpenClaimModal();
-                if (onOpenCalculator) onOpenCalculator();
+                if (action.name === 'Müşteri Girişi' && onOpenCustomerPortal) {
+                  onOpenCustomerPortal();
+                } else if (action.name === 'Hasar Bildir' && onOpenClaimModal) {
+                  onOpenClaimModal();
+                } else if (action.name === 'Prim Hesapla' && onOpenCalculator) {
+                  onOpenCalculator();
+                }
               };
-              const isActionOpenable = action.name === 'Müşteri Girişi' ? onOpenCustomerPortal : action.name === 'Hasar Bildir' ? onOpenClaimModal : onOpenCalculator;
               const shouldRender = action.name === 'Müşteri Girişi' ? Boolean(onOpenCustomerPortal) : action.name === 'Hasar Bildir' ? Boolean(onOpenClaimModal) : Boolean(onOpenCalculator);
 
               if (!shouldRender) return null;
@@ -143,10 +146,10 @@ export default function Header({
                   key={action.name}
                   type="button"
                   onClick={handleClick}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-white border border-border-subtle text-dark hover:border-brand-primary/50 hover:text-brand-primary hover:bg-surface-soft transition-all duration-200 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-white border border-border-subtle text-dark hover:border-brand-primary/50 hover:text-brand-primary hover:bg-surface-soft transition-all duration-200 cursor-pointer text-xs font-semibold"
                 >
-                  <ActionIcon className="w-4 h-4 text-brand-primary" />
-                  <span className="text-xs font-semibold hidden xl:inline">{action.name}</span>
+                  <ActionIcon className="w-3.5 h-3.5 text-brand-primary" />
+                  <span>{action.name}</span>
                 </button>
               );
             })}
