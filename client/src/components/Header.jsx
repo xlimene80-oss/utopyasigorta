@@ -137,8 +137,6 @@ export default function Header({
                   onOpenCalculator();
                 }
               };
-              const shouldRender = action.name === 'Müşteri Girişi' ? Boolean(onOpenCustomerPortal) : action.name === 'Hasar Bildir' ? Boolean(onOpenClaimModal) : Boolean(onOpenCalculator);
-
               if (!shouldRender) return null;
 
               return (
@@ -194,6 +192,38 @@ export default function Header({
               </a>
             ))}
           </nav>
+
+          {/* Mobile Special Action Buttons */}
+          <div className="grid grid-cols-3 gap-2 pt-1 pb-1">
+            {specialActions.map((action) => {
+              const ActionIcon = action.icon;
+              const handleClick = () => {
+                setMobileMenuOpen(false);
+                if (action.name === 'Müşteri Girişi' && onOpenCustomerPortal) {
+                  onOpenCustomerPortal();
+                } else if (action.name === 'Hasar Bildir' && onOpenClaimModal) {
+                  onOpenClaimModal();
+                } else if (action.name === 'Prim Hesapla' && onOpenCalculator) {
+                  onOpenCalculator();
+                }
+              };
+              const shouldRender = action.name === 'Müşteri Girişi' ? Boolean(onOpenCustomerPortal) : action.name === 'Hasar Bildir' ? Boolean(onOpenClaimModal) : Boolean(onOpenCalculator);
+
+              if (!shouldRender) return null;
+
+              return (
+                <button
+                  key={action.name}
+                  type="button"
+                  onClick={handleClick}
+                  className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-surface-white border border-border-subtle text-dark hover:border-brand-primary/50 hover:text-brand-primary hover:bg-surface-soft transition-all text-center gap-1.5 cursor-pointer"
+                >
+                  <ActionIcon className="w-4 h-4 text-brand-primary" />
+                  <span className="text-[11px] font-semibold leading-tight">{action.name}</span>
+                </button>
+              );
+            })}
+          </div>
 
           <div className="pt-2 flex flex-col gap-3">
             <InstallAppButton
