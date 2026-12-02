@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" fill="none">
+  <rect width="400" height="240" fill="#eaf1fa"/>
+  <circle cx="60" cy="200" r="80" fill="#00357B" opacity="0.06"/>
+  <!-- Shield with family -->
+  <path d="M200 50 L280 82 L280 145 Q280 195 200 220 Q120 195 120 145 L120 82 Z" fill="#00357B"/>
+  <!-- Adult figures -->
+  <circle cx="170" cy="115" r="14" fill="#eaf1fa"/>
+  <rect x="156" y="132" width="28" height="35" rx="6" fill="#eaf1fa"/>
+  <circle cx="230" cy="115" r="14" fill="#eaf1fa"/>
+  <rect x="216" y="132" width="28" height="35" rx="6" fill="#eaf1fa"/>
+  <!-- Child -->
+  <circle cx="200" cy="160" r="10" fill="#ffd86b"/>
+  <rect x="190" y="172" width="20" height="22" rx="5" fill="#ffd86b"/>
+  <!-- Small heart -->
+  <path d="M200 95 C190 85 175 90 175 100 C175 110 200 122 200 122 C200 122 225 110 225 100 C225 90 210 85 200 95 Z" fill="#ffd86b"/>
+</svg>

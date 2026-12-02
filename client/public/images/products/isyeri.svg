@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" fill="none">
+  <rect width="400" height="240" fill="#eaf1fa"/>
+  <circle cx="330" cy="60" r="85" fill="#00357B" opacity="0.07"/>
+  <!-- Storefront -->
+  <rect x="110" y="110" width="180" height="100" rx="6" fill="#00357B"/>
+  <!-- Awning -->
+  <path d="M100 110 L110 80 L290 80 L300 110 Z" fill="#002b6b"/>
+  <rect x="110" y="100" width="20" height="10" fill="#ffd86b"/>
+  <rect x="140" y="100" width="20" height="10" fill="#ffd86b"/>
+  <rect x="170" y="100" width="20" height="10" fill="#ffd86b"/>
+  <rect x="200" y="100" width="20" height="10" fill="#ffd86b"/>
+  <rect x="230" y="100" width="20" height="10" fill="#ffd86b"/>
+  <rect x="260" y="100" width="20" height="10" fill="#ffd86b"/>
+  <!-- Door -->
+  <rect x="180" y="140" width="40" height="70" rx="4" fill="#eaf1fa"/>
+  <!-- Windows -->
+  <rect x="125" y="135" width="40" height="35" rx="4" fill="#cfe0f5"/>
+  <rect x="235" y="135" width="40" height="35" rx="4" fill="#cfe0f5"/>
+  <!-- Sign -->
+  <rect x="170" y="55" width="60" height="20" rx="4" fill="#ffd86b"/>
+</svg>

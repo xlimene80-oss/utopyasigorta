@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" fill="none">
+  <rect width="400" height="240" fill="#eaf1fa"/>
+  <circle cx="330" cy="60" r="85" fill="#00357B" opacity="0.07"/>
+  <!-- Infinity-ish shield with high limit -->
+  <path d="M200 50 L285 82 L285 140 Q285 195 200 222 Q115 195 115 140 L115 82 Z" fill="#002b6b"/>
+  <path d="M200 65 L270 92 L270 140 Q270 188 200 210 Q130 188 130 140 L130 92 Z" fill="#00357B"/>
+  <!-- Infinity symbol -->
+  <path d="M160 135 C160 115 190 115 200 135 C210 155 240 155 240 135 C240 115 210 115 200 135 C190 155 160 155 160 135 Z" stroke="#eaf1fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Exclamation mark accent -->
+  <circle cx="315" cy="180" r="22" fill="#ffd86b"/>
+  <path d="M315 168 L315 185" stroke="#002b6b" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="315" cy="193" r="2.5" fill="#002b6b"/>
+</svg>

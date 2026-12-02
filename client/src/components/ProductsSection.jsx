@@ -33,6 +33,7 @@ export default function ProductsSection() {
         title: 'Genişletilmiş Kasko',
         badge: 'En Çok Tercih Edilen',
         icon: Car,
+        image: '/images/products/kasko.svg',
         shortDesc: 'Aracınız için çarpma, çalınma, doğal afet ve çekici hizmetlerini içeren tam koruma.',
         highlights: [
           'Orijinal parça değişimi ve yetkili servis onarım güvencesi',
@@ -49,6 +50,7 @@ export default function ProductsSection() {
         title: 'Zorunlu Trafik Sigortası',
         badge: 'Yasal Zorunluluk',
         icon: ShieldCheck,
+        image: '/images/products/trafik.svg',
         shortDesc: 'Olası bir kazada karşı tarafa ve üçüncü şahıslara verilebilecek zararları teminat altına alır.',
         highlights: [
           'Karşı tarafın araç hasarları ve bedeni zararlarının yasal karşılanması',
@@ -65,6 +67,7 @@ export default function ProductsSection() {
         title: 'İhtiyari Mali Mesuliyet (İMM)',
         badge: 'Hayati Güvence',
         icon: ShieldAlert,
+        image: '/images/products/imm.svg',
         shortDesc: 'Trafik sigortasının bittiği yerde başlayan, sınırsız limitli yüksek hasar koruması.',
         highlights: [
           'Lüks veya pahalı araçlarla yapılan kazalarda milyonluk borç riskini sıfırlar',
@@ -83,6 +86,7 @@ export default function ProductsSection() {
         title: 'Tamamlayıcı Sağlık Sigortası (TSS)',
         badge: 'Ekonomik & Kapsamlı',
         icon: Stethoscope,
+        image: '/images/products/tss.svg',
         shortDesc: 'SGK anlaşmalı özel hastanelerde sadece 15 TL katılım payı ödeyerek A sınıfı sağlık hizmeti.',
         highlights: [
           'Yılda 8-10 seans limitsiz ayakta muayene, tahlil ve röntgen hakları',
@@ -99,6 +103,7 @@ export default function ProductsSection() {
         title: 'Özel Sağlık Sigortası (ÖSS)',
         badge: 'Prestijli Sağlık Ağı',
         icon: HeartPulse,
+        image: '/images/products/oss.svg',
         shortDesc: 'Türkiye’nin en seçkin özel hastanelerinde ve isteğe bağlı yurtdışında geçerli sınırsız koruma.',
         highlights: [
           'Acıbadem, Amerikan, Florence Nightingale gibi elit hastanelerde geçerlilik',
@@ -115,6 +120,7 @@ export default function ProductsSection() {
         title: 'Ferdi Kaza & Hayat Sigortası',
         badge: 'Aile Kalkanı',
         icon: Activity,
+        image: '/images/products/ferdi.svg',
         shortDesc: 'Beklenmedik kaza ve vefat risklerinde ailenizin yaşam standardını ve çocuklarınızın eğitimini korur.',
         highlights: [
           'Kaza sonucu vefat ve sürekli sakatlık durumunda peşin toplu tazminat',
@@ -133,6 +139,7 @@ export default function ProductsSection() {
         title: 'Zorunlu Deprem Sigortası (DASK)',
         badge: 'Yasal Zorunluluk',
         icon: Building,
+        image: '/images/products/dask.svg',
         shortDesc: 'Depremin ve deprem sonucu meydana gelen yangın, tsunami ve yer kaymasının oluşturduğu hasar güvencesi.',
         highlights: [
           'Devlet güvencesiyle belirlenen azami teminat tutarına kadar bina koruması',
@@ -149,6 +156,7 @@ export default function ProductsSection() {
         title: 'Kapsamlı Konut & Eşya Sigortası',
         badge: 'Ev Huzuru',
         icon: Home,
+        image: '/images/products/konut.svg',
         shortDesc: 'Evinizi ve tüm eşyalarınızı yangın, su basması, hırsızlık ve komşuluk zararlarına karşı korur.',
         highlights: [
           'Komşulara veya alt kata sızan su hasarlarında üçüncü şahıs mali mesuliyeti',
@@ -165,6 +173,7 @@ export default function ProductsSection() {
         title: 'İşyeri & KOBİ Paket Sigortası',
         badge: 'Ticari Güvence',
         icon: Store,
+        image: '/images/products/isyeri.svg',
         shortDesc: 'Dükkan, ofis, atölye ve depolarınızı ticari faaliyetinizi durdurabilecek her türlü riske karşı korur.',
         highlights: [
           'Emtia, makine, demirbaş ve bina hasarlarının eksiksiz karşılanması',
@@ -271,13 +280,17 @@ export default function ProductsSection() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors relative ${
                           isSelected
                             ? 'bg-brand-primary text-white shadow-warm-sm'
                             : 'bg-surface-soft text-brand-primary'
                         }`}
                       >
-                        <Icon className="w-5 h-5" />
+                        {prod.image ? (
+                          <img src={prod.image} alt="" className="w-6 h-6 object-contain" />
+                        ) : (
+                          <Icon className="w-5 h-5" />
+                        )}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -334,8 +347,12 @@ export default function ProductsSection() {
                       {activeProduct.title}
                     </h3>
                   </div>
-                  <div className="w-12 h-12 rounded-2xl bg-surface-soft border border-border-subtle flex items-center justify-center text-brand-primary">
-                    <activeProduct.icon className="w-6 h-6" />
+                  <div className="w-12 h-12 rounded-2xl bg-surface-soft border border-border-subtle flex items-center justify-center shrink-0">
+                    {activeProduct.image ? (
+                      <img src={activeProduct.image} alt="" className="w-7 h-7 object-contain" />
+                    ) : (
+                      <activeProduct.icon className="w-6 h-6 text-brand-primary" />
+                    )}
                   </div>
                 </div>
 

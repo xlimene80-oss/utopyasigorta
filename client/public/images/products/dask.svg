@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" fill="none">
+  <rect width="400" height="240" fill="#eaf1fa"/>
+  <circle cx="330" cy="60" r="85" fill="#00357B" opacity="0.07"/>
+  <!-- Building -->
+  <rect x="130" y="70" width="140" height="130" rx="6" fill="#00357B"/>
+  <!-- Windows grid -->
+  <rect x="145" y="85" width="25" height="20" rx="3" fill="#cfe0f5"/>
+  <rect x="188" y="85" width="25" height="20" rx="3" fill="#cfe0f5"/>
+  <rect x="231" y="85" width="25" height="20" rx="3" fill="#cfe0f5"/>
+  <rect x="145" y="120" width="25" height="20" rx="3" fill="#cfe0f5"/>
+  <rect x="188" y="120" width="25" height="20" rx="3" fill="#cfe0f5"/>
+  <rect x="231" y="120" width="25" height="20" rx="3" fill="#cfe0f5"/>
+  <!-- Door -->
+  <rect x="188" y="160" width="25" height="40" rx="3" fill="#eaf1fa"/>
+  <!-- Seismic waves -->
+  <path d="M80 200 Q100 180 120 200 T160 200 T200 200 T240 200 T280 200 T320 200" stroke="#ffd86b" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+</svg>

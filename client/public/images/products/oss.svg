@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" fill="none">
+  <rect width="400" height="240" fill="#eaf1fa"/>
+  <circle cx="330" cy="60" r="80" fill="#00357B" opacity="0.07"/>
+  <!-- Heart with pulse -->
+  <path d="M200 200 C120 150 100 100 140 75 C170 55 195 75 200 95 C205 75 230 55 260 75 C300 100 280 150 200 200 Z" fill="#00357B"/>
+  <path d="M130 135 L165 135 L180 110 L200 160 L220 115 L235 135 L270 135" stroke="#eaf1fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Star sparkle -->
+  <path d="M310 170 L315 185 L330 190 L315 195 L310 210 L305 195 L290 190 L305 185 Z" fill="#ffd86b"/>
+</svg>

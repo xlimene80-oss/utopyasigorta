@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" fill="none">
+  <rect width="400" height="240" fill="#eaf1fa"/>
+  <circle cx="60" cy="60" r="80" fill="#00357B" opacity="0.07"/>
+  <circle cx="350" cy="200" r="70" fill="#00357B" opacity="0.06"/>
+  <!-- Stethoscope -->
+  <path d="M120 70 L120 130 Q120 180 170 180 Q220 180 220 130 L220 70" stroke="#00357B" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="120" cy="70" r="10" fill="#00357B"/>
+  <circle cx="220" cy="70" r="10" fill="#00357B"/>
+  <circle cx="220" cy="180" r="14" fill="#ffd86b"/>
+  <!-- Heart pulse line -->
+  <path d="M240 120 L265 120 L275 100 L290 140 L305 110 L315 120 L340 120" stroke="#002b6b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
