@@ -137,6 +137,7 @@ export default function Header({
                   onOpenCalculator();
                 }
               };
+              const shouldRender = action.name === 'Müşteri Girişi' ? Boolean(onOpenCustomerPortal) : action.name === 'Hasar Bildir' ? Boolean(onOpenClaimModal) : Boolean(onOpenCalculator);
               if (!shouldRender) return null;
 
               return (
