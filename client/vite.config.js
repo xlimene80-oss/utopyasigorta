@@ -40,11 +40,11 @@ function pwaServiceWorkerPlugin() {
         ...collectUrls(path.join(distDir, 'fonts'), '/fonts'),
       ];
 
-      const buildVersion = `utopya-pwa-v3-${Date.now()}`;
+      const buildVersion = `utopya-pwa-v4-${Date.now()}`;
       let swContent = fs.readFileSync(swPath, 'utf-8');
       swContent = swContent
         .replace(
-          "const CACHE_NAME = 'utopya-pwa-v3-dev'; /* __PWA_CACHE_NAME__ */",
+          "const CACHE_NAME = 'utopya-pwa-v4-dev'; /* __PWA_CACHE_NAME__ */",
           `const CACHE_NAME = ${JSON.stringify(buildVersion)};`
         )
         .replace(

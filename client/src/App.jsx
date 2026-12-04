@@ -20,6 +20,7 @@ import CustomerPortalModal from './components/CustomerPortalModal';
 import ClaimModal from './components/ClaimModal';
 import PremiumCalculatorModal from './components/PremiumCalculatorModal';
 import PwaStatusBanner from './components/PwaStatusBanner';
+import InstallAppButton from './components/InstallAppButton';
 import {
   useSiteSettings,
   normalizeTelHref,
@@ -270,21 +271,24 @@ export default function App() {
       {/* PWA Offline Connectivity & New Version Update Banner */}
       <PwaStatusBanner />
 
-      {/* Corporate Top Bar */}
+      {/* Corporate Top Bar with Always-Visible Mobile PWA Install Pill */}
       <div className="bg-[#003781] text-white py-2 px-4 text-center text-xs font-medium">
-        <span className="inline-flex items-center gap-2 flex-wrap justify-center">
-          <span>
-            {agencyTitle} • Allianz Sigorta A.Ş. &amp; Allianz Yaşam ve Emeklilik A.Ş.
+        <div className="max-w-7xl mx-auto flex items-center justify-center sm:justify-between gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-2 flex-wrap justify-center">
+            <span>
+              {agencyTitle} • Allianz Sigorta A.Ş. &amp; Allianz Yaşam ve Emeklilik A.Ş.
+            </span>
+            {hasPhone && (
+              <>
+                <span className="hidden sm:inline text-white/40">|</span>
+                <a href={`tel:${telHref}`} className="text-[#9EDAF2] font-bold hover:underline">
+                  Müşteri Hattı: {phone}
+                </a>
+              </>
+            )}
           </span>
-          {hasPhone && (
-            <>
-              <span className="hidden sm:inline text-white/40">|</span>
-              <a href={`tel:${telHref}`} className="text-[#9EDAF2] font-bold hover:underline">
-                Müşteri Hattı: {phone}
-              </a>
-            </>
-          )}
-        </span>
+          <InstallAppButton variant="topbar" className="lg:hidden" />
+        </div>
       </div>
 
       {/* Main Header: Left Allianz SVG Logo, Right Transparent Ütopya Logo + Conditional Phone/WhatsApp */}

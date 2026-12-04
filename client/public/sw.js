@@ -1,11 +1,11 @@
 /**
- * Ütopya Sigorta - Allianz Yetkili Acentesi PWA Service Worker (v3)
+ * Ütopya Sigorta - Allianz Yetkili Acentesi PWA Service Worker (v4)
  *
  * Build sırasında Vite eklentisi tarafından CACHE_VERSION ve BUILD_ASSETS
  * otomatik olarak güncel hash'li dosyalarla doldurulur.
  */
 
-const CACHE_NAME = 'utopya-pwa-v3-dev'; /* __PWA_CACHE_NAME__ */
+const CACHE_NAME = 'utopya-pwa-v4-dev'; /* __PWA_CACHE_NAME__ */
 
 const PRECACHE_ASSETS = [
   '/',

@@ -1,8 +1,8 @@
 /**
  * Global PWA Lifecycle & Install Manager
- * - Captures beforeinstallprompt immediately before React mounts
+ * - Captures beforeinstallprompt (including pre-mount inline script capture)
+ * - Detects standalone mode (installed), iOS Safari, Android, and Desktop
  * - Manages Service Worker registration & seamless update activation
- * - Tracks online/offline status and standalone install state
  */
 
 const listeners = new Set();
@@ -14,6 +14,7 @@ let state = {
   updateAvailable: false,
   waitingWorker: null,
   isIos: false,
+  isAndroid: false,
 };
 
 let initialized = false;
@@ -35,17 +36,30 @@ function detectStandalone() {
 
 function detectIos() {
   if (typeof navigator === 'undefined') return false;
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const ua = navigator.userAgent || '';
+  const isClassicIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  // iPadOS 13+ reports Macintosh with touch points
+  const isIpadOs = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  return isClassicIos || isIpadOs;
+}
+
+function detectAndroid() {
+  if (typeof navigator === 'undefined') return false;
+  return /Android/i.test(navigator.userAgent || '');
 }
 
 export function initPwa() {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
 
+  const earlyPrompt = window.__utopyaDeferredPrompt || null;
+
   state = {
     ...state,
+    deferredPrompt: earlyPrompt,
     isInstalled: detectStandalone(),
     isIos: detectIos(),
+    isAndroid: detectAndroid(),
     isOffline: !navigator.onLine,
   };
 
@@ -59,14 +73,16 @@ export function initPwa() {
     mq.addEventListener('change', onDisplayChange);
   }
 
-  // Capture Chrome/Edge/Android native install prompt immediately
+  // Capture Chrome/Edge/Samsung Internet/Android native install prompt
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
+    window.__utopyaDeferredPrompt = e;
     state = { ...state, deferredPrompt: e };
     notify();
   });
 
   window.addEventListener('appinstalled', () => {
+    window.__utopyaDeferredPrompt = null;
     state = { ...state, isInstalled: true, deferredPrompt: null };
     notify();
   });
@@ -113,7 +129,6 @@ export function initPwa() {
           });
         });
 
-        // Periodically check for new deployments (every 30 min)
         setInterval(() => {
           reg.update().catch(() => {});
         }, 30 * 60 * 1000);
@@ -135,19 +150,24 @@ export function subscribePwaState(callback) {
 }
 
 export async function promptPwaInstall() {
-  if (!state.deferredPrompt) {
+  const promptEvent = state.deferredPrompt || (typeof window !== 'undefined' ? window.__utopyaDeferredPrompt : null);
+  if (!promptEvent) {
     return { outcome: 'manual' };
   }
-  const promptEvent = state.deferredPrompt;
-  promptEvent.prompt();
-  const result = await promptEvent.userChoice;
-  state = {
-    ...state,
-    deferredPrompt: null,
-    isInstalled: result.outcome === 'accepted' ? true : state.isInstalled,
-  };
-  notify();
-  return result;
+  try {
+    await promptEvent.prompt();
+    const result = await promptEvent.userChoice;
+    window.__utopyaDeferredPrompt = null;
+    state = {
+      ...state,
+      deferredPrompt: null,
+      isInstalled: result?.outcome === 'accepted' ? true : state.isInstalled,
+    };
+    notify();
+    return result || { outcome: 'dismissed' };
+  } catch {
+    return { outcome: 'manual' };
+  }
 }
 
 export function applyPwaUpdate() {

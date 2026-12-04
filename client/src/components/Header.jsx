@@ -248,6 +248,9 @@ export default function Header({
               </div>
             )}
 
+            {/* Always-Visible Desktop PWA Install Button */}
+            <InstallAppButton variant="header" className="hidden lg:inline-flex" />
+
             {/* Primary Quote CTA */}
             <Button
               variant="primary"
