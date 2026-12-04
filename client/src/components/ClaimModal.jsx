@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Camera, Upload, CheckCircle, AlertCircle, X, ArrowRight, PhoneCall } from 'lucide-react';
 import Button from './ui/Button';
-import { siteConfig } from '../config/site';
+import {
+  useSiteSettings,
+  normalizeWhatsAppDigits,
+} from '../context/SiteSettingsContext';
 
 export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
-  const [step, setStep] = useState(1); // 1: Form, 2: Success
+  const { settings } = useSiteSettings();
+  const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     fullName: '',
     tc: '',
@@ -32,6 +36,11 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
 
   if (!isOpen) return null;
 
+  const phone = (settings.phone || '').trim();
+  const whatsappDigits = normalizeWhatsAppDigits(settings.whatsapp || '');
+  const hasWhatsapp = Boolean(whatsappDigits);
+  const agencyTitle = settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi';
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -53,7 +62,7 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
     const digitsOnly = formData.phone.replace(/\D/g, '');
 
     if (formData.fullName.trim().length < 2) {
-      setErrorMsg('Lütfen ad soyad veya ünvan bilgisini eksiksiz giriniz.');
+      setErrorMsg('Lütfen ad soyad veya unvan bilgisini eksiksiz giriniz.');
       return;
     }
     if (digitsOnly.length < 10 || digitsOnly.length > 13) {
@@ -61,7 +70,7 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
       return;
     }
     if (!kvkkConsent) {
-      setErrorMsg('Hasar ihbarını iletebilmek için KVKK Aydınlatma Metni onayı gereklidir.');
+      setErrorMsg('Hasar ihbarını iletebilmek için KVKK Aydınlatma Metni onayı zorunludur.');
       return;
     }
 
@@ -88,7 +97,7 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
           kvkkConsent: true,
           marketingConsent: false,
           consentTimestamp: new Date().toISOString(),
-          kvkkVersion: '1.0',
+          kvkkVersion: settings.kvkkVersion || '1.1',
         }),
       });
 
@@ -98,13 +107,14 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
         setStep(2);
       } else {
         setErrorMsg(
-          data.error ||
-            'Hasar ihbarı kaydedilirken bir hata oluştu. Acil destek için lütfen telefonla arayın.'
+          data.error || 'Hasar ihbarı kaydedilirken bir hata oluştu. Lütfen tekrar deneyiniz.'
         );
       }
     } catch {
       setErrorMsg(
-        `Sunucuya ulaşılamadı. Acil hasar desteği için doğrudan ${siteConfig.contact?.phone || '0532 681 37 41'} numarasından bizi arayabilirsiniz.`
+        phone
+          ? `Sunucuya ulaşılamadı. Acil destek için doğrudan ${phone} numarasından ulaşabilirsiniz.`
+          : 'Sunucuya ulaşılamadı. Lütfen birkaç saniye sonra tekrar deneyiniz.'
       );
     } finally {
       setLoading(false);
@@ -128,31 +138,26 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
     onClose();
   };
 
-  const whatsappNum = siteConfig.contact?.whatsapp || '905326813741';
-
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#002252]/60 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="bg-surface-white rounded-3xl shadow-warm-lg max-w-2xl w-full border border-border-subtle overflow-hidden flex flex-col max-h-[92vh]"
+        className="bg-[#FFFFFF] rounded-2xl shadow-warm-xl max-w-2xl w-full border border-border-subtle overflow-hidden flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="bg-brand-primary text-surface-white px-6 py-5 flex items-center justify-between relative overflow-hidden">
-          <div className="flex items-center gap-3 relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-surface-white border border-white/20">
+        <div className="bg-[#003781] text-white px-6 py-5 flex items-center justify-between">
+          <div className="flex items-center gap-3 text-left">
+            <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white border border-white/20">
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-xl font-bold tracking-tight">
-                Online Hasar Bildirim Merkezi
-              </h2>
+              <h2 className="text-xl font-bold tracking-tight">Online Hasar Bildirim Merkezi</h2>
               <p className="text-xs text-white/85">
-                Hasar ihbarınızı acentemize anında iletin, uzman ekibimiz sürecinizi başlatsın
+                Hasar ihbarınızı acentemize iletin, uzman ekibimiz sürecinizi başlatsın
               </p>
             </div>
           </div>
@@ -160,29 +165,30 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
             type="button"
             onClick={onClose}
             aria-label="Kapat"
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-surface-white flex items-center justify-center transition-colors cursor-pointer relative z-10"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 sm:p-7 overflow-y-auto flex-1">
+        <div className="p-6 sm:p-7 overflow-y-auto flex-1 text-left">
           {step === 1 ? (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="bg-brand-soft/80 border border-brand-primary/20 rounded-2xl p-3.5 text-xs text-dark-muted flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-brand-primary text-surface-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-[11px]">
+              <div className="bg-[#F4F7FA] border border-[#003781]/20 rounded-xl p-3.5 text-xs text-[#414141] flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-[#003781] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-[11px]">
                   !
                 </div>
                 <div>
-                  <span className="font-semibold text-dark">Acil Durum Bilgisi:</span> Can güvenliğinizi tehdit eden bir kaza durumunda önce{' '}
-                  <strong className="text-dark">112 Acil Yardım</strong> hattını arayınız. Fotoğrafları isterseniz WhatsApp hattımızdan ({siteConfig.contact?.phone}) da iletebilirsiniz.
+                  <span className="font-bold text-[#003781]">Acil Durum Bilgisi:</span> Can
+                  güvenliğinizi tehdit eden bir kaza durumunda önce{' '}
+                  <strong>112 Acil Yardım</strong> hattını arayınız.
+                  {phone ? ` Acente destek hattımız: ${phone}` : ''}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-dark mb-1">
+                  <label className="block text-xs font-semibold text-[#414141] mb-1">
                     Ad Soyad / Unvan *
                   </label>
                   <input
@@ -192,12 +198,12 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                     value={formData.fullName}
                     onChange={handleChange}
                     placeholder="Adınız Soyadınız"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-soft border border-border-subtle focus:border-brand-primary focus:bg-surface-white focus:outline-none text-sm transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-border-subtle focus:border-[#003781] focus:bg-[#FFFFFF] focus:outline-none text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-dark mb-1">
+                  <label className="block text-xs font-semibold text-[#414141] mb-1">
                     T.C. Kimlik / Vergi No *
                   </label>
                   <input
@@ -208,14 +214,14 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                     value={formData.tc}
                     onChange={handleChange}
                     placeholder="11 haneli T.C. No"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-soft border border-border-subtle focus:border-brand-primary focus:bg-surface-white focus:outline-none text-sm font-mono transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-border-subtle focus:border-[#003781] focus:bg-[#FFFFFF] focus:outline-none text-sm font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-dark mb-1">
+                  <label className="block text-xs font-semibold text-[#414141] mb-1">
                     Cep Telefonu *
                   </label>
                   <input
@@ -225,12 +231,12 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="05XX XXX XX XX"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-soft border border-border-subtle focus:border-brand-primary focus:bg-surface-white focus:outline-none text-sm font-mono transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-border-subtle focus:border-[#003781] focus:bg-[#FFFFFF] focus:outline-none text-sm font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-dark mb-1">
+                  <label className="block text-xs font-semibold text-[#414141] mb-1">
                     Araç Plaka / Poliçe No
                   </label>
                   <input
@@ -238,13 +244,13 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                     name="plate"
                     value={formData.plate}
                     onChange={handleChange}
-                    placeholder="27 ABC 34"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-soft border border-border-subtle focus:border-brand-primary focus:bg-surface-white focus:outline-none text-sm font-mono uppercase transition-all"
+                    placeholder="34 ABC 123"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-border-subtle focus:border-[#003781] focus:bg-[#FFFFFF] focus:outline-none text-sm font-mono uppercase"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-dark mb-1">
+                  <label className="block text-xs font-semibold text-[#414141] mb-1">
                     Olay Tarihi *
                   </label>
                   <input
@@ -253,13 +259,13 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                     required
                     value={formData.incidentDate}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-soft border border-border-subtle focus:border-brand-primary focus:bg-surface-white focus:outline-none text-sm transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-border-subtle focus:border-[#003781] focus:bg-[#FFFFFF] focus:outline-none text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-dark mb-1">
+                <label className="block text-xs font-semibold text-[#414141] mb-1">
                   Olay Yeri / Şehir *
                 </label>
                 <input
@@ -268,13 +274,13 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                   required
                   value={formData.incidentLocation}
                   onChange={handleChange}
-                  placeholder="Örn: Gaziantep / Şehitkamil - Batıkent Mah."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-soft border border-border-subtle focus:border-brand-primary focus:bg-surface-white focus:outline-none text-sm transition-all"
+                  placeholder="Örn: İl / İlçe - Mahalle"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-border-subtle focus:border-[#003781] focus:bg-[#FFFFFF] focus:outline-none text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-dark mb-1">
+                <label className="block text-xs font-semibold text-[#414141] mb-1">
                   Hasar / Olay Açıklaması *
                 </label>
                 <textarea
@@ -284,16 +290,15 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                   value={formData.description}
                   onChange={handleChange}
                   placeholder="Olayın nasıl gerçekleştiğini kısaca açıklayınız..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-soft border border-border-subtle focus:border-brand-primary focus:bg-surface-white focus:outline-none text-sm transition-all resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-border-subtle focus:border-[#003781] focus:bg-[#FFFFFF] focus:outline-none text-sm resize-none"
                 />
               </div>
 
-              {/* File list note */}
               <div>
-                <label className="block text-xs font-semibold text-dark mb-1">
-                  Belge / Fotoğraf Notu (Opsiyonel — Görselleri WhatsApp üzerinden de iletebilirsiniz)
+                <label className="block text-xs font-semibold text-[#414141] mb-1">
+                  Belge / Fotoğraf Notu (Opsiyonel)
                 </label>
-                <div className="border-2 border-dashed border-border-subtle hover:border-brand-primary/50 rounded-2xl p-3.5 text-center bg-surface-soft/50 transition-colors relative">
+                <div className="border-2 border-dashed border-border-subtle hover:border-[#003781]/50 rounded-xl p-3.5 text-center bg-[#F4F7FA] transition-colors relative">
                   <input
                     type="file"
                     multiple
@@ -302,8 +307,8 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
                   <div className="flex flex-col items-center gap-1">
-                    <Upload className="w-5 h-5 text-brand-primary" />
-                    <p className="text-xs font-semibold text-dark">
+                    <Upload className="w-5 h-5 text-[#003781]" />
+                    <p className="text-xs font-semibold text-[#414141]">
                       Tutanak veya fotoğraf adlarını ihbara ekleyin
                     </p>
                   </div>
@@ -313,7 +318,7 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                     {formData.photos.map((fileName, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-primary-light text-brand-primary text-xs font-mono border border-brand-primary/20"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-primary-light text-[#003781] text-xs font-mono border border-[#003781]/20"
                       >
                         <CheckCircle className="w-3 h-3" />
                         {fileName}
@@ -324,15 +329,16 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
               </div>
 
               {/* Mandatory KVKK Consent */}
-              <label className="flex items-start gap-2.5 text-xs text-dark/90 cursor-pointer select-none pt-1">
+              <label className="flex items-start gap-2.5 text-xs text-[#414141] cursor-pointer select-none pt-1">
                 <input
                   type="checkbox"
+                  required
                   checked={kvkkConsent}
                   onChange={(e) => {
                     setKvkkConsent(e.target.checked);
                     if (errorMsg) setErrorMsg('');
                   }}
-                  className="mt-0.5 w-4 h-4 rounded border-border-subtle accent-[#0E7C66] shrink-0"
+                  className="mt-0.5 w-4 h-4 rounded border-border-subtle accent-[#003781] shrink-0"
                 />
                 <span className="leading-tight">
                   <button
@@ -341,17 +347,17 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
                       e.preventDefault();
                       if (onOpenKvkk) onOpenKvkk();
                     }}
-                    className="font-semibold text-brand-primary underline cursor-pointer"
+                    className="font-bold text-[#003781] underline cursor-pointer"
                   >
                     KVKK Aydınlatma Metni
                   </button>
-                  &apos;ni okudum, hasar ihbarı sürecim kapsamında verilerimin işlenmesini kabul ediyorum.{' '}
-                  <span className="text-red-500 font-bold">*</span>
+                  &apos;ni okudum, hasar ihbarı sürecim kapsamında verilerimin işlenmesini onaylıyorum.{' '}
+                  <span className="text-[#003781] font-bold">*</span>
                 </span>
               </label>
 
               {errorMsg && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-start gap-2">
+                <div className="p-3 rounded-xl bg-[#F4F7FA] border border-[#003781] text-xs text-[#003781] font-semibold flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>
                 </div>
@@ -373,45 +379,48 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
             </form>
           ) : (
             <div className="space-y-5 py-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto border border-emerald-200">
+              <div className="w-16 h-16 rounded-full bg-brand-primary-light text-[#003781] flex items-center justify-center mx-auto border border-[#003781]/20">
                 <CheckCircle className="w-8 h-8" />
               </div>
 
               <div className="space-y-2">
-                <h3 className="font-serif text-2xl font-bold text-dark">Hasar İhbarınız Alındı!</h3>
-                <p className="text-sm text-dark-muted max-w-md mx-auto">
-                  Hasar kaydınız acente sistemimize başarıyla iletilmiştir. Uzman danışmanımız en kısa sürede sizi arayacaktır.
+                <h3 className="text-2xl font-bold text-[#003781]">Hasar İhbarınız Alındı!</h3>
+                <p className="text-sm text-[#414141] max-w-md mx-auto">
+                  Hasar kaydınız acente sistemimize başarıyla iletilmiştir. Uzman danışmanımız en
+                  kısa sürede sizi arayacaktır.
                 </p>
               </div>
 
               {trackingNo && (
-                <div className="bg-brand-soft/70 border border-brand-primary/20 rounded-2xl p-4 max-w-sm mx-auto">
-                  <span className="text-xs text-dark-muted block">Hasar Takip Numarası</span>
-                  <span className="font-mono text-xl font-bold text-brand-primary tracking-wider">
+                <div className="bg-[#F4F7FA] border border-[#003781]/20 rounded-xl p-4 max-w-sm mx-auto">
+                  <span className="text-xs text-[#5F6670] block">Hasar Takip Numarası</span>
+                  <span className="font-mono text-xl font-bold text-[#003781] tracking-wider">
                     {trackingNo}
                   </span>
                 </div>
               )}
 
-              <div className="bg-surface-soft border border-border-subtle rounded-2xl p-4 text-xs text-dark-muted max-w-md mx-auto flex items-center gap-3 text-left">
-                <div className="w-8 h-8 rounded-lg bg-brand-primary-light text-brand-primary flex items-center justify-center shrink-0">
-                  <PhoneCall className="w-4 h-4" />
+              {hasWhatsapp && (
+                <div className="bg-[#F4F7FA] border border-border-subtle rounded-xl p-4 text-xs text-[#414141] max-w-md mx-auto flex items-center gap-3 text-left">
+                  <div className="w-8 h-8 rounded-lg bg-brand-primary-light text-[#003781] flex items-center justify-center shrink-0">
+                    <PhoneCall className="w-4 h-4" />
+                  </div>
+                  <div>
+                    Kaza tutanağı ve olay yeri fotoğraflarını{' '}
+                    <a
+                      href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+                        `Merhaba, ${trackingNo} numaralı hasar ihbarım için belgeleri paylaşıyorum.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-[#003781] underline"
+                    >
+                      WhatsApp hattımıza
+                    </a>{' '}
+                    anında gönderebilirsiniz.
+                  </div>
                 </div>
-                <div>
-                  Kaza tutanağı ve olay yeri fotoğraflarını{' '}
-                  <a
-                    href={`https://wa.me/${whatsappNum}?text=${encodeURIComponent(
-                      `Merhaba, ${trackingNo} numaralı hasar ihbarım için kaza fotoğraflarını paylaşıyorum.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-brand-primary underline"
-                  >
-                    WhatsApp hattımıza
-                  </a>{' '}
-                  anında gönderebilirsiniz.
-                </div>
-              </div>
+              )}
 
               <div className="pt-2">
                 <Button variant="primary" size="md" onClick={handleReset}>
@@ -422,13 +431,15 @@ export default function ClaimModal({ isOpen, onClose, onOpenKvkk }) {
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="bg-surface-soft px-6 py-4 border-t border-border-subtle flex items-center justify-between text-xs text-dark-muted">
-          <span>Ütopya Sigorta • 7/24 Hasar Destek Hattı ({siteConfig.contact?.phone})</span>
+        <div className="bg-[#F4F7FA] px-6 py-4 border-t border-border-subtle flex items-center justify-between text-xs text-[#5F6670]">
+          <span>
+            {agencyTitle}
+            {phone ? ` • ${phone}` : ''}
+          </span>
           <button
             type="button"
             onClick={onClose}
-            className="font-medium text-dark hover:text-brand-primary transition-colors cursor-pointer"
+            className="font-semibold text-[#003781] hover:text-[#007AB3] cursor-pointer"
           >
             Kapat
           </button>

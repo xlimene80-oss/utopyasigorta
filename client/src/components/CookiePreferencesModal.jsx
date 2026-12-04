@@ -126,7 +126,7 @@ export default function CookiePreferencesModal({ isOpen, onClose, onSave, curren
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="font-serif font-bold text-dark text-sm">Zorunlu Çerezler ve Depolama</span>
-                <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-[#003781] bg-brand-primary-light px-2 py-0.5 rounded-full">
                   Her Zaman Aktif
                 </span>
               </div>
@@ -134,7 +134,7 @@ export default function CookiePreferencesModal({ isOpen, onClose, onSave, curren
                 type="checkbox"
                 checked={true}
                 disabled
-                className="w-4 h-4 rounded text-brand-primary cursor-not-allowed accent-[#0E7C66]"
+                className="w-4 h-4 rounded text-[#003781] cursor-not-allowed accent-[#003781]"
                 aria-label="Zorunlu çerezler her zaman aktiftir"
               />
             </div>

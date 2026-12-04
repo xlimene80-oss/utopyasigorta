@@ -13,20 +13,140 @@ let isPostgres = false;
 let pgPool = null;
 let sqliteDb = null;
 
+export const DEFAULT_SITE_SETTINGS = {
+  agencyTitle: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
+  legalName: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
+  tagline: 'Allianz Yetkili Acentesi',
+  subTagline: 'Ailenizin ve Emeğinizin Güvenli Limanı',
+  phone: '',
+  whatsapp: '',
+  email: '',
+  address: '',
+  city: '',
+  district: '',
+  mapsUrl: '',
+  workingHoursWeekday: 'Pazartesi - Cumartesi: 08:30 - 18:00',
+  workingHoursSunday: 'Pazar: Kapalı',
+  workingHoursEmergency: '7/24 Hasar Danışmanlığı',
+  seddkLevhaNo: '',
+  saikStatus: '',
+  mersisNo: '',
+  ticaretSicilNo: '',
+  vergiDairesi: '',
+  kep: '',
+  allianzAgentCode: '',
+  segemStaff: [],
+  customLogoUrl: '',
+  teamPhotoUrl: '',
+  teamTitle: 'Acente Yöneticisi ve Ekibimiz',
+  teamDescription: '',
+  kvkkVersion: '1.1',
+  kvkkEffectiveDate: '',
+};
+
+function sanitizeString(val, maxLen = 500) {
+  if (typeof val !== 'string') return '';
+  return val.trim().slice(0, maxLen);
+}
+
+function sanitizeDataUrlOrPath(val, maxLen = 4_000_000) {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  if (
+    trimmed.startsWith('data:image/') ||
+    trimmed.startsWith('/images/') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://')
+  ) {
+    return trimmed.slice(0, maxLen);
+  }
+  return '';
+}
+
+function sanitizeSegemStaff(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .slice(0, 30)
+    .map((item, idx) => ({
+      id: sanitizeString(item?.id, 64) || `segem-${idx + 1}`,
+      fullName: sanitizeString(item?.fullName, 120),
+      role: sanitizeString(item?.role, 120),
+      segemNo: sanitizeString(item?.segemNo, 64),
+    }))
+    .filter((item) => item.fullName || item.segemNo);
+}
+
+export function normalizeSiteSettings(raw = {}) {
+  const input = raw && typeof raw === 'object' ? raw : {};
+  const merged = { ...DEFAULT_SITE_SETTINGS };
+
+  const stringFields = [
+    ['agencyTitle', 180],
+    ['legalName', 220],
+    ['tagline', 120],
+    ['subTagline', 180],
+    ['phone', 40],
+    ['whatsapp', 40],
+    ['email', 160],
+    ['address', 400],
+    ['city', 80],
+    ['district', 80],
+    ['mapsUrl', 500],
+    ['workingHoursWeekday', 120],
+    ['workingHoursSunday', 120],
+    ['workingHoursEmergency', 120],
+    ['seddkLevhaNo', 80],
+    ['saikStatus', 160],
+    ['mersisNo', 80],
+    ['ticaretSicilNo', 80],
+    ['vergiDairesi', 140],
+    ['kep', 160],
+    ['allianzAgentCode', 80],
+    ['teamTitle', 160],
+    ['teamDescription', 800],
+    ['kvkkVersion', 32],
+    ['kvkkEffectiveDate', 40],
+  ];
+
+  for (const [key, maxLen] of stringFields) {
+    if (key in input) {
+      merged[key] = sanitizeString(input[key], maxLen);
+    }
+  }
+
+  if (!merged.agencyTitle) {
+    merged.agencyTitle = DEFAULT_SITE_SETTINGS.agencyTitle;
+  }
+  if (!merged.legalName) {
+    merged.legalName = merged.agencyTitle;
+  }
+
+  if ('customLogoUrl' in input) {
+    merged.customLogoUrl = sanitizeDataUrlOrPath(input.customLogoUrl);
+  }
+  if ('teamPhotoUrl' in input) {
+    merged.teamPhotoUrl = sanitizeDataUrlOrPath(input.teamPhotoUrl);
+  }
+  if ('segemStaff' in input) {
+    merged.segemStaff = sanitizeSegemStaff(input.segemStaff);
+  }
+
+  return merged;
+}
+
 // Initialize Database connection
 export async function initDb() {
   if (databaseUrl && (databaseUrl.startsWith('postgres://') || databaseUrl.startsWith('postgresql://'))) {
     isPostgres = true;
     console.log('[DB] PostgreSQL bağlantısı kuruluyor (DATABASE_URL)...');
 
-    // Render PostgreSQL requires SSL in production
     const isRender = process.env.RENDER || databaseUrl.includes('render.com');
     pgPool = new Pool({
       connectionString: databaseUrl,
       ssl: isRender ? { rejectUnauthorized: false } : undefined,
     });
 
-    // Test connection
     const client = await pgPool.connect();
     try {
       await client.query(`
@@ -44,13 +164,12 @@ export async function initDb() {
           kvkk_consent BOOLEAN DEFAULT TRUE,
           marketing_consent BOOLEAN DEFAULT FALSE,
           consent_timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-          kvkk_version VARCHAR(32) DEFAULT '1.0',
+          kvkk_version VARCHAR(32) DEFAULT '1.1',
           created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
         );
       `);
 
-      // Add columns if table already existed without them
       await client.query(`
         DO $$
         BEGIN
@@ -64,17 +183,24 @@ export async function initDb() {
             ALTER TABLE leads ADD COLUMN consent_timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
           EXCEPTION WHEN duplicate_column THEN END;
           BEGIN
-            ALTER TABLE leads ADD COLUMN kvkk_version VARCHAR(32) DEFAULT '1.0';
+            ALTER TABLE leads ADD COLUMN kvkk_version VARCHAR(32) DEFAULT '1.1';
           EXCEPTION WHEN duplicate_column THEN END;
         END $$;
       `);
 
-      console.log('[DB] PostgreSQL "leads" tablosu hazır.');
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS site_settings (
+          id INTEGER PRIMARY KEY,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+
+      console.log('[DB] PostgreSQL "leads" ve "site_settings" tabloları hazır.');
     } finally {
       client.release();
     }
   } else {
-    // Local SQLite fallback using Node 22+ built-in node:sqlite
     console.log('[DB] DATABASE_URL bulunamadı. Yerel SQLite veritabanı başlatılıyor...');
     const { DatabaseSync } = await import('node:sqlite');
     const dataDir = path.join(__dirname, 'data');
@@ -100,14 +226,13 @@ export async function initDb() {
         kvkk_consent INTEGER DEFAULT 1,
         marketing_consent INTEGER DEFAULT 0,
         consent_timestamp TEXT,
-        kvkk_version TEXT DEFAULT '1.0',
+        kvkk_version TEXT DEFAULT '1.1',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
     `);
 
-    // Migration for existing SQLite table
-    const columns = sqliteDb.prepare("PRAGMA table_info(leads)").all().map(c => c.name);
+    const columns = sqliteDb.prepare('PRAGMA table_info(leads)').all().map((c) => c.name);
     if (!columns.includes('kvkk_consent')) {
       sqliteDb.exec('ALTER TABLE leads ADD COLUMN kvkk_consent INTEGER DEFAULT 1');
     }
@@ -118,61 +243,21 @@ export async function initDb() {
       sqliteDb.exec('ALTER TABLE leads ADD COLUMN consent_timestamp TEXT');
     }
     if (!columns.includes('kvkk_version')) {
-      sqliteDb.exec("ALTER TABLE leads ADD COLUMN kvkk_version TEXT DEFAULT '1.0'");
+      sqliteDb.exec("ALTER TABLE leads ADD COLUMN kvkk_version TEXT DEFAULT '1.1'");
     }
 
-    console.log(`[DB] Yerel SQLite "leads" tablosu hazır (${sqlitePath}).`);
+    sqliteDb.exec(`
+      CREATE TABLE IF NOT EXISTS site_settings (
+        id INTEGER PRIMARY KEY,
+        data TEXT NOT NULL,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
 
-    // Seed sample leads if table is empty
-    const countRow = sqliteDb.prepare('SELECT count(*) as count FROM leads').get();
-    if (countRow && countRow.count === 0) {
-      const insert = sqliteDb.prepare(`
-        INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, kvkk_consent, marketing_consent, consent_timestamp, kvkk_version, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `);
-      const now = new Date().toISOString();
-      insert.run(
-        'lead-seed-1',
-        'UTO-849201',
-        'Ahmet Yılmaz',
-        '0532 555 44 33',
-        'kasko',
-        'hero_form',
-        'Renault Megane kasko teklifi rica ediyorum.',
-        JSON.stringify({ plateNumber: '34 AB 1234', documentSerial: 'TR 987654' }),
-        'Yeni',
-        'Sistem başlangıç kaydı.',
-        1,
-        1,
-        now,
-        '1.0',
-        now,
-        now
-      );
-      insert.run(
-        'lead-seed-2',
-        'UTO-391823',
-        'Zeynep Kaya',
-        '0533 111 22 33',
-        'saglik',
-        'advisor_widget',
-        'Ailem için tamamlayıcı sağlık sigortası teklifi almak istiyorum.',
-        JSON.stringify({ healthType: 'tamamlayici', birthYear: '1990' }),
-        'Arandı',
-        'Müşteri ile ilk görüşme yapıldı. Teklif hazırlanıyor.',
-        1,
-        0,
-        now,
-        '1.0',
-        now,
-        now
-      );
-      console.log('[DB] Örnek başlangıç lead kayıtları eklendi.');
-    }
+    console.log(`[DB] Yerel SQLite "leads" ve "site_settings" tabloları hazır (${sqlitePath}).`);
   }
 }
 
-// Helper to normalize lead format across engines
 function mapRowToLead(row) {
   if (!row) return null;
   let parsedDetails = {};
@@ -200,9 +285,10 @@ function mapRowToLead(row) {
     status: row.status || 'Yeni',
     adminNote: row.admin_note || '',
     kvkkConsent: row.kvkk_consent === 1 || row.kvkk_consent === true || row.kvkk_consent === 'true',
-    marketingConsent: row.marketing_consent === 1 || row.marketing_consent === true || row.marketing_consent === 'true',
+    marketingConsent:
+      row.marketing_consent === 1 || row.marketing_consent === true || row.marketing_consent === 'true',
     consentTimestamp: row.consent_timestamp || row.created_at,
-    kvkkVersion: row.kvkk_version || '1.0',
+    kvkkVersion: row.kvkk_version || '1.1',
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -212,10 +298,9 @@ export async function getAllLeads() {
   if (isPostgres) {
     const res = await pgPool.query('SELECT * FROM leads ORDER BY created_at DESC');
     return res.rows.map(mapRowToLead);
-  } else {
-    const rows = sqliteDb.prepare('SELECT * FROM leads ORDER BY created_at DESC').all();
-    return rows.map(mapRowToLead);
   }
+  const rows = sqliteDb.prepare('SELECT * FROM leads ORDER BY created_at DESC').all();
+  return rows.map(mapRowToLead);
 }
 
 export async function createLead({
@@ -232,7 +317,7 @@ export async function createLead({
   kvkkConsent = true,
   marketingConsent = false,
   consentTimestamp = null,
-  kvkkVersion = '1.0',
+  kvkkVersion = '1.1',
 }) {
   const now = new Date().toISOString();
   const leadId = id || `lead-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
@@ -265,33 +350,33 @@ export async function createLead({
       now,
     ]);
     return mapRowToLead(res.rows[0]);
-  } else {
-    const insert = sqliteDb.prepare(`
-      INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, kvkk_consent, marketing_consent, consent_timestamp, kvkk_version, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    insert.run(
-      leadId,
-      refNo,
-      fullName,
-      phone,
-      productType,
-      source,
-      message,
-      detailsJson,
-      status,
-      adminNote,
-      kvkkConsent ? 1 : 0,
-      marketingConsent ? 1 : 0,
-      cTimestamp,
-      kvkkVersion,
-      now,
-      now
-    );
-
-    const created = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(leadId);
-    return mapRowToLead(created);
   }
+
+  const insert = sqliteDb.prepare(`
+    INSERT INTO leads (id, reference_no, full_name, phone, product_type, source, message, details, status, admin_note, kvkk_consent, marketing_consent, consent_timestamp, kvkk_version, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  insert.run(
+    leadId,
+    refNo,
+    fullName,
+    phone,
+    productType,
+    source,
+    message,
+    detailsJson,
+    status,
+    adminNote,
+    kvkkConsent ? 1 : 0,
+    marketingConsent ? 1 : 0,
+    cTimestamp,
+    kvkkVersion,
+    now,
+    now
+  );
+
+  const created = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(leadId);
+  return mapRowToLead(created);
 }
 
 export async function updateLead(id, { status, adminNote }) {
@@ -309,33 +394,79 @@ export async function updateLead(id, { status, adminNote }) {
     const res = await pgPool.query(query, [status, adminNote, now, id]);
     if (res.rows.length === 0) return null;
     return mapRowToLead(res.rows[0]);
-  } else {
-    const current = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(id);
-    if (!current) return null;
-
-    const newStatus = status !== undefined ? status : current.status;
-    const newNote = adminNote !== undefined ? adminNote : current.admin_note;
-
-    const update = sqliteDb.prepare(`
-      UPDATE leads
-      SET status = ?, admin_note = ?, updated_at = ?
-      WHERE id = ?
-    `);
-    update.run(newStatus, newNote, now, id);
-
-    const updated = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(id);
-    return mapRowToLead(updated);
   }
+
+  const current = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(id);
+  if (!current) return null;
+
+  const newStatus = status !== undefined ? status : current.status;
+  const newNote = adminNote !== undefined ? adminNote : current.admin_note;
+
+  const update = sqliteDb.prepare(`
+    UPDATE leads
+    SET status = ?, admin_note = ?, updated_at = ?
+    WHERE id = ?
+  `);
+  update.run(newStatus, newNote, now, id);
+
+  const updated = sqliteDb.prepare('SELECT * FROM leads WHERE id = ?').get(id);
+  return mapRowToLead(updated);
 }
 
 export async function deleteLead(id) {
   if (isPostgres) {
     const res = await pgPool.query('DELETE FROM leads WHERE id = $1 RETURNING *;', [id]);
     return res.rows.length > 0;
-  } else {
-    const res = sqliteDb.prepare('DELETE FROM leads WHERE id = ?').run(id);
-    return res.changes > 0;
   }
+  const res = sqliteDb.prepare('DELETE FROM leads WHERE id = ?').run(id);
+  return res.changes > 0;
+}
+
+export async function getSiteSettings() {
+  if (isPostgres) {
+    const res = await pgPool.query('SELECT data FROM site_settings WHERE id = 1');
+    if (res.rows.length === 0) return { ...DEFAULT_SITE_SETTINGS };
+    return normalizeSiteSettings(res.rows[0].data);
+  }
+  const row = sqliteDb.prepare('SELECT data FROM site_settings WHERE id = 1').get();
+  if (!row || !row.data) return { ...DEFAULT_SITE_SETTINGS };
+  try {
+    return normalizeSiteSettings(JSON.parse(row.data));
+  } catch {
+    return { ...DEFAULT_SITE_SETTINGS };
+  }
+}
+
+export async function saveSiteSettings(incoming) {
+  const current = await getSiteSettings();
+  const normalized = normalizeSiteSettings({ ...current, ...(incoming || {}) });
+  const now = new Date().toISOString();
+
+  if (isPostgres) {
+    await pgPool.query(
+      `
+        INSERT INTO site_settings (id, data, updated_at)
+        VALUES (1, $1, $2)
+        ON CONFLICT (id)
+        DO UPDATE SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at;
+      `,
+      [normalized, now]
+    );
+    return normalized;
+  }
+
+  sqliteDb
+    .prepare(
+      `
+        INSERT INTO site_settings (id, data, updated_at)
+        VALUES (1, ?, ?)
+        ON CONFLICT(id)
+        DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at;
+      `
+    )
+    .run(JSON.stringify(normalized), now);
+
+  return normalized;
 }
 
 export async function closeDb() {

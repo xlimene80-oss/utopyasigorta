@@ -5,15 +5,22 @@ import {
   Mail,
   MapPin,
   Clock,
-  Heart,
   ArrowUp,
   FileText,
   Lock,
   Cookie,
+  Award,
+  MessageCircle,
 } from 'lucide-react';
 import { siteConfig } from '../config/site';
 import { ALLIANZ_CATEGORIES } from '../data/allianzProducts';
 import InstallAppButton from './InstallAppButton';
+import AllianzLogo from './AllianzLogo';
+import {
+  useSiteSettings,
+  normalizeTelHref,
+  normalizeWhatsAppDigits,
+} from '../context/SiteSettingsContext';
 
 export default function Footer({
   onOpenAdmin,
@@ -25,120 +32,131 @@ export default function Footer({
   onOpenClaimModal,
   onOpenCalculator,
 }) {
+  const { settings } = useSiteSettings();
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const partnerCompanies = siteConfig.partnerCompanies || [];
-  const hasPartners = Array.isArray(partnerCompanies) && partnerCompanies.length > 0;
+  // Yalnızca resmi Allianz şirketleri
+  const partnerCompanies = siteConfig.partnerCompanies;
 
-  const hasPhone = Boolean(siteConfig.contact?.phone);
-  const phoneRaw = siteConfig.contact?.phoneRaw || siteConfig.contact?.phone?.replace(/\D/g, '');
-  const hasEmail = Boolean(siteConfig.contact?.email);
-  const hasAddress = Boolean(siteConfig.contact?.address);
+  const agencyTitle = settings.agencyTitle || siteConfig.agency.title;
+  const legalTitle = settings.legalName || agencyTitle;
+  const utopyaLogoSrc = settings.customLogoUrl || '/images/utopya-logo.png';
 
-  const hasLevha = Boolean(
-    siteConfig.credentials?.seddkLevhaNo && siteConfig.credentials.seddkLevhaNo.trim() !== ''
+  const phone = (settings.phone || '').trim();
+  const telHref = normalizeTelHref(phone);
+  const hasPhone = Boolean(phone && telHref);
+
+  const whatsappDigits = normalizeWhatsAppDigits(settings.whatsapp || '');
+  const hasWhatsapp = Boolean(whatsappDigits);
+
+  const email = (settings.email || '').trim();
+  const hasEmail = Boolean(email);
+
+  const address = (settings.address || '').trim();
+  const hasAddress = Boolean(address);
+
+  const levhaNo = (settings.seddkLevhaNo || '').trim();
+  const mersisNo = (settings.mersisNo || '').trim();
+  const agentCode = (settings.allianzAgentCode || '').trim();
+  const saikStatus = (settings.saikStatus || '').trim();
+  const segemStaff = Array.isArray(settings.segemStaff)
+    ? settings.segemStaff.filter((s) => s.fullName || s.segemNo)
+    : [];
+
+  const hasCredentials = Boolean(
+    levhaNo || mersisNo || agentCode || saikStatus || segemStaff.length > 0
   );
-  const hasSaik = Boolean(
-    siteConfig.credentials?.saikStatus && siteConfig.credentials.saikStatus.trim() !== ''
-  );
-  const hasCredentials = hasLevha || hasSaik;
 
-  const hasWeekday = Boolean(siteConfig.workingHours?.weekday);
-  const hasSunday = Boolean(siteConfig.workingHours?.sunday);
-  const hasEmergency = Boolean(siteConfig.workingHours?.emergency);
+  const hasWeekday = Boolean((settings.workingHoursWeekday || '').trim());
+  const hasSunday = Boolean((settings.workingHoursSunday || '').trim());
+  const hasEmergency = Boolean((settings.workingHoursEmergency || '').trim());
   const hasWorkingHours = hasWeekday || hasSunday || hasEmergency;
 
-  const legalTitle = siteConfig.agency?.legalName || 'ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD.ŞTİ.';
-
   return (
-    <footer className="bg-surface-white border-t border-border-subtle pt-14 pb-10 text-dark">
+    <footer className="bg-[#FFFFFF] border-t border-border-subtle pt-12 pb-10 text-[#414141]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {hasPartners && (
-          <div className="pb-12 border-b border-border-subtle/80 text-center space-y-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-dark-muted/80">
-              Anlaşmalı ve Yetkili Sigorta Şirketleri İle En Uygun Teklif
-            </span>
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-4xl mx-auto">
-              {partnerCompanies.map((name, i) => (
-                <span
-                  key={i}
-                  className="px-3 py-1.5 rounded-xl bg-surface-soft/80 border border-border-subtle text-xs font-semibold text-dark/75"
-                >
-                  {name}
-                </span>
-              ))}
-            </div>
+        {/* Authorized Allianz Companies Strip (Sadece Allianz) */}
+        <div className="pb-10 border-b border-border-subtle text-center space-y-3">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#5F6670]">
+            Yetkili Acentesi Olduğumuz Sigorta Şirketleri
+          </span>
+          <div className="flex flex-wrap items-center justify-center gap-3 max-w-3xl mx-auto">
+            {partnerCompanies.map((name) => (
+              <span
+                key={name}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-primary-light border border-[#003781]/20 text-xs sm:text-sm font-bold text-[#003781]"
+              >
+                <ShieldCheck className="w-4 h-4 text-[#007AB3]" />
+                <span>{name}</span>
+              </span>
+            ))}
           </div>
-        )}
+        </div>
 
         {/* Middle: Grid Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 py-12">
-          {/* Col 1 & 2: Brand & Agency Info */}
+          {/* Col 1 & 2: Brand & Conditional Agency Legal Info */}
           <div className="lg:col-span-2 space-y-4 text-left">
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToTop();
-              }}
-              className="inline-flex items-center gap-3"
-            >
-              <div className="w-10 h-10 rounded-2xl bg-brand-primary-light flex items-center justify-center border border-brand-primary/20 text-brand-primary">
-                <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-serif text-2xl font-bold tracking-tight text-dark flex items-center">
-                  {siteConfig.agency?.shortName || 'Ütopya'}
-                  <span className="text-brand-primary ml-0.5">.</span>
-                  <span className="text-base font-sans font-normal text-dark-muted ml-1.5">
-                    Sigorta
-                  </span>
-                </span>
-                {siteConfig.agency?.tagline && (
-                  <span className="text-[10px] tracking-wider uppercase font-semibold text-brand-primary">
-                    {siteConfig.agency.tagline}
-                  </span>
-                )}
-              </div>
-            </a>
-
-            <div className="space-y-1.5 pt-1">
-              <p className="text-xs font-bold text-dark tracking-wide uppercase">{legalTitle}</p>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-primary-light/70 text-brand-primary text-xs font-semibold border border-brand-primary/20">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'}</span>
-              </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <AllianzLogo showAgencyLabel compact />
+              <div className="h-10 w-px bg-border-subtle hidden sm:block" />
+              <img
+                src={utopyaLogoSrc}
+                alt="Ütopya Sigorta"
+                className="h-14 w-auto object-contain bg-transparent"
+              />
             </div>
 
-            <p className="text-sm text-dark-muted leading-relaxed max-w-sm">
-              Ailenizin, evinizin, sağlığınızın ve emeğinizin güvencesi için karmaşık terimler yerine şeffaf, samimi ve güvenilir çözümler üretiyoruz.
-            </p>
+            <div className="space-y-1.5 pt-1">
+              <p className="text-sm font-bold text-[#003781]">{legalTitle}</p>
+              <p className="text-xs sm:text-sm text-[#414141] leading-relaxed max-w-sm">
+                Allianz Sigorta A.Ş. ve Allianz Yaşam ve Emeklilik A.Ş. ürünlerinde şeffaf,
+                güvenilir ve birebir sigorta danışmanlığı.
+              </p>
+            </div>
 
             {/* Compact PWA App Install Trigger */}
             <div className="pt-1">
               <InstallAppButton variant="desktop" />
             </div>
 
+            {/* Conditional Official Credentials (Hidden until entered in Admin Panel) */}
             {hasCredentials && (
-              <div className="pt-2 space-y-1 text-xs text-dark-muted/90 bg-cream p-3 rounded-xl border border-border-subtle max-w-sm">
-                <p className="font-semibold text-dark flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-brand-primary" />
-                  Resmi Yetki Bilgileri
+              <div className="pt-2 space-y-1.5 text-xs text-[#414141] bg-[#F4F7FA] p-3.5 rounded-xl border border-border-subtle max-w-md">
+                <p className="font-bold text-[#003781] flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-[#007AB3]" />
+                  <span>Resmi Yetki & Sicil Bilgileri</span>
                 </p>
-                {hasLevha && (
-                  <p>T.C. Hazine ve Maliye Bakanlığı SEDDK Levha No: {siteConfig.credentials.seddkLevhaNo}</p>
+                {levhaNo && <p>SEDDK Levha No: <strong>{levhaNo}</strong></p>}
+                {agentCode && <p>Allianz Bayi Kodu: <strong>{agentCode}</strong></p>}
+                {mersisNo && <p>MERSİS No: <strong>{mersisNo}</strong></p>}
+                {saikStatus && <p>{saikStatus}</p>}
+                {segemStaff.length > 0 && (
+                  <div className="pt-1.5 mt-1.5 border-t border-border-subtle space-y-1">
+                    <p className="font-semibold text-[#003781] flex items-center gap-1">
+                      <Award className="w-3.5 h-3.5 text-[#007AB3]" />
+                      <span>SEGEM Teknik Personel:</span>
+                    </p>
+                    {segemStaff.map((person) => (
+                      <p key={person.id || person.fullName} className="text-[11px] text-[#414141]">
+                        {person.fullName}
+                        {person.role ? ` (${person.role})` : ''}
+                        {person.segemNo ? ` — SEGEM: ${person.segemNo}` : ''}
+                      </p>
+                    ))}
+                  </div>
                 )}
-                {hasSaik && <p>{siteConfig.credentials.saikStatus}</p>}
               </div>
             )}
           </div>
 
           {/* Col 3: Allianz 8 Product Categories */}
           <div className="space-y-3 text-left">
-            <h4 className="font-serif font-bold text-dark text-base">Allianz Ürünlerimiz</h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-dark-muted">
+            <h4 className="font-bold text-[#003781] text-base">Allianz Ürünlerimiz</h4>
+            <ul className="space-y-2 text-xs sm:text-sm text-[#414141]">
               {ALLIANZ_CATEGORIES.map((cat) => (
                 <li key={cat.id}>
                   <button
@@ -146,7 +164,7 @@ export default function Footer({
                     onClick={() => {
                       if (onSelectCategory) onSelectCategory(cat.id, { scrollToProducts: true });
                     }}
-                    className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                    className="hover:text-[#003781] transition-colors cursor-pointer text-left"
                   >
                     {cat.name}
                   </button>
@@ -157,21 +175,21 @@ export default function Footer({
 
           {/* Col 4: Corporate & Online Services */}
           <div className="space-y-3 text-left">
-            <h4 className="font-serif font-bold text-dark text-base">Kurumsal & Online</h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-dark-muted">
+            <h4 className="font-bold text-[#003781] text-base">Kurumsal & Online</h4>
+            <ul className="space-y-2 text-xs sm:text-sm text-[#414141]">
               <li>
-                <a href="#neden-utopya" className="hover:text-brand-primary transition-colors">
-                  Neden {siteConfig.agency?.name || 'Ütopya Sigorta'}?
+                <a href="#neden-utopya" className="hover:text-[#003781] transition-colors">
+                  Hakkımızda
                 </a>
               </li>
               <li>
-                <a href="#sss" className="hover:text-brand-primary transition-colors">
+                <a href="#sss" className="hover:text-[#003781] transition-colors">
                   Sıkça Sorulan Sorular
                 </a>
               </li>
               <li>
-                <a href="#iletisim" className="hover:text-brand-primary transition-colors">
-                  İletişim & Ofisimiz
+                <a href="#iletisim" className="hover:text-[#003781] transition-colors">
+                  İletişim
                 </a>
               </li>
               <li>
@@ -180,7 +198,7 @@ export default function Footer({
                   onClick={() => {
                     if (onScrollToQuote) onScrollToQuote();
                   }}
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                  className="hover:text-[#003781] transition-colors cursor-pointer text-left"
                 >
                   Hızlı Teklif Al
                 </button>
@@ -191,9 +209,9 @@ export default function Footer({
                   onClick={() => {
                     if (onOpenCustomerPortal) onOpenCustomerPortal();
                   }}
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                  className="hover:text-[#003781] transition-colors cursor-pointer text-left"
                 >
-                  Müşteri Girişi & Poliçem
+                  Online Müşteri İşlemleri
                 </button>
               </li>
               <li>
@@ -202,7 +220,7 @@ export default function Footer({
                   onClick={() => {
                     if (onOpenClaimModal) onOpenClaimModal();
                   }}
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                  className="hover:text-[#003781] transition-colors cursor-pointer text-left"
                 >
                   Online Hasar Bildirimi
                 </button>
@@ -213,7 +231,7 @@ export default function Footer({
                   onClick={() => {
                     if (onOpenCalculator) onOpenCalculator();
                   }}
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                  className="hover:text-[#003781] transition-colors cursor-pointer text-left"
                 >
                   Prim Hesaplama Aracı
                 </button>
@@ -224,7 +242,7 @@ export default function Footer({
                   onClick={() => {
                     if (onOpenKvkk) onOpenKvkk();
                   }}
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left"
+                  className="hover:text-[#003781] transition-colors cursor-pointer text-left"
                 >
                   KVKK Aydınlatma Metni
                 </button>
@@ -232,7 +250,7 @@ export default function Footer({
               <li>
                 <a
                   href="#/cerez-politikasi"
-                  className="hover:text-brand-primary transition-colors cursor-pointer text-left inline-block"
+                  className="hover:text-[#003781] transition-colors cursor-pointer text-left inline-block"
                 >
                   Çerez Politikası
                 </a>
@@ -240,56 +258,70 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Col 5: Contact & Hours */}
+          {/* Col 5: Conditional Contact & Working Hours */}
           <div className="space-y-3 text-left">
-            <h4 className="font-serif font-bold text-dark text-base">İletişim & Ulaşım</h4>
-            <div className="space-y-2.5 text-xs sm:text-sm text-dark-muted">
+            <h4 className="font-bold text-[#003781] text-base">İletişim & Mesai</h4>
+            <div className="space-y-2.5 text-xs sm:text-sm text-[#414141]">
               {hasPhone && (
                 <a
-                  href={`tel:${phoneRaw}`}
-                  className="flex items-center gap-2.5 hover:text-brand-primary transition-colors font-semibold text-dark"
+                  href={`tel:${telHref}`}
+                  className="flex items-center gap-2.5 hover:text-[#003781] transition-colors font-semibold text-[#003781]"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-surface-soft border border-border-subtle flex items-center justify-center text-brand-primary shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-brand-primary-light border border-[#003781]/15 flex items-center justify-center text-[#003781] shrink-0">
                     <Phone className="w-4 h-4" />
                   </div>
-                  <span>{siteConfig.contact.phone}</span>
+                  <span>{phone}</span>
+                </a>
+              )}
+
+              {hasWhatsapp && (
+                <a
+                  href={`https://wa.me/${whatsappDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 hover:text-[#007AB3] transition-colors font-semibold text-[#414141]"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-brand-primary-light border border-[#007AB3]/20 flex items-center justify-center text-[#007AB3] shrink-0">
+                    <MessageCircle className="w-4 h-4" />
+                  </div>
+                  <span>WhatsApp Destek Hattı</span>
                 </a>
               )}
 
               {hasEmail && (
                 <a
-                  href={`mailto:${siteConfig.contact.email}`}
-                  className="flex items-center gap-2.5 hover:text-brand-primary transition-colors"
+                  href={`mailto:${email}`}
+                  className="flex items-center gap-2.5 hover:text-[#003781] transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-surface-soft border border-border-subtle flex items-center justify-center text-brand-primary shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#F4F7FA] border border-border-subtle flex items-center justify-center text-[#003781] shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
-                  <span>{siteConfig.contact.email}</span>
+                  <span className="break-all">{email}</span>
                 </a>
               )}
 
               {hasAddress && (
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-surface-soft border border-border-subtle flex items-center justify-center text-brand-primary shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#F4F7FA] border border-border-subtle flex items-center justify-center text-[#003781] shrink-0 mt-0.5">
                     <MapPin className="w-4 h-4" />
                   </div>
-                  <span className="leading-snug">{siteConfig.contact.address}</span>
+                  <span className="leading-snug">{address}</span>
                 </div>
               )}
 
               {hasWorkingHours && (
                 <div className="pt-2 border-t border-border-subtle flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-brand-primary-light flex items-center justify-center text-[#003781] shrink-0 mt-0.5">
                     <Clock className="w-4 h-4" />
                   </div>
                   <div className="text-xs space-y-0.5">
                     {hasWeekday && (
-                      <p className="font-semibold text-dark">{siteConfig.workingHours.weekday}</p>
+                      <p className="font-semibold text-[#414141]">{settings.workingHoursWeekday}</p>
                     )}
-                    {hasSunday && <p className="text-dark-muted">{siteConfig.workingHours.sunday}</p>}
+                    {hasSunday && <p className="text-[#5F6670]">{settings.workingHoursSunday}</p>}
                     {hasEmergency && (
-                      <p className="text-brand-primary font-semibold pt-0.5">
-                        {siteConfig.workingHours.emergency}
+                      <p className="text-[#007AB3] font-semibold pt-0.5">
+                        {settings.workingHoursEmergency}
                       </p>
                     )}
                   </div>
@@ -300,39 +332,34 @@ export default function Footer({
         </div>
 
         {/* Bottom Strip */}
-        <div className="pt-8 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-dark-muted">
+        <div className="pt-8 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5F6670]">
           <p>
-            © {new Date().getFullYear()} {legalTitle} Tüm hakları saklıdır.
+            © {new Date().getFullYear()} {legalTitle}. Tüm hakları saklıdır.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <span className="flex items-center gap-1">
-              Güven ve samimiyetle tasarlandı{' '}
-              <Heart className="w-3.5 h-3.5 text-brand-primary fill-brand-primary inline" />
-            </span>
-
             <button
               type="button"
               onClick={onOpenCookiePreferences}
-              className="flex items-center gap-1.5 text-dark-muted hover:text-brand-primary transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-[#5F6670] hover:text-[#003781] transition-colors cursor-pointer"
             >
-              <Cookie className="w-3 h-3 text-brand-primary" />
+              <Cookie className="w-3.5 h-3.5 text-[#007AB3]" />
               <span>Çerez Tercihleri</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="flex items-center gap-1.5 text-dark-muted hover:text-brand-primary transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-[#5F6670] hover:text-[#003781] transition-colors cursor-pointer"
             >
-              <Lock className="w-3 h-3 text-brand-primary" />
+              <Lock className="w-3.5 h-3.5 text-[#003781]" />
               <span>Yönetici Paneli</span>
             </button>
 
             <button
               type="button"
               onClick={scrollToTop}
-              className="flex items-center gap-1.5 text-dark hover:text-brand-primary transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-[#003781] font-semibold hover:text-[#007AB3] transition-colors cursor-pointer"
             >
               <span>Yukarı Çık</span>
               <ArrowUp className="w-3.5 h-3.5" />

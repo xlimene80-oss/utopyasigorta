@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0E7C66" />
-    <title>Çevrimdışı | Ütopya Sigorta</title>
+    <meta name="theme-color" content="#003781" />
+    <title>Çevrimdışı | Ütopya Sigorta - Allianz Yetkili Acentesi</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #FAF6EF;
-        color: #1B2430;
+        background: #FFFFFF;
+        color: #414141;
         min-height: 100vh;
         display: flex;
         align-items: center;
@@ -20,63 +21,69 @@
       }
       .card {
         background: #FFFFFF;
-        border: 1px solid #E8E2D5;
-        border-radius: 24px;
+        border: 1.5px solid #003781;
+        border-radius: 20px;
         max-width: 440px;
         width: 100%;
         padding: 32px 24px;
         text-align: center;
-        box-shadow: 0 16px 36px -8px rgba(27, 36, 48, 0.09);
+        box-shadow: 0 12px 32px -8px rgba(0, 55, 129, 0.12);
+      }
+      .logo {
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+        margin: 0 auto 14px;
+        display: block;
       }
       .badge {
         display: inline-block;
-        background: #E7F3F0;
-        color: #0E7C66;
+        background: #EDF5FA;
+        color: #003781;
         font-weight: 700;
         font-size: 12px;
         padding: 6px 14px;
         border-radius: 999px;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
       }
-      h1 { font-size: 24px; margin-bottom: 10px; line-height: 1.25; }
-      p { font-size: 14px; color: #576474; line-height: 1.6; margin-bottom: 20px; }
+      h1 { font-size: 22px; color: #003781; margin-bottom: 10px; line-height: 1.25; }
+      p { font-size: 14px; color: #414141; line-height: 1.6; margin-bottom: 20px; }
       .actions { display: flex; flex-direction: column; gap: 10px; }
       .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         padding: 13px 20px;
-        border-radius: 14px;
+        border-radius: 12px;
         font-size: 14px;
         font-weight: 700;
         text-decoration: none;
         border: none;
         cursor: pointer;
       }
-      .btn-primary { background: #0E7C66; color: #FFFFFF; }
-      .btn-accent { background: #FF6B4A; color: #FFFFFF; }
+      .btn-primary { background: #003781; color: #FFFFFF; }
       .note {
         margin-top: 20px;
         padding-top: 16px;
-        border-top: 1px solid #E8E2D5;
+        border-top: 1px solid #E2E8F0;
         font-size: 12px;
-        color: #576474;
+        color: #64686D;
       }
     </style>
   </head>
   <body>
     <main class="card">
-      <span class="badge">Ütopya Sigorta • Allianz Yetkili Acentesi</span>
+      <img src="/icon-192.png" alt="Ütopya Sigorta" class="logo" />
+      <span class="badge">Ütopya Sigorta - Allianz Yetkili Acentesi</span>
       <h1>İnternet Bağlantısı Bulunamadı</h1>
       <p>
-        Şu anda çevrimdışısınız. Bağlantınız geri geldiğinde sayfayı yenileyebilir ya da acil hasar ve danışmanlık için bizi doğrudan telefonla arayabilirsiniz.
+        Şu anda çevrimdışısınız. İnternet bağlantınız geri geldiğinde sayfayı yenileyerek teklif ve poliçe işlemlerinize devam edebilirsiniz.
       </p>
       <div class="actions">
         <button class="btn btn-primary" onclick="window.location.reload()">Tekrar Dene</button>
-        <a class="btn btn-accent" href="tel:+905326813741">Hemen Ara: 0532 681 37 41</a>
       </div>
       <div class="note">
-        Acil kaza ve can güvenliği durumlarında lütfen önce <strong>112</strong>'yi arayınız.
+        Acil kaza ve can güvenliği durumlarında lütfen önce <strong>112</strong>&apos;yi arayınız.
       </div>
     </main>
   </body>

@@ -2,10 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import TrustBanner from './components/TrustBanner';
-import CounterAnimation from './components/CounterAnimation';
 import ProductsSection from './components/ProductsSection';
 import WhyUtopyaSection from './components/WhyUtopyaSection';
-import TestimonialsSection from './components/TestimonialsSection';
+import TeamSection from './components/TeamSection';
 import FaqSection from './components/FaqSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
@@ -21,7 +20,11 @@ import CustomerPortalModal from './components/CustomerPortalModal';
 import ClaimModal from './components/ClaimModal';
 import PremiumCalculatorModal from './components/PremiumCalculatorModal';
 import PwaStatusBanner from './components/PwaStatusBanner';
-import { siteConfig } from './config/site';
+import {
+  useSiteSettings,
+  normalizeTelHref,
+} from './context/SiteSettingsContext';
+import { getCategoryById } from './data/allianzProducts';
 
 const MODAL_HASHES = [
   '#/musteri-giris',
@@ -48,6 +51,7 @@ const MODAL_PATHS = [
 ];
 
 export default function App() {
+  const { settings } = useSiteSettings();
   const [view, setView] = useState('site');
   const [activeProductCategory, setActiveProductCategory] = useState('arac');
   const [selectedQuote, setSelectedQuote] = useState({
@@ -153,13 +157,35 @@ export default function App() {
     } catch {}
   };
 
+  // When a product category is chosen from menu or products bar, sync the top Quote Form tab too!
   const handleSelectCategory = useCallback((categoryId, { scrollToProducts = true } = {}) => {
     setActiveProductCategory(categoryId);
+    if (categoryId !== 'all') {
+      const cat = getCategoryById(categoryId);
+      if (cat?.quoteTab) {
+        setSelectedQuote((prev) => ({
+          tab: cat.quoteTab,
+          productLabel: '',
+          nonce: prev.nonce + 1,
+        }));
+      }
+    }
     if (scrollToProducts) {
       setTimeout(() => {
-        const el = document.getElementById('urunler');
+        // Ürün/teklif görünümünde hem masaüstü hem mobilde ÖNCE Teklif Alma Formu en üstte görünecek şekilde konumlandır
+        const el = document.getElementById('teklif-al');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 40);
+    }
+  }, []);
+
+  const handleQuoteTabChange = useCallback((tabId, categoryId) => {
+    setSelectedQuote((prev) => ({
+      ...prev,
+      tab: tabId,
+    }));
+    if (categoryId) {
+      setActiveProductCategory(categoryId);
     }
   }, []);
 
@@ -172,7 +198,7 @@ export default function App() {
     setTimeout(() => {
       const el = document.getElementById('teklif-al');
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }, 50);
   }, []);
@@ -180,7 +206,7 @@ export default function App() {
   const handleScrollToQuote = useCallback(() => {
     const el = document.getElementById('teklif-al');
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
 
@@ -235,36 +261,34 @@ export default function App() {
     );
   }
 
-  const hasPhone = Boolean(siteConfig.contact?.phone);
-  const phoneRaw = siteConfig.contact?.phoneRaw || siteConfig.contact?.phone?.replace(/\D/g, '');
+  const phone = (settings.phone || '').trim();
+  const telHref = normalizeTelHref(phone);
+  const hasPhone = Boolean(phone && telHref);
+  const agencyTitle = settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi';
 
   return (
-    <div className="min-h-screen bg-cream text-dark flex flex-col selection:bg-brand-primary-light selection:text-brand-primary overflow-x-hidden relative">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#414141] flex flex-col selection:bg-brand-primary-light selection:text-[#003781] overflow-x-hidden relative">
       {/* PWA Offline Connectivity & New Version Update Banner */}
       <PwaStatusBanner />
 
-      {/* Top utility announcement bar */}
-      <div className="bg-surface-soft border-b border-border-subtle py-2 px-4 text-center text-xs text-dark-muted font-medium">
-        <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
-          <span className="w-1.5 h-1.5 rounded-full bg-brand-primary" />
+      {/* Corporate Top Bar */}
+      <div className="bg-[#003781] text-white py-2 px-4 text-center text-xs font-medium">
+        <span className="inline-flex items-center gap-2 flex-wrap justify-center">
           <span>
-            {siteConfig.agency?.authorizedAgency || 'Allianz Sigorta Yetkili Acentesi'} • Kişiye ve İhtiyaca Özel Sigorta Danışmanlığı
+            {agencyTitle} • Allianz Sigorta A.Ş. &amp; Allianz Yaşam ve Emeklilik A.Ş.
           </span>
           {hasPhone && (
             <>
-              <span className="hidden sm:inline mx-1.5 text-border-subtle">|</span>
-              <a
-                href={`tel:${phoneRaw}`}
-                className="text-brand-primary font-semibold hover:underline"
-              >
-                Bizi arayın: {siteConfig.contact.phone}
+              <span className="hidden sm:inline text-white/40">|</span>
+              <a href={`tel:${telHref}`} className="text-[#9EDAF2] font-bold hover:underline">
+                Müşteri Hattı: {phone}
               </a>
             </>
           )}
         </span>
       </div>
 
-      {/* Main Header with Allianz-style Ürünler Mega Menu */}
+      {/* Main Header: Left Allianz SVG Logo, Right Transparent Ütopya Logo + Conditional Phone/WhatsApp */}
       <Header
         activeCategory={activeProductCategory}
         onSelectCategory={handleSelectCategory}
@@ -274,39 +298,37 @@ export default function App() {
         onOpenCalculator={() => setIsCalculatorOpen(true)}
       />
 
-      {/* Main Content Area */}
+      {/* Main Content Area: Teklif Formu ALWAYS FIRST, followed by features & coverages underneath */}
       <main className="flex-1 w-full overflow-x-hidden">
-        {/* 1. Hero Section with Left Content & Right Live Hızlı Teklif Al Form */}
+        {/* 1. Hero Section — Quote Form First on Both Desktop & Mobile + Framed Daylight Hero Photo */}
         <Hero
           onOpenKvkk={() => setIsKvkkOpen(true)}
           onOpenCalculator={() => setIsCalculatorOpen(true)}
           selectedQuote={selectedQuote}
+          onQuoteTabChange={handleQuoteTabChange}
         />
 
-        {/* 2. Trust Banner */}
-        <TrustBanner />
-
-        {/* 3. Animated Counter Statistics */}
-        <CounterAnimation />
-
-        {/* 4. Allianz 8-Category Products Showcase */}
+        {/* 2. Allianz 8-Category Insurance Features & Coverages (Directly below Quote Form) */}
         <ProductsSection
           activeCategory={activeProductCategory}
           onSelectCategory={handleSelectCategory}
           onRequestQuote={handleRequestQuote}
         />
 
-        {/* 5. Why Utopya Section */}
-        <WhyUtopyaSection />
+        {/* 3. Trust Highlights */}
+        <TrustBanner />
 
-        {/* 6. Customer Testimonials */}
-        <TestimonialsSection />
+        {/* 4. About / Why Utopya */}
+        <WhyUtopyaSection onScrollToQuote={handleScrollToQuote} />
 
-        {/* 7. Frequently Asked Questions */}
-        <FaqSection />
+        {/* 5. Acente Yöneticisi / Ekibimiz (Hidden until photo is uploaded from Admin Panel) */}
+        <TeamSection />
 
-        {/* 8. Contact & Office Section */}
-        <ContactSection />
+        {/* 6. Frequently Asked Questions */}
+        <FaqSection onScrollToQuote={handleScrollToQuote} />
+
+        {/* 7. Contact & Conditional Office Info */}
+        <ContactSection onScrollToQuote={handleScrollToQuote} />
       </main>
 
       {/* Footer */}
@@ -324,14 +346,13 @@ export default function App() {
         onOpenCalculator={() => setIsCalculatorOpen(true)}
       />
 
-      {/* Floating Interactive Elements: WhatsApp bottom-left, Advisor Widget bottom-right */}
+      {/* Floating Interactive Elements (WhatsApp renders ONLY when number is entered in Admin) */}
       <WhatsAppButton isBannerOpen={isCookieBannerOpen} />
       <AdvisorWidget
         isBannerOpen={isCookieBannerOpen}
         onOpenKvkk={() => setIsKvkkOpen(true)}
       />
 
-      {/* CUSTOMER PORTAL MODAL */}
       <CustomerPortalModal
         isOpen={isCustomerPortalOpen}
         onClose={() => {
@@ -340,7 +361,6 @@ export default function App() {
         }}
       />
 
-      {/* ONLINE CLAIM MODAL */}
       <ClaimModal
         isOpen={isClaimModalOpen}
         onClose={() => {
@@ -350,7 +370,6 @@ export default function App() {
         onOpenKvkk={() => setIsKvkkOpen(true)}
       />
 
-      {/* PREMIUM CALCULATOR MODAL */}
       <PremiumCalculatorModal
         isOpen={isCalculatorOpen}
         onClose={() => {
@@ -364,7 +383,6 @@ export default function App() {
         }}
       />
 
-      {/* KVKK Aydınlatma Metni Modal */}
       <KvkkModal
         isOpen={isKvkkOpen}
         onClose={() => {
@@ -378,13 +396,11 @@ export default function App() {
         }}
       />
 
-      {/* Cookie Consent Banner */}
       <CookieConsentBanner
         onOpenPreferences={() => setIsCookiePreferencesOpen(true)}
         onVisibilityChange={setIsCookieBannerOpen}
       />
 
-      {/* Cookie Preferences Modal */}
       <CookiePreferencesModal
         isOpen={isCookiePreferencesOpen}
         onClose={() => setIsCookiePreferencesOpen(false)}

@@ -4,14 +4,15 @@ import {
   X,
   Send,
   CheckCircle2,
-  Phone,
   ShieldCheck,
-  RotateCcw
+  RotateCcw,
 } from 'lucide-react';
 import Button from './ui/Button';
 import Input from './ui/Input';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
+  const { settings } = useSiteSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
@@ -33,7 +34,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
     }
 
     if (!kvkkConsent) {
-      setErrorMsg('Mesajınızı iletebilmek için Aydınlatma Metni onayını işaretlemeniz gerekmektedir.');
+      setErrorMsg('Mesajınızı iletebilmek için KVKK Aydınlatma Metni onayını işaretlemeniz zorunludur.');
       return;
     }
 
@@ -53,7 +54,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
           kvkkConsent: true,
           marketingConsent: Boolean(marketingConsent),
           consentTimestamp: new Date().toISOString(),
-          kvkkVersion: '1.0',
+          kvkkVersion: settings.kvkkVersion || '1.1',
         }),
       });
 
@@ -63,7 +64,8 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
         setSubmitted(true);
       } else {
         setErrorMsg(
-          data.error || 'Mesajınız gönderilemedi. Lütfen telefon numaranızı kontrol edip tekrar deneyiniz.'
+          data.error ||
+            'Mesajınız gönderilemedi. Lütfen telefon numaranızı kontrol edip tekrar deneyiniz.'
         );
       }
     } catch {
@@ -86,29 +88,21 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
         isBannerOpen ? 'bottom-[7.5rem] sm:bottom-[5.5rem]' : 'bottom-5'
       } right-4 sm:right-6 z-40 transition-all duration-300`}
     >
-      {/* Expanded Modal Card */}
       {isOpen ? (
-        <div className="w-[calc(100vw-2rem)] sm:w-88 bg-surface-white rounded-3xl border border-border-subtle shadow-warm-lg overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="w-[calc(100vw-2rem)] sm:w-88 bg-[#FFFFFF] rounded-2xl border border-border-subtle shadow-warm-lg overflow-hidden">
           {/* Header */}
-          <div className="bg-[#0E7C66] text-white p-4 flex items-center justify-between">
+          <div className="bg-[#003781] text-white p-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="relative">
-                <div className="w-9 h-9 rounded-full bg-white/15 border border-white/30 flex items-center justify-center font-serif font-bold text-sm text-white">
-                  ÜS
-                </div>
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border border-[#0E7C66] rounded-full" />
+              <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center p-1 shrink-0">
+                <img src="/icon-192.png" alt="Ütopya Sigorta" className="w-full h-full object-contain" />
               </div>
 
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
-                  <h4 className="font-serif font-bold text-sm leading-tight">
-                    Müşteri Danışmanı
-                  </h4>
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-200" />
+                  <h4 className="font-bold text-sm leading-tight">Acente Danışmanı</h4>
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#9EDAF2]" />
                 </div>
-                <p className="text-[10px] text-white/80">
-                  Çevrim içi • Ortalama yanıt 3 dk
-                </p>
+                <p className="text-[10px] text-white/80">Allianz Yetkili Acentesi</p>
               </div>
             </div>
 
@@ -125,51 +119,42 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
           {/* Body */}
           <div className="p-4.5 max-h-[75vh] overflow-y-auto">
             {submitted ? (
-              <div className="py-5 text-center space-y-3.5 animate-in fade-in zoom-in-95 duration-200">
-                <div className="w-12 h-12 rounded-full bg-brand-primary-light text-brand-primary mx-auto flex items-center justify-center border border-brand-primary/20">
+              <div className="py-5 text-center space-y-3.5">
+                <div className="w-12 h-12 rounded-full bg-brand-primary-light text-[#003781] mx-auto flex items-center justify-center border border-[#003781]/20">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-primary bg-brand-primary-light px-2.5 py-1 rounded-full">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#003781] bg-brand-primary-light px-2.5 py-1 rounded-full">
                     Takip No: {referenceNo}
                   </span>
-                  <h5 className="font-serif text-base font-bold text-dark mt-2">
+                  <h5 className="text-base font-bold text-[#003781] mt-2">
                     Mesajınız Danışmanımıza İletildi
                   </h5>
-                  <p className="text-xs text-dark-muted max-w-xs mx-auto mt-1 leading-relaxed">
-                    Sayın <strong>{formData.fullName}</strong>, temsilcimiz <strong>{formData.phone}</strong> numaranızdan kısa süre içinde dönüş yapacaktır.
+                  <p className="text-xs text-[#414141] max-w-xs mx-auto mt-1 leading-relaxed">
+                    Sayın <strong>{formData.fullName}</strong>, temsilcimiz{' '}
+                    <strong>{formData.phone}</strong> numaranızdan en kısa sürede dönüş yapacaktır.
                   </p>
                 </div>
 
                 <div className="pt-2 flex flex-col gap-2">
-                  <Button
-                    variant="subtle"
-                    size="sm"
-                    icon={RotateCcw}
-                    onClick={handleReset}
-                  >
+                  <Button variant="subtle" size="sm" icon={RotateCcw} onClick={handleReset}>
                     Yeni Soru Sor
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsOpen(false)}
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)}>
                     Kapat
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="space-y-3.5">
-                {/* Friendly Greeting Speech Bubble */}
-                <div className="p-3 rounded-xl bg-surface-soft border border-border-subtle/80 text-xs text-dark leading-relaxed flex items-start gap-2">
-                  <MessageSquareText className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-[#F4F7FA] border border-border-subtle text-xs text-[#414141] leading-relaxed flex items-start gap-2 text-left">
+                  <MessageSquareText className="w-4 h-4 text-[#003781] shrink-0 mt-0.5" />
                   <p>
-                    Merhaba! Ben Ütopya Sigorta danışmanınız. Poliçeler veya merak ettiğiniz her konuda bana buradan yazabilirsiniz.
+                    Merhaba! {settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi'}{' '}
+                    olarak poliçeler ve teminatlar hakkında tüm sorularınızı buradan iletebilirsiniz.
                   </p>
                 </div>
 
-                {/* Form */}
                 <form onSubmit={handleSubmit} className="space-y-3">
                   <Input
                     label="Adınız Soyadınız"
@@ -194,51 +179,54 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                     required
                   />
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold tracking-wide text-dark/80">
+                  <div className="flex flex-col gap-1.5 text-left">
+                    <label className="text-xs font-semibold tracking-wide text-[#414141]">
                       Sormak İstediğiniz
                     </label>
                     <textarea
                       rows={2}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Örn: Kasko ve trafik yenilemem hakkında..."
-                      className="w-full rounded-xl bg-surface-white border border-border-subtle text-xs text-dark placeholder:text-dark-muted/50 p-2.5 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15 transition-all resize-none"
+                      placeholder="Örn: Kasko, TSS veya %20 devlet katkılı BES hakkında..."
+                      className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-xs text-[#414141] placeholder:text-[#5F6670]/60 p-2.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15 transition-all resize-none"
                     />
                   </div>
 
-                  {/* Onay Kutuları */}
-                  <div className="pt-1 pb-1 space-y-2 text-left border-t border-border-subtle/80">
-                    <label className="flex items-start gap-2 text-[11px] text-dark/90 cursor-pointer select-none">
+                  {/* Mandatory KVKK Consent */}
+                  <div className="pt-1 pb-1 space-y-2 text-left border-t border-border-subtle">
+                    <label className="flex items-start gap-2 text-[11px] text-[#414141] cursor-pointer select-none">
                       <input
                         type="checkbox"
+                        required
                         checked={kvkkConsent}
                         onChange={(e) => {
                           setKvkkConsent(e.target.checked);
                           if (errorMsg) setErrorMsg('');
                         }}
-                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-brand-primary focus:ring-brand-primary shrink-0 accent-[#0E7C66]"
+                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-[#003781] shrink-0 accent-[#003781]"
                       />
                       <span className="leading-tight">
-                        <a
-                          href="#/kvkk"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-brand-primary underline hover:text-brand-primary-hover"
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (onOpenKvkk) onOpenKvkk();
+                          }}
+                          className="font-bold text-[#003781] underline hover:text-[#007AB3] cursor-pointer"
                         >
-                          Aydınlatma Metni
-                        </a>
-                        'ni okudum, kabul ediyorum.{' '}
-                        <span className="text-red-500 font-bold">*</span>
+                          KVKK Aydınlatma Metni
+                        </button>
+                        &apos;ni okudum, kabul ediyorum.{' '}
+                        <span className="text-[#003781] font-bold">*</span>
                       </span>
                     </label>
 
-                    <label className="flex items-start gap-2 text-[11px] text-dark-muted cursor-pointer select-none">
+                    <label className="flex items-start gap-2 text-[11px] text-[#5F6670] cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={marketingConsent}
                         onChange={(e) => setMarketingConsent(e.target.checked)}
-                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-brand-primary focus:ring-brand-primary shrink-0 accent-[#0E7C66]"
+                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-[#003781] shrink-0 accent-[#003781]"
                       />
                       <span className="leading-tight">
                         Kampanya ve duyurular için ticari ileti onayı veriyorum. (İsteğe bağlı)
@@ -247,10 +235,11 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                   </div>
 
                   {errorMsg && (
-                    <p className="text-xs text-red-500 font-medium">{errorMsg}</p>
+                    <p className="text-xs text-[#003781] bg-[#F4F7FA] border border-[#003781]/30 rounded-lg p-2 font-semibold">
+                      {errorMsg}
+                    </p>
                   )}
 
-                  {/* Primary green button (Mercan sadece ana Teklif Al butonlarında kullanılır) */}
                   <Button
                     type="submit"
                     variant="primary"
@@ -259,44 +248,25 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                     disabled={loading || !kvkkConsent}
                     icon={Send}
                     iconPosition="right"
-                    className={`font-semibold text-xs transition-opacity ${!kvkkConsent ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    className="font-semibold text-xs"
                   >
                     {loading ? 'Gönderiliyor...' : 'Danışmana İlet'}
                   </Button>
-
-                  <p className="text-[10px] text-center text-dark-muted/70 leading-normal">
-                    Lisanslı uzmanlarımız yanıtlar. Verileriniz{' '}
-                    <button
-                      type="button"
-                      onClick={onOpenKvkk}
-                      className="underline hover:text-brand-primary cursor-pointer font-medium"
-                    >
-                      KVKK Metni
-                    </button>
-                    'ne uygun korunur.
-                  </p>
                 </form>
               </div>
             )}
           </div>
         </div>
       ) : (
-        /* Collapsed Discrete Floating Button: Subtle #0E7C66 */
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group flex items-center gap-2 bg-[#0E7C66] text-white px-3 py-2 sm:px-3.5 sm:py-2 rounded-full shadow-warm-md hover:bg-[#095445] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer border border-white/15"
+          className="group flex items-center gap-2 bg-[#003781] text-white px-3.5 py-2.5 rounded-full shadow-warm-md hover:bg-[#002860] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer border border-white/15"
           aria-label="Danışmana Sorun"
-          title="Müşteri Danışmanına Sorun"
+          title="Acente Danışmanına Sorun"
         >
-          <div className="relative flex items-center justify-center">
-            <MessageSquareText className="w-4 h-4 text-white" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-300 rounded-full" />
-          </div>
-
-          <span className="text-xs font-semibold tracking-wide">
-            Danışmana Sorun
-          </span>
+          <MessageSquareText className="w-4 h-4 text-white" />
+          <span className="text-xs font-semibold tracking-wide">Danışmana Sorun</span>
         </button>
       )}
     </div>

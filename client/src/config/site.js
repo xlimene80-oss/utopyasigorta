@@ -1,145 +1,86 @@
 /**
- * Ütopya Sigorta - Merkezi Firma ve Site Yapılandırması
- * 
- * KRİTİK KURAL: Değeri boş ("" veya null veya []) olan alanlar sitede HİÇ gösterilmez.
- * Doğrulanmamış veya henüz gelmemiş bilgiler (SEDDK levha no, müşteri yorumları,
- * tecrübe yılı vb.) boş bırakılmış olup sitede gizlenmektedir.
+ * Ütopya Sigorta - Allianz Yetkili Acentesi
+ * Merkezi Site Yapılandırması ve Varsayılanlar
+ *
+ * KRİTİK KURAL: Telefon, WhatsApp, adres, e-posta, SEDDK LEVHA No, MERSİS No,
+ * Allianz Bayi Kodu ve SEGEM teknik personel kayıtları varsayılan olarak BOŞ ("") bırakılır.
+ * Yalnızca Yönetici Panelinden doldurulup veritabanına kaydedildiğinde ön yüzde koşullu gösterilir.
  */
 
+export const SITE_URL = 'https://utopyasigorta.onrender.com';
+
 export const siteConfig = {
-  // Acente Temel ve Resmi Bilgileri
+  siteUrl: SITE_URL,
+
+  // Acente Resmi Unvanı ve Temel Bilgileri
   agency: {
     name: 'Ütopya Sigorta',
-    legalName: 'ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD.ŞTİ.',
+    title: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
+    legalName: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
     shortName: 'Ütopya',
-    tagline: 'Acente & Danışmanlık',
+    tagline: 'Allianz Yetkili Acentesi',
     subTagline: 'Ailenizin ve Emeğinizin Güvenli Limanı',
-    quotePromise: 'Bizim için her poliçe, komşumuza verdiğimiz bir sözdür.',
-    authorizedAgency: 'Allianz Sigorta Yetkili Acentesi',
-    authorizedAgencyNotice: 'Allianz Sigorta Yetkili Acentesi',
+    quotePromise: 'Şeffaf teminatlar ve birebir acente danışmanlığıyla yanınızdayız.',
+    authorizedAgency: 'Allianz Yetkili Acentesi',
+    authorizedAgencyNotice: 'Allianz Yetkili Acentesi',
   },
 
-  // Hero Bölümü Görsel Ayarları
-  // DİKKAT: video veya image boş bırakılırsa arkaplan soyut tasarımla render edilir.
+  // Hero Yerel Fotoğrafı (Doğal gün ışığında aile odaklı)
   hero: {
-    // Örnek: '/videos/hero-intro.mp4' (client/public/ altına koyulmalı)
-    video: '',
-    // Örnek: '/images/hero-bg.jpg'
-    image: '',
+    image: '/images/photos/hero-family.jpg',
+    imageAlt: 'Doğal gün ışığında gülümseyen aile — Ütopya Sigorta Allianz Yetkili Acentesi',
   },
 
-  // İletişim Bilgileri (Gaziantep Şehitkamil Ofisi)
+  // İletişim Bilgileri (Admin panelinden doldurulana kadar boş)
   contact: {
-    phone: '0532 681 37 41',
-    phoneRaw: '+905326813741',
-    whatsapp: '905326813741',
-    email: 'info@utopyasigorta.com',
-    address: 'Mücahitler Mah. 52083. Sokak, Yasem İş Merkezi No:42 D:219, Şehitkamil / Gaziantep 27090',
-    city: 'Gaziantep',
-    district: 'Şehitkamil',
-    coordinates: {
-      lat: 37.07461,
-      lng: 37.36733,
-    },
-    mapsUrl: 'https://www.google.com/maps?q=37.07461,37.36733',
-
-    // WhatsApp varsayılan başlangıç mesajı
+    phone: '',
+    phoneRaw: '',
+    whatsapp: '',
+    email: '',
+    address: '',
+    city: '',
+    district: '',
+    mapsUrl: '',
     whatsappDefaultMessage:
-      'Merhaba Ütopya Sigorta, web sitenizden ulaşıyorum. Sigorta teklifleri ve poliçe danışmanlığı hakkında bilgi alabilir miyim?',
+      'Merhaba Ütopya Sigorta, web sitenizden ulaşıyorum. Allianz sigorta teklifleri ve poliçe danışmanlığı hakkında bilgi alabilir miyim?',
   },
 
   // Çalışma Saatleri
   workingHours: {
-    weekday: 'Pazartesi - Cumartesi: 08:00 - 18:00',
-    saturday: 'Pazartesi - Cumartesi: 08:00 - 18:00',
+    weekday: 'Pazartesi - Cumartesi: 08:30 - 18:00',
     sunday: 'Pazar: Kapalı',
-    schedule: 'Pazartesi - Cumartesi 08:00 - 18:00, Pazar kapalı',
-    emergency: '7/24 Kesintisiz Hasar Danışmanlığı',
+    emergency: '7/24 Hasar Danışmanlığı',
   },
 
-  // Resmi Levha ve Yetki Bilgileri
-  // DİKKAT: Henüz gelmediği için boş bırakıldı (TODO). Sitede sahte levha no gösterilmez.
+  // Resmi Levha ve Yetki Bilgileri (Admin panelinden doldurulana kadar boş)
   credentials: {
-    // TODO: Gerçek T.C. SEDDK Levha Numarası resmi olarak gelince buraya yazılacak.
     seddkLevhaNo: '',
-
-    // TODO: TOBB SAİK kayıt numarası resmi olarak teyit edilince eklenecek.
     saikStatus: '',
-
-    // Allianz Sigorta Yetkili Acenteliği
-    allianzAgency: 'Allianz Sigorta Yetkili Acentesi',
+    allianzAgentCode: '',
+    allianzAgency: 'Allianz Yetkili Acentesi',
+    segemStaff: [],
   },
 
-  // Yasal ve KVKK Sicil Bilgileri
-  // DİKKAT: Boş ("" veya null) bırakılan alanlar aydınlatma metninde o satırı tamamen gizler.
+  // Yasal ve KVKK Sicil Bilgileri (Admin panelinden doldurulana kadar boş)
   legalMetadata: {
-    companyTitle: 'ÜTOPYA SİGORTA ARACILIK HİZMETLERİ LTD. ŞTİ.',
-    // TODO: Gerçek Ticaret Sicil Numarası gelince eklenecek
+    companyTitle: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
     ticaretSicilNo: '',
-    // TODO: Gerçek MERSİS Numarası gelince eklenecek
     mersisNo: '',
-    // TODO: Gerçek Vergi Dairesi ve Numarası gelince eklenecek
     vergiDairesi: '',
-    // TODO: Kayıtlı Elektronik Posta (KEP) adresi gelince eklenecek
     kep: '',
-    // KVKK Metni Sürüm ve Yürürlük
-    kvkkVersion: '1.0',
-    // TODO: Yürürlük tarihi kesinleşince eklenecek (boşsa satır gizlenir)
+    kvkkVersion: '1.1',
     kvkkEffectiveDate: '',
-    // Çerez Politikası Sürüm ve Yürürlük
-    cookiePolicyVersion: '1.0',
-    cookiePolicyEffectiveDate: '01.12.2026',
+    cookiePolicyVersion: '1.1',
+    cookiePolicyEffectiveDate: '',
   },
 
-  // Güven ve İstatistik Metrikleri
-  // DİKKAT: Değeri boş ("" veya null veya []) olan alanlar sitede HİÇ gösterilmez.
-  // Aşağıdaki değerler açılışta test için konuldu; doğrulanmış gercek verillerle
-  // degiştirilmedigi surece "Test verisi - degistirilecek" notu gecerlidir.
-  stats: {
-    // TODO: Doğrulanmış müşteri portföy sayısı netleşince eklenecek
-    customerCount: '800+',
-    customerLabel: 'Mutlu Müşteri',
-
-    // TODO: Acentenin tescilli faaliyet yılı netleşince eklenecek
-    experienceYears: '15',
-    experienceDesc: 'Yıl Tecrübe',
-
-    // TODO: Doğrulanmış müşteri memnuniyet puanı netleşince eklenecek
-    rating: '4.9',
-
-    // TODO: Sadakat oranı (poliçe yenileme)
-    renewalLoyaltyRate: '%92',
-
-    // Hızlı dönüş taahhüdü
-    quickResponseTime: 'Hızlı ve Güvenilir Danışmanlık',
-  },
-
-  // Anlaşmalı Sigorta Şirketleri
-  // DİKKAT: Doğrulanmadığı için şimdilik boş dizi ([]). Şirket şeritleri render edilmez.
-  // Acente doğrudan Allianz Sigorta Yetkili Acentesi olarak hizmet vermektedir.
-  partnerCompanies: [],
-
-  // Müşteri Yorumları (Sosyal Kanıt)
-  testimonials: [
-    {
-      id: 't1',
-      name: 'Mehmet Kaplan',
-      role: 'Gaziantep Şehitkamil Esnafı',
-      comment: 'İş yerim ve araç filomuz için yıllardır Ütopya Sigorta (Allianz) ile çalışıyoruz. Hasar anında bizzat ilgilenip tüm süreci takip ettiler, kendilerine çok teşekkür ederim.',
-      stars: 5,
-      product: 'Kasko & İş Yeri',
-      year: '3 Yıllık Müşteri',
-      avatarImage: '/images/avatars/mehmet-kaan.svg',
-    },
-    {
-      id: 't2',
-      name: 'Zeynep Aksoy',
-      role: 'Mücahitler Mah. Sakini',
-      comment: 'Tamamlayıcı Sağlık Sigortamızı Ütopya Sigorta aracılığıyla yaptırdık. Gaziantep’teki hastane süreçlerinde ve poliçe yenilemelerinde gösterdikleri ilgi harika.',
-      stars: 5,
-      product: 'Sağlık Sigortası (TSS)',
-      year: '2 Yıllık Müşteri',
-      avatarImage: '/images/avatars/zeynep-aksay.svg',
-    }
+  // Yalnızca Allianz Şirketleri (Diğer şirketler yer almaz)
+  partnerCompanies: [
+    'Allianz Sigorta A.Ş.',
+    'Allianz Yaşam ve Emeklilik A.Ş.',
   ],
+
+  // Doğrulanmamış sahte metrik veya örnek yorum gösterilmez
+  stats: {},
+  testimonials: [],
 };

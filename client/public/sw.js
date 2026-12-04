@@ -1,30 +1,28 @@
 /**
- * Ütopya Sigorta PWA Service Worker
+ * Ütopya Sigorta - Allianz Yetkili Acentesi PWA Service Worker (v3)
  *
  * Build sırasında Vite eklentisi tarafından CACHE_VERSION ve BUILD_ASSETS
  * otomatik olarak güncel hash'li dosyalarla doldurulur.
- *
- * Kurallar:
- * 1. /api/* ve /admin istekleri ASLA önbelleğe alınmaz (NetworkOnly).
- * 2. Yalnızca aynı origin (self.location.origin) GET istekleri yönetilir.
- * 3. Sayfa gezintileri (navigate): Network-First, çevrimdışıysa index.html veya offline.html.
- * 4. Hash'li /assets/* dosyaları: Cache-First (immutable); diğer statikler Stale-While-Revalidate.
- * 5. SKIP_WAITING mesajı ile kullanıcı onayında anında yeni sürüme geçiş desteklenir.
  */
 
-const CACHE_NAME = 'utopya-pwa-dev'; /* __PWA_CACHE_NAME__ */
+const CACHE_NAME = 'utopya-pwa-v3-dev'; /* __PWA_CACHE_NAME__ */
 
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/offline.html',
+  '/manifest.json',
   '/manifest.webmanifest',
-  '/favicon-64x64.png',
   '/favicon.svg',
+  '/favicon-64x64.png',
+  '/icon-192.png',
+  '/icon-512.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/maskable-icon-512x512.png',
   '/apple-touch-icon.png',
+  '/images/utopya-logo.png',
+  '/images/utopya-emblem.png',
 ];
 
 const BUILD_ASSETS = []; /* __PWA_BUILD_ASSETS__ */
@@ -99,7 +97,10 @@ self.addEventListener('fetch', (event) => {
           if (cachedIndex) return cachedIndex;
           const cachedOffline = await caches.match('/offline.html');
           if (cachedOffline) return cachedOffline;
-          return new Response('Çevrimdışı', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+          return new Response('Çevrimdışı', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          });
         })
     );
     return;

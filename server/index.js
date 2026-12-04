@@ -12,6 +12,8 @@ import {
   createLead,
   updateLead,
   deleteLead,
+  getSiteSettings,
+  saveSiteSettings,
   closeDb,
 } from './db.js';
 
@@ -28,12 +30,41 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const APP_URL = process.env.APP_URL || 'https://utopyasigorta.onrender.com';
 
-// Render ve ters vekil sunucular (reverse proxy) arkasında doğru IP tespiti
+// Render ve ters vekil sunucular (reverse proxy) arkasında doğru IP ve HTTPS tespiti
 app.set('trust proxy', 1);
 
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = new Set([
+  'https://utopyasigorta.onrender.com',
+  APP_URL.replace(/\/$/, ''),
+  'http://localhost:5173',
+  'http://localhost:5000',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5000',
+  ...(process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim().replace(/\/$/, ''))
+    : []),
+]);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/$/, '');
+      if (allowedOrigins.has(cleanOrigin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+// 8MB limit supports admin panel logo & team photo uploads cleanly
+app.use(express.json({ limit: '8mb' }));
 
 // API health endpoint
 app.get('/api/health', async (req, res) => {
@@ -41,13 +72,41 @@ app.get('/api/health', async (req, res) => {
     const leads = await getAllLeads();
     res.json({
       status: 'ok',
-      app: 'Ütopya Sigorta Web Servisi',
+      app: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
+      url: APP_URL,
       database: process.env.DATABASE_URL ? 'PostgreSQL' : 'SQLite (Local)',
       leadsCount: leads.length,
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
     res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+// Public: Get dynamic corporate & legal settings
+app.get('/api/settings', async (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    const settings = await getSiteSettings();
+    res.json({ success: true, settings });
+  } catch (err) {
+    console.error('Ayarlar okunamadı:', err);
+    res.status(500).json({ success: false, error: 'Kurumsal ayarlar yüklenemedi.' });
+  }
+});
+
+// Protected: Update corporate & legal settings (Requires Bearer token)
+app.put('/api/settings', requireAuth, async (req, res) => {
+  try {
+    const updated = await saveSiteSettings(req.body);
+    res.json({
+      success: true,
+      message: 'Kurumsal ve yasal ayarlar veritabanına kaydedildi.',
+      settings: updated,
+    });
+  } catch (err) {
+    console.error('Ayarlar kaydedilemedi:', err);
+    res.status(500).json({ success: false, error: 'Ayarlar kaydedilemedi.' });
   }
 });
 
@@ -87,7 +146,7 @@ app.post('/api/quote', leadCreationLimiter, async (req, res) => {
   try {
     const newLead = await createLead(validation.sanitized);
     console.log(
-      `[Yeni Lead] ${newLead.referenceNo} - ${newLead.fullName} (${newLead.phone}) - Ürün: ${newLead.productType}`
+      `[Yeni Lead] ${newLead.referenceNo} - ${newLead.fullName} (${newLead.phone}) - Ürün: ${newLead.productType} - KVKK Onay: ${newLead.consentTimestamp}`
     );
 
     return res.status(201).json({
@@ -160,11 +219,11 @@ app.get('/sw.js', (req, res) => {
   res.sendFile(path.join(clientDistPath, 'sw.js'));
 });
 
-// Serve web app manifest with correct MIME type
-app.get('/manifest.webmanifest', (req, res) => {
+// Serve web app manifest on both /manifest.json and /manifest.webmanifest
+app.get(['/manifest.json', '/manifest.webmanifest'], (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
-  res.sendFile(path.join(clientDistPath, 'manifest.webmanifest'));
+  res.sendFile(path.join(clientDistPath, 'manifest.json'));
 });
 
 // Immutable caching for hashed Vite assets, short/no-cache for index.html
@@ -192,14 +251,13 @@ app.use((req, res) => {
   res.sendFile(path.join(clientDistPath, 'index.html'));
 });
 
-// Server control helpers
 let serverInstance = null;
 
 export async function startServer(port = PORT) {
   await initDb();
   return new Promise((resolve) => {
     serverInstance = app.listen(port, () => {
-      console.log(`Ütopya Sigorta sunucusu http://localhost:${port} üzerinde çalışıyor.`);
+      console.log(`Ütopya Sigorta sunucusu http://localhost:${port} üzerinde çalışıyor (${APP_URL}).`);
       resolve(serverInstance);
     });
   });
@@ -213,7 +271,6 @@ export async function stopServer() {
   await closeDb();
 }
 
-// Auto-start when executed directly
 if (process.argv[1] && process.argv[1].endsWith('index.js')) {
   startServer().catch((err) => {
     console.error('Sunucu başlatılırken kritik hata:', err);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, Smartphone } from 'lucide-react';
+import { Download } from 'lucide-react';
 import IosInstallModal from './IosInstallModal';
 import { subscribePwaState, promptPwaInstall, getPwaState } from '../utils/pwa';
 
@@ -11,7 +11,6 @@ export default function InstallAppButton({ className = '', variant = 'desktop', 
     return subscribePwaState(setPwaState);
   }, []);
 
-  // If already installed in standalone PWA mode, hide the install button
   if (pwaState.isInstalled) {
     return null;
   }
@@ -38,24 +37,28 @@ export default function InstallAppButton({ className = '', variant = 'desktop', 
           onClick={handleInstallClick}
           className={`
             w-full flex items-center justify-between p-3 rounded-xl
-            bg-brand-primary-light/60 border border-brand-primary/25 text-dark
-            hover:bg-brand-primary-light hover:border-brand-primary/40
+            bg-[#F4F7FA] border border-[#003781]/25 text-[#414141]
+            hover:bg-brand-primary-light hover:border-[#003781]/45
             transition-all duration-200 cursor-pointer shadow-warm-xs
             ${className}
           `}
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-brand-primary text-white flex items-center justify-center shrink-0">
-              <Smartphone className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#003781]/20 p-1 flex items-center justify-center shrink-0">
+              <img
+                src="/icon-192.png"
+                alt="Ütopya Sigorta Uygulama Simgesi"
+                className="w-full h-full object-contain rounded-lg"
+              />
             </div>
             <div className="text-left">
-              <p className="text-xs font-bold text-dark">Uygulamayı Ana Ekrana Ekle</p>
-              <p className="text-[10px] text-dark-muted">
-                App Store gerekmeden hızlı uygulama olarak kurun
+              <p className="text-xs font-bold text-[#003781]">Ütopya Sigorta Uygulamasını Yükle</p>
+              <p className="text-[10px] text-[#5F6670]">
+                Mağaza gerekmeden ana ekranınıza tek dokunuşla ekleyin
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-white px-3 py-1.5 rounded-lg bg-brand-primary shrink-0">
+          <span className="text-xs font-bold text-white px-3 py-1.5 rounded-lg bg-[#003781] shrink-0">
             Yükle
           </span>
         </button>
@@ -64,18 +67,21 @@ export default function InstallAppButton({ className = '', variant = 'desktop', 
           type="button"
           onClick={handleInstallClick}
           className={`
-            inline-flex items-center gap-2 px-3.5 py-2 rounded-xl
-            bg-surface-white border border-brand-primary/25 hover:border-brand-primary/50
-            text-dark hover:text-brand-primary hover:bg-brand-primary-light/40
-            text-xs font-semibold shadow-warm-sm transition-all duration-200 cursor-pointer
+            inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl
+            bg-[#FFFFFF] border border-[#003781]/25 hover:border-[#003781]
+            text-[#003781] hover:bg-brand-primary-light
+            text-xs font-semibold shadow-warm-xs transition-all duration-200 cursor-pointer
             ${className}
           `}
           title="Ütopya Sigorta uygulamasını telefonunuza veya bilgisayarınıza kurun"
         >
-          <div className="w-7 h-7 rounded-lg bg-brand-primary-light flex items-center justify-center text-brand-primary shrink-0">
-            <Download className="w-3.5 h-3.5" />
-          </div>
+          <img
+            src="/icon-192.png"
+            alt="Ütopya Sigorta"
+            className="w-7 h-7 rounded-lg object-contain border border-border-subtle bg-[#FFFFFF] p-0.5 shrink-0"
+          />
           <span>Uygulamayı Yükle (PWA)</span>
+          <Download className="w-3.5 h-3.5 text-[#007AB3] shrink-0" />
         </button>
       )}
 

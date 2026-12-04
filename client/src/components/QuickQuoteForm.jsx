@@ -4,7 +4,6 @@ import {
   Shield,
   HeartPulse,
   Home,
-  UserCheck,
   Plane,
   PawPrint,
   Signpost,
@@ -19,50 +18,46 @@ import {
 import Card from './ui/Card';
 import Input from './ui/Input';
 import Button from './ui/Button';
+import GoldBarIcon from './GoldBarIcon';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 const PRIMARY_TABS = [
-  { id: 'kasko', label: 'Kasko', icon: Car },
-  { id: 'trafik', label: 'Trafik', icon: Shield },
-  { id: 'saglik', label: 'Sağlık', icon: HeartPulse },
-  { id: 'konut', label: 'Konut & DASK', icon: Home },
+  { id: 'kasko', label: 'Kasko', icon: Car, categoryId: 'arac' },
+  { id: 'trafik', label: 'Trafik', icon: Shield, categoryId: 'arac' },
+  { id: 'saglik', label: 'Sağlık', icon: HeartPulse, categoryId: 'saglik' },
+  { id: 'konut', label: 'Konut & DASK', icon: Home, categoryId: 'konut' },
 ];
 
 const EXTRA_TABS = [
-  { id: 'bes', label: 'BES', icon: UserCheck },
-  { id: 'hayat', label: 'Hayat', icon: Heart },
-  { id: 'seyahat', label: 'Seyahat', icon: Plane },
-  { id: 'evcil_hayvan', label: 'Evcil Hayvan', icon: PawPrint },
-  { id: 'diger', label: 'Diğer', icon: Signpost },
+  { id: 'bes', label: 'BES (%20)', icon: GoldBarIcon, categoryId: 'bes' },
+  { id: 'hayat', label: 'Hayat', icon: Heart, categoryId: 'hayat' },
+  { id: 'seyahat', label: 'Seyahat', icon: Plane, categoryId: 'seyahat' },
+  { id: 'evcil_hayvan', label: 'Evcil Hayvan', icon: PawPrint, categoryId: 'evcil_hayvan' },
+  { id: 'diger', label: 'Diğer', icon: Signpost, categoryId: 'diger' },
 ];
 
 const ALL_TABS = [...PRIMARY_TABS, ...EXTRA_TABS];
 
-export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
+export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange }) {
+  const { settings } = useSiteSettings();
   const [activeTab, setActiveTab] = useState('kasko');
   const [selectedProductLabel, setSelectedProductLabel] = useState('');
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
-    // Kasko & Trafik
     plateNumber: '',
     documentSerial: '',
     idNumber: '',
-    // Sağlık
     birthYear: '',
     healthType: 'tamamlayici',
-    // Konut
     cityDistrict: '',
     buildingType: 'ev-sahibi',
-    // BES / Hayat
     monthlyBudget: '',
     lifePlanType: 'birikimli',
-    // Seyahat
     travelRegion: 'schengen',
     travelDuration: '',
-    // Evcil Hayvan
     petType: 'kedi',
     petAge: '',
-    // Diğer / Not
     extraNote: '',
   });
 
@@ -74,7 +69,6 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
   const [referenceCode, setReferenceCode] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Sync when user clicks a product card or mega menu item
   useEffect(() => {
     if (!selectedQuote || !selectedQuote.tab) return;
     const validTab = ALL_TABS.some((t) => t.id === selectedQuote.tab)
@@ -85,6 +79,15 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
     setSubmitted(false);
     setErrorMessage('');
   }, [selectedQuote]);
+
+  const handleTabSelect = (tab) => {
+    setActiveTab(tab.id);
+    setSelectedProductLabel('');
+    setSubmitted(false);
+    if (onTabChange) {
+      onTabChange(tab.id, tab.categoryId);
+    }
+  };
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -102,13 +105,13 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
     }
 
     if (digitsOnly.length < 10 || digitsOnly.length > 13) {
-      setErrorMessage('Lütfen geçerli bir telefon numarası giriniz (ör: 0532 123 45 67).');
+      setErrorMessage('Lütfen geçerli bir telefon numarası giriniz (ör: 05XX XXX XX XX).');
       return;
     }
 
     if (!kvkkConsent) {
       setErrorMessage(
-        'Teklif alabilmek için Aydınlatma Metni onay kutusunu işaretlemeniz gerekmektedir.'
+        'Teklif alabilmek için KVKK Aydınlatma Metni onay kutusunu işaretlemeniz zorunludur.'
       );
       return;
     }
@@ -139,7 +142,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
           kvkkConsent: true,
           marketingConsent: Boolean(marketingConsent),
           consentTimestamp,
-          kvkkVersion: '1.0',
+          kvkkVersion: settings.kvkkVersion || '1.1',
         }),
       });
 
@@ -155,7 +158,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
       }
     } catch {
       setErrorMessage(
-        'Sunucuya şu an ulaşılamıyor. Lütfen birkaç saniye sonra tekrar deneyin veya WhatsApp hattımızdan bize ulaşın.'
+        'Sunucuya şu an ulaşılamıyor. Lütfen birkaç saniye sonra tekrar deneyiniz.'
       );
     } finally {
       setLoading(false);
@@ -193,31 +196,31 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
       id="teklif-al"
       variant="white"
       padding="none"
-      className="scroll-mt-24 shadow-warm-lg border border-border-subtle rounded-3xl overflow-hidden relative"
+      className="scroll-mt-24 shadow-warm-lg border-2 border-[#003781]/20 rounded-2xl overflow-hidden relative bg-[#FFFFFF]"
     >
       {/* Form Top Header */}
-      <div className="bg-surface-soft px-5 py-4 sm:px-6 sm:py-5 border-b border-border-subtle flex items-center justify-between gap-3">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-primary uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-brand-primary" />
-            Hızlı Teklif Al
+      <div className="bg-[#003781] text-white px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3">
+        <div className="text-left">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#9EDAF2] uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5" />
+            Hızlı Teklif Formu
           </span>
-          <h3 className="font-serif text-lg sm:text-xl font-bold text-dark mt-0.5">
+          <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
             1 Dakikada Allianz Teklifinizi Alın
-          </h3>
+          </h2>
         </div>
         <div
-          className="hidden sm:flex items-center gap-1.5 text-[11px] text-dark-muted bg-surface-white px-2.5 py-1 rounded-full border border-border-subtle shadow-warm-xs shrink-0"
-          title="Kişisel verileriniz KVKK standartlarında korunur"
+          className="hidden sm:flex items-center gap-1.5 text-[11px] text-white bg-white/10 px-3 py-1.5 rounded-full border border-white/20 shrink-0"
+          title="Kişisel verileriniz 6698 sayılı KVKK standartlarında korunur"
         >
-          <Lock className="w-3 h-3 text-brand-primary" />
+          <Lock className="w-3 h-3 text-[#9EDAF2]" />
           <span>KVKK Güvencesi</span>
         </div>
       </div>
 
-      {/* Primary 4 Tabs */}
-      <div className="p-2 bg-[#F6F1E6] border-b border-border-subtle/80 space-y-1.5">
-        <div className="grid grid-cols-4 gap-1 sm:gap-1.5">
+      {/* Primary & Secondary Category Tabs */}
+      <div className="p-2.5 bg-[#F4F7FA] border-b border-border-subtle space-y-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {PRIMARY_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -225,23 +228,19 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setSelectedProductLabel('');
-                  setSubmitted(false);
-                }}
+                onClick={() => handleTabSelect(tab)}
                 className={`
-                  flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer min-w-0
+                  flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer min-w-0
                   ${
                     isActive
-                      ? 'bg-surface-white text-brand-primary shadow-warm-sm border border-brand-primary/25'
-                      : 'text-dark-muted hover:text-dark hover:bg-surface-white/60 border border-transparent'
+                      ? 'bg-[#003781] text-white shadow-warm-xs'
+                      : 'bg-[#FFFFFF] text-[#414141] hover:text-[#003781] border border-border-subtle'
                   }
                 `}
               >
                 <Icon
                   className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
-                    isActive ? 'text-brand-primary' : 'text-dark-muted'
+                    isActive ? 'text-white' : 'text-[#003781]'
                   }`}
                 />
                 <span className="truncate">{tab.label}</span>
@@ -250,8 +249,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
           })}
         </div>
 
-        {/* Secondary Allianz Categories Pill Row */}
-        <div className="flex flex-wrap items-center gap-1 pt-0.5">
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           {EXTRA_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -259,21 +257,17 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setSelectedProductLabel('');
-                  setSubmitted(false);
-                }}
+                onClick={() => handleTabSelect(tab)}
                 className={`
-                  inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer
+                  inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer
                   ${
                     isActive
-                      ? 'bg-brand-primary text-white shadow-warm-xs'
-                      : 'bg-surface-white/80 text-dark-muted hover:text-brand-primary hover:bg-surface-white border border-border-subtle/70'
+                      ? 'bg-[#007AB3] text-white shadow-warm-xs'
+                      : 'bg-[#FFFFFF] text-[#414141] hover:text-[#003781] border border-border-subtle'
                   }
                 `}
               >
-                <Icon className="w-3 h-3 shrink-0" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -285,20 +279,22 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
       <div className="p-5 sm:p-6">
         {submitted ? (
           <div className="py-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-full bg-brand-primary-light text-brand-primary mx-auto flex items-center justify-center border border-brand-primary/20">
+            <div className="w-14 h-14 rounded-full bg-brand-primary-light text-[#003781] mx-auto flex items-center justify-center border border-[#003781]/20">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div>
               {referenceCode && (
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-primary bg-brand-primary-light px-3 py-1 rounded-full">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#003781] bg-brand-primary-light px-3 py-1 rounded-full">
                   Referans No: {referenceCode}
                 </span>
               )}
-              <h4 className="font-serif text-xl font-bold text-dark mt-2.5">
-                Talebiniz Temsilcimize Ulaştı!
+              <h4 className="text-xl font-bold text-[#003781] mt-2.5">
+                Talebiniz Acentemize Ulaştı!
               </h4>
-              <p className="text-sm text-dark-muted max-w-sm mx-auto mt-1.5 leading-relaxed">
-                Sayın <strong className="text-dark">{formData.fullName}</strong>, acentemiz Allianz güvencesiyle en uygun teklifi hazırlayıp en kısa sürede sizi arayacaktır.
+              <p className="text-sm text-[#414141] max-w-sm mx-auto mt-1.5 leading-relaxed">
+                Sayın <strong>{formData.fullName}</strong>,{' '}
+                {settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi'} temsilcimiz
+                teklifinizi hazırlayıp en kısa sürede sizi arayacaktır.
               </p>
             </div>
 
@@ -311,7 +307,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {selectedProductLabel && (
-              <div className="px-3 py-2 rounded-xl bg-brand-primary-light/80 border border-brand-primary/20 text-xs text-brand-primary font-semibold flex items-center justify-between gap-2">
+              <div className="px-3.5 py-2 rounded-xl bg-brand-primary-light border border-[#003781]/20 text-xs text-[#003781] font-semibold flex items-center justify-between gap-2">
                 <span>Seçili Ürün: {selectedProductLabel}</span>
                 <button
                   type="button"
@@ -323,11 +319,21 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
               </div>
             )}
 
+            {activeTab === 'bes' && (
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-[#007AB3]/25 text-xs text-[#003781] flex items-center gap-2.5">
+                <GoldBarIcon className="w-5 h-5 text-[#007AB3] shrink-0" />
+                <span>
+                  <strong>%20 Devlet Katkısı</strong> ve altın / değerli maden fonu seçenekleriyle
+                  Allianz Yaşam ve Emeklilik BES planınızı birlikte oluşturalım.
+                </span>
+              </div>
+            )}
+
             {/* Common Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
                 label="Adınız Soyadınız"
-                placeholder="Örn: Ahmet Yılmaz"
+                placeholder="Örn: Ad Soyad"
                 value={formData.fullName}
                 onChange={(e) => handleInputChange('fullName', e.target.value)}
                 required
@@ -347,13 +353,13 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="Araç Plakası"
-                  placeholder="27 ABC 123"
+                  placeholder="34 ABC 123"
                   value={formData.plateNumber}
                   onChange={(e) => handleInputChange('plateNumber', e.target.value)}
                 />
                 <Input
-                  label="Ruhsat Seri No / TC (Opsiyonel)"
-                  placeholder="AA 123456 veya TC"
+                  label="Ruhsat Seri No / T.C. (Opsiyonel)"
+                  placeholder="AA 123456 veya T.C."
                   value={formData.documentSerial}
                   onChange={(e) => handleInputChange('documentSerial', e.target.value)}
                 />
@@ -364,7 +370,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="Araç Plakası"
-                  placeholder="27 XYZ 789"
+                  placeholder="34 XYZ 789"
                   value={formData.plateNumber}
                   onChange={(e) => handleInputChange('plateNumber', e.target.value)}
                 />
@@ -388,14 +394,14 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
                   value={formData.birthYear}
                   onChange={(e) => handleInputChange('birthYear', e.target.value)}
                 />
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold tracking-wide text-dark/80">
+                <div className="flex flex-col gap-1.5 text-left">
+                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
                     Poliçe Türü
                   </label>
                   <select
                     value={formData.healthType}
                     onChange={(e) => handleInputChange('healthType', e.target.value)}
-                    className="w-full rounded-xl bg-surface-white border border-border-subtle text-sm text-dark py-2.5 px-3.5 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="tamamlayici">Tamamlayıcı Sağlık (TSS)</option>
                     <option value="moduler-ozel">Modüler / Özel Sağlık (ÖSS)</option>
@@ -410,18 +416,18 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="İl / İlçe"
-                  placeholder="Örn: Gaziantep / Şehitkamil"
+                  placeholder="Örn: İl / İlçe"
                   value={formData.cityDistrict}
                   onChange={(e) => handleInputChange('cityDistrict', e.target.value)}
                 />
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold tracking-wide text-dark/80">
+                <div className="flex flex-col gap-1.5 text-left">
+                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
                     Mülk / Poliçe Türü
                   </label>
                   <select
                     value={formData.buildingType}
                     onChange={(e) => handleInputChange('buildingType', e.target.value)}
-                    className="w-full rounded-xl bg-surface-white border border-border-subtle text-sm text-dark py-2.5 px-3.5 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="ev-sahibi">Ev Sahibiyim (Yuvam Konut + DASK)</option>
                     <option value="kiraci">Kiracıyım (Kiracı Eşya Güvencesi)</option>
@@ -443,7 +449,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
                 />
                 <Input
                   label="Aylık Hedef Katkı Payı (TL)"
-                  placeholder="Örn: 2.500 TL"
+                  placeholder="Örn: 3.000 TL"
                   value={formData.monthlyBudget}
                   onChange={(e) => handleInputChange('monthlyBudget', e.target.value)}
                 />
@@ -459,14 +465,14 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
                   value={formData.birthYear}
                   onChange={(e) => handleInputChange('birthYear', e.target.value)}
                 />
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold tracking-wide text-dark/80">
+                <div className="flex flex-col gap-1.5 text-left">
+                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
                     Hayat Planı Tercihi
                   </label>
                   <select
                     value={formData.lifePlanType}
                     onChange={(e) => handleInputChange('lifePlanType', e.target.value)}
-                    className="w-full rounded-xl bg-surface-white border border-border-subtle text-sm text-dark py-2.5 px-3.5 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="birikimli">Yaşamaya Değer (TL / USD Birikimli)</option>
                     <option value="geri-odeyen">Geri Ödeyen / Prim İadeli</option>
@@ -478,14 +484,14 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
 
             {activeTab === 'seyahat' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold tracking-wide text-dark/80">
+                <div className="flex flex-col gap-1.5 text-left">
+                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
                     Seyahat Bölgesi
                   </label>
                   <select
                     value={formData.travelRegion}
                     onChange={(e) => handleInputChange('travelRegion', e.target.value)}
-                    className="w-full rounded-xl bg-surface-white border border-border-subtle text-sm text-dark py-2.5 px-3.5 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="schengen">Avrupa / Schengen (Vize Uyumlu)</option>
                     <option value="tum-dunya">Tüm Dünya (ABD / İngiltere dahil)</option>
@@ -495,7 +501,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
                 </div>
                 <Input
                   label="Tahmini Tarih / Gün Sayısı"
-                  placeholder="Örn: 15 gün / Mayıs"
+                  placeholder="Örn: 15 gün"
                   value={formData.travelDuration}
                   onChange={(e) => handleInputChange('travelDuration', e.target.value)}
                 />
@@ -504,14 +510,14 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
 
             {activeTab === 'evcil_hayvan' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold tracking-wide text-dark/80">
+                <div className="flex flex-col gap-1.5 text-left">
+                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
                     Patili Dostunuz
                   </label>
                   <select
                     value={formData.petType}
                     onChange={(e) => handleInputChange('petType', e.target.value)}
-                    className="w-full rounded-xl bg-surface-white border border-border-subtle text-sm text-dark py-2.5 px-3.5 focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="kedi">Kedi</option>
                     <option value="kopek">Köpek</option>
@@ -535,49 +541,52 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
               />
             )}
 
-            {/* KVKK & Marketing Consents */}
-            <div className="pt-2 pb-1 space-y-2 text-left border-t border-border-subtle/80">
-              <label className="flex items-start gap-2.5 text-xs text-dark/90 cursor-pointer select-none">
+            {/* ZORUNLU KVKK ONAY KUTUSU (Gönder butonunun hemen üzerinde) */}
+            <div className="pt-2.5 pb-1 space-y-2 text-left border-t border-border-subtle">
+              <label className="flex items-start gap-2.5 text-xs text-[#414141] cursor-pointer select-none">
                 <input
                   type="checkbox"
+                  required
                   checked={kvkkConsent}
                   onChange={(e) => {
                     setKvkkConsent(e.target.checked);
                     if (errorMessage) setErrorMessage('');
                   }}
-                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-brand-primary focus:ring-brand-primary shrink-0 accent-[#0E7C66]"
+                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-[#003781] focus:ring-[#003781] shrink-0 accent-[#003781]"
                 />
-                <span className="leading-tight">
+                <span className="leading-snug">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.preventDefault();
                       if (onOpenKvkk) onOpenKvkk();
                     }}
-                    className="font-semibold text-brand-primary underline hover:text-brand-primary-hover cursor-pointer"
+                    className="font-bold text-[#003781] underline hover:text-[#007AB3] cursor-pointer"
                   >
-                    Aydınlatma Metni
+                    KVKK Aydınlatma Metni
                   </button>
-                  &apos;ni okudum, kişisel verilerimin işlenmesini kabul ediyorum.{' '}
-                  <span className="text-red-500 font-bold">*</span>
+                  &apos;ni okudum, kişisel verilerimin{' '}
+                  <strong>{settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi'}</strong>{' '}
+                  tarafından teklif ve aracılık süreçleri kapsamında işlenmesini onaylıyorum.{' '}
+                  <span className="text-[#003781] font-bold">*</span>
                 </span>
               </label>
 
-              <label className="flex items-start gap-2.5 text-xs text-dark-muted cursor-pointer select-none">
+              <label className="flex items-start gap-2.5 text-xs text-[#5F6670] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={marketingConsent}
                   onChange={(e) => setMarketingConsent(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-brand-primary focus:ring-brand-primary shrink-0 accent-[#0E7C66]"
+                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-[#003781] focus:ring-[#003781] shrink-0 accent-[#003781]"
                 />
-                <span className="leading-tight">
+                <span className="leading-snug">
                   Kampanya ve duyurular için ticari elektronik ileti almak istiyorum. (İsteğe bağlı)
                 </span>
               </label>
             </div>
 
             {errorMessage && (
-              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-start gap-2">
+              <div className="p-2.5 rounded-xl bg-[#F4F7FA] border border-[#003781] text-xs text-[#003781] font-semibold flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{errorMessage}</span>
               </div>
@@ -586,7 +595,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
             <div className="pt-1">
               <Button
                 type="submit"
-                variant="accent"
+                variant="primary"
                 size="lg"
                 fullWidth
                 disabled={loading || !kvkkConsent}
@@ -594,12 +603,12 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote }) {
                 iconPosition="right"
                 className="font-bold tracking-wide"
               >
-                {loading ? 'Teklif Talebiniz İletiliyor...' : 'Hızlı Teklif Al'}
+                {loading ? 'Teklif Talebiniz İletiliyor...' : 'Ücretsiz Allianz Teklifi Al'}
               </Button>
             </div>
 
-            <p className="text-[11px] text-center text-dark-muted/85 leading-snug">
-              Ücretsiz danışmanlık • Bağlayıcılığı yoktur • Allianz Sigorta Yetkili Acentesi
+            <p className="text-[11px] text-center text-[#5F6670] leading-snug">
+              Ücretsiz danışmanlık • Bağlayıcılığı yoktur • Allianz Sigorta A.Ş. & Allianz Yaşam ve Emeklilik A.Ş. Yetkili Acentesi
             </p>
           </form>
         )}
