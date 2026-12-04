@@ -123,7 +123,7 @@ export default function Header({
       ref={headerRef}
       onMouseLeave={scheduleCloseMegaMenu}
       className={`
-        sticky top-0 z-50 transition-all duration-300 bg-[#FFFFFF]/98 backdrop-blur-md
+        sticky top-0 z-50 w-full transition-all duration-300 bg-[#FFFFFF]/98 backdrop-blur-md
         ${
           scrolled || megaMenuOpen
             ? 'shadow-warm-sm border-b border-border-subtle'
@@ -131,9 +131,10 @@ export default function Header({
         }
       `}
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[76px] lg:min-h-[88px] py-2 gap-2 sm:gap-4">
-          {/* LEFT: Official Allianz Vector SVG Logo (#003781, transparent bg, clear space >= 1 icon width) */}
+      {/* Generous right padding (pr-4) ensures hamburger menu never hugs or clips on 360px phones */}
+      <div className="max-w-7xl mx-auto pl-3 pr-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between flex-nowrap min-h-[68px] sm:min-h-[76px] lg:min-h-[86px] py-1.5 sm:py-2 gap-2 sm:gap-3">
+          {/* LEFT: Official Allianz Vector SVG Logo (#003781, transparent bg) */}
           <a
             href="#"
             onClick={(e) => {
@@ -148,14 +149,17 @@ export default function Header({
             <AllianzLogo showAgencyLabel />
           </a>
 
-          {/* CENTER: Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-6" aria-label="Ana Menü">
+          {/* CENTER: Desktop Navigation (>= 1024px lg breakpoint; keeps 10" portrait tablets clean) */}
+          <nav
+            className="hidden lg:flex items-center gap-4 xl:gap-6 min-w-0"
+            aria-label="Ana Menü"
+          >
             <button
               type="button"
               onMouseEnter={openMegaMenu}
               onClick={() => setMegaMenuOpen((prev) => !prev)}
               aria-expanded={megaMenuOpen}
-              className={`inline-flex items-center gap-1 text-sm font-semibold py-2 transition-colors cursor-pointer relative ${
+              className={`inline-flex items-center gap-1 text-[13px] xl:text-sm font-semibold py-2 transition-colors cursor-pointer relative whitespace-nowrap ${
                 megaMenuOpen
                   ? 'text-[#003781] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-[#003781]'
                   : 'text-[#414141] hover:text-[#003781]'
@@ -172,7 +176,7 @@ export default function Header({
             <a
               href="#neden-utopya"
               onClick={(e) => handleNavSection(e, 'neden-utopya')}
-              className="text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2 whitespace-nowrap"
+              className="text-[13px] xl:text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2 whitespace-nowrap"
             >
               Hakkımızda
             </a>
@@ -183,7 +187,7 @@ export default function Header({
                 setMegaMenuOpen(false);
                 if (onOpenClaimModal) onOpenClaimModal();
               }}
-              className="text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2 cursor-pointer whitespace-nowrap"
+              className="text-[13px] xl:text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2 cursor-pointer whitespace-nowrap"
             >
               Hasar Bildir
             </button>
@@ -194,7 +198,7 @@ export default function Header({
                 setMegaMenuOpen(false);
                 if (onOpenCalculator) onOpenCalculator();
               }}
-              className="text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2 cursor-pointer whitespace-nowrap"
+              className="text-[13px] xl:text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2 cursor-pointer whitespace-nowrap"
             >
               Prim Hesapla
             </button>
@@ -202,7 +206,7 @@ export default function Header({
             <a
               href="#sss"
               onClick={(e) => handleNavSection(e, 'sss')}
-              className="text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2"
+              className="text-[13px] xl:text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2 whitespace-nowrap"
             >
               SSS
             </a>
@@ -210,25 +214,26 @@ export default function Header({
             <a
               href="#iletisim"
               onClick={(e) => handleNavSection(e, 'iletisim')}
-              className="text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2"
+              className="text-[13px] xl:text-sm font-medium text-[#414141] hover:text-[#003781] transition-colors py-2 whitespace-nowrap"
             >
               İletişim
             </a>
           </nav>
 
-          {/* RIGHT: Transparent Ütopya Sigorta Logo + Conditional Phone/WhatsApp + Actions */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Conditional Phone / WhatsApp Controls (only active when entered in Admin Panel) */}
+          {/* RIGHT: Conditional Contact + 10" Tablet/Desktop Install Button + Ütopya Logo + Hamburger */}
+          <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3 shrink-0">
+            {/* Conditional Phone / WhatsApp Controls (visible on 10" tablet & desktop when configured) */}
             {(hasPhone || hasWhatsapp) && (
-              <div className="hidden md:flex items-center gap-1.5 pr-1 border-r border-border-subtle">
+              <div className="hidden md:flex items-center gap-1 pr-1.5 border-r border-border-subtle">
                 {hasPhone && (
                   <a
                     href={`tel:${telHref}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[#414141] hover:text-[#003781] hover:bg-brand-primary-light transition-colors"
+                    className="inline-flex items-center gap-1.5 p-2 xl:px-2.5 xl:py-1.5 rounded-xl text-[#003781] hover:bg-brand-primary-light transition-colors"
                     title={`Telefon: ${phone}`}
+                    aria-label={`Telefon: ${phone}`}
                   >
-                    <Phone className="w-4 h-4 text-[#003781] shrink-0" />
-                    <span className="hidden xl:inline text-xs font-bold tracking-wide text-[#003781]">
+                    <Phone className="w-4 h-4 shrink-0" />
+                    <span className="hidden xl:inline text-xs font-bold tracking-wide whitespace-nowrap">
                       {phone}
                     </span>
                   </a>
@@ -238,8 +243,9 @@ export default function Header({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#007AB3]/30 bg-brand-primary-light/70 hover:bg-[#007AB3] hover:text-white text-[#007AB3] text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 p-2 2xl:px-2.5 2xl:py-1.5 rounded-xl border border-[#007AB3]/30 bg-brand-primary-light/70 hover:bg-[#007AB3] hover:text-white text-[#007AB3] text-xs font-semibold transition-colors"
                     title="WhatsApp İletişim Hattı"
+                    aria-label="WhatsApp İletişim Hattı"
                   >
                     <MessageCircle className="w-4 h-4 shrink-0" />
                     <span className="hidden 2xl:inline">WhatsApp</span>
@@ -248,22 +254,22 @@ export default function Header({
               </div>
             )}
 
-            {/* Always-Visible Desktop PWA Install Button */}
-            <InstallAppButton variant="header" className="hidden lg:inline-flex" />
+            {/* Compact "Uygulamayı Yükle" Button on 10" Tablets (md >= 768px) & Desktop */}
+            <InstallAppButton variant="header" className="hidden md:inline-flex" />
 
-            {/* Primary Quote CTA */}
+            {/* Primary Quote CTA on 10" Tablets (md+) & Desktop */}
             <Button
               variant="primary"
               size="sm"
               onClick={handleQuoteClick}
               icon={ArrowRight}
               iconPosition="right"
-              className="hidden sm:inline-flex rounded-xl px-4 py-2 text-xs font-semibold"
+              className="hidden md:inline-flex rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
             >
               Teklif Al
             </Button>
 
-            {/* Transparent Ütopya Sigorta Agency Logo (Right side of Header) */}
+            {/* Transparent Ütopya Sigorta Agency Logo */}
             <a
               href="#"
               onClick={(e) => {
@@ -272,23 +278,23 @@ export default function Header({
                 setMobileMenuOpen(false);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="shrink-0 flex items-center pl-1 sm:pl-2 border-l border-border-subtle/80"
+              className="shrink-0 flex items-center md:pl-2 md:border-l md:border-border-subtle/80"
               title={settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi'}
             >
               <img
                 src={utopyaLogoSrc}
                 alt="Ütopya Sigorta"
-                className="h-12 sm:h-14 lg:h-16 w-auto max-w-[130px] sm:max-w-[155px] object-contain bg-transparent"
+                className="h-11 sm:h-12 md:h-13 lg:h-14 w-auto max-w-[96px] sm:max-w-[120px] lg:max-w-[140px] object-contain bg-transparent"
               />
             </a>
 
-            {/* Mobile / Tablet Menu Toggle */}
+            {/* Mobile (6" Phone) & Tablet (7" + 10" Portrait < 1024px) Hamburger Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden w-10 h-10 rounded-xl bg-[#FFFFFF] border border-border-subtle flex items-center justify-center text-[#003781] hover:bg-brand-primary-light transition-colors cursor-pointer"
+              className="lg:hidden w-11 h-11 rounded-xl bg-[#FFFFFF] border border-[#003781]/25 flex items-center justify-center text-[#003781] hover:bg-brand-primary-light active:scale-95 transition-all cursor-pointer shrink-0 shadow-warm-xs"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -353,25 +359,31 @@ export default function Header({
         </div>
       )}
 
-      {/* MOBILE / TABLET DRAWER MENU */}
+      {/* MOBILE (6") & TABLET (7" / 10" Portrait) DRAWER MENU */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#FFFFFF] border-t border-border-subtle shadow-warm-lg max-h-[82vh] overflow-y-auto">
-          <div className="px-4 py-5 space-y-5">
-            {/* Allianz 8 Product Categories Grid */}
-            <div className="space-y-2.5">
+        <div className="lg:hidden bg-[#FFFFFF] border-t border-border-subtle shadow-warm-lg max-h-[80vh] overflow-y-auto">
+          <div className="px-4 py-4 sm:px-6 space-y-4">
+            {/* TOP OF DRAWER: Always-Visible Prominent PWA Install Card */}
+            <InstallAppButton
+              variant="mobile"
+              onAfterClick={() => setMobileMenuOpen(false)}
+            />
+
+            {/* Allianz Product Categories Grid */}
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#003781]">
-                  Allianz Sigorta Ürünlerimiz
+                  Allianz Sigorta Branşları
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCategoryPick('all')}
                   className="text-xs font-semibold text-[#007AB3] hover:underline cursor-pointer"
                 >
-                  Tümünü Gör
+                  Tümünü Gör (10)
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {ALLIANZ_CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
                   return (
@@ -379,11 +391,11 @@ export default function Header({
                       key={cat.id}
                       type="button"
                       onClick={() => handleCategoryPick(cat.id)}
-                      className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F4F7FA] hover:bg-brand-primary-light text-left transition-colors cursor-pointer border border-border-subtle/80"
+                      className="flex items-center gap-2 p-2.5 min-h-[44px] rounded-xl bg-[#F4F7FA] hover:bg-brand-primary-light text-left transition-colors cursor-pointer border border-border-subtle/80"
                     >
                       <Icon className="w-4 h-4 text-[#003781] shrink-0" />
                       <span className="text-xs font-semibold text-[#414141] leading-tight">
-                        {cat.name}
+                        {cat.shortName || cat.name}
                       </span>
                     </button>
                   );
@@ -399,7 +411,7 @@ export default function Header({
                   setMobileMenuOpen(false);
                   if (onOpenClaimModal) onOpenClaimModal();
                 }}
-                className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-[#F4F7FA] text-[#414141] hover:text-[#003781] text-xs font-semibold cursor-pointer"
+                className="flex flex-col items-center justify-center gap-1 p-2.5 min-h-[56px] rounded-xl bg-[#F4F7FA] text-[#414141] hover:text-[#003781] text-xs font-semibold cursor-pointer"
               >
                 <AlertTriangle className="w-4 h-4 text-[#007AB3]" />
                 <span>Hasar Bildir</span>
@@ -410,7 +422,7 @@ export default function Header({
                   setMobileMenuOpen(false);
                   if (onOpenCalculator) onOpenCalculator();
                 }}
-                className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-[#F4F7FA] text-[#414141] hover:text-[#003781] text-xs font-semibold cursor-pointer"
+                className="flex flex-col items-center justify-center gap-1 p-2.5 min-h-[56px] rounded-xl bg-[#F4F7FA] text-[#414141] hover:text-[#003781] text-xs font-semibold cursor-pointer"
               >
                 <Calculator className="w-4 h-4 text-[#003781]" />
                 <span>Prim Hesapla</span>
@@ -421,7 +433,7 @@ export default function Header({
                   setMobileMenuOpen(false);
                   if (onOpenCustomerPortal) onOpenCustomerPortal();
                 }}
-                className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-[#F4F7FA] text-[#414141] hover:text-[#003781] text-xs font-semibold cursor-pointer"
+                className="flex flex-col items-center justify-center gap-1 p-2.5 min-h-[56px] rounded-xl bg-[#F4F7FA] text-[#414141] hover:text-[#003781] text-xs font-semibold cursor-pointer"
               >
                 <UserCircle2 className="w-4 h-4 text-[#003781]" />
                 <span>Online İşlem</span>
@@ -433,21 +445,21 @@ export default function Header({
               <a
                 href="#neden-utopya"
                 onClick={(e) => handleNavSection(e, 'neden-utopya')}
-                className="px-3 py-2 rounded-lg text-xs font-semibold text-[#414141] bg-[#F4F7FA] border border-border-subtle"
+                className="px-3 py-2 min-h-[40px] inline-flex items-center rounded-lg text-xs font-semibold text-[#414141] bg-[#F4F7FA] border border-border-subtle"
               >
                 Hakkımızda
               </a>
               <a
                 href="#sss"
                 onClick={(e) => handleNavSection(e, 'sss')}
-                className="px-3 py-2 rounded-lg text-xs font-semibold text-[#414141] bg-[#F4F7FA] border border-border-subtle"
+                className="px-3 py-2 min-h-[40px] inline-flex items-center rounded-lg text-xs font-semibold text-[#414141] bg-[#F4F7FA] border border-border-subtle"
               >
                 Sıkça Sorulan Sorular
               </a>
               <a
                 href="#iletisim"
                 onClick={(e) => handleNavSection(e, 'iletisim')}
-                className="px-3 py-2 rounded-lg text-xs font-semibold text-[#414141] bg-[#F4F7FA] border border-border-subtle"
+                className="px-3 py-2 min-h-[40px] inline-flex items-center rounded-lg text-xs font-semibold text-[#414141] bg-[#F4F7FA] border border-border-subtle"
               >
                 İletişim
               </a>
@@ -458,7 +470,7 @@ export default function Header({
               {hasPhone && (
                 <a
                   href={`tel:${telHref}`}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#F4F7FA] border border-border-subtle text-sm font-bold text-[#003781]"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-xl bg-[#F4F7FA] border border-border-subtle text-sm font-bold text-[#003781]"
                 >
                   <Phone className="w-4 h-4 text-[#003781]" />
                   <span>{phone}</span>
@@ -469,7 +481,7 @@ export default function Header({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brand-primary-light border border-[#007AB3]/30 text-sm font-bold text-[#007AB3]"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-xl bg-brand-primary-light border border-[#007AB3]/30 text-sm font-bold text-[#007AB3]"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>WhatsApp</span>
@@ -481,15 +493,10 @@ export default function Header({
                 onClick={handleQuoteClick}
                 icon={ArrowRight}
                 iconPosition="right"
-                className="flex-1"
+                className="flex-1 min-h-[44px]"
               >
                 Hızlı Teklif Al
               </Button>
-            </div>
-
-            {/* PWA Install Card in Mobile Drawer */}
-            <div className="pt-1">
-              <InstallAppButton variant="mobile" />
             </div>
           </div>
         </div>

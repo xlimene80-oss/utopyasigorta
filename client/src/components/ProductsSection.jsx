@@ -111,9 +111,10 @@ export default function ProductsSection({
           </div>
         </div>
 
-        {/* VIEW 1: FLAGSHIP 10-PRODUCT COMPACT SHOWCASE GRID (Desktop 4-5 cols, Mobile 1-2 cols) */}
+        {/* VIEW 1: FLAGSHIP 10-PRODUCT FLUID SHOWCASE GRID
+            6" phone (<600px): 1 col | 7" tablet (600px-767px): 2 cols | 10" tablet (768px-1023px): 3 cols | Desktop: 4-5 cols */}
         {isShowcaseAll ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 min-[600px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
             {FLAGSHIP_PRODUCTS.map((product) => {
               const Icon = product.icon;
               return (
@@ -170,7 +171,7 @@ export default function ProductsSection({
                     <button
                       type="button"
                       onClick={() => handleQuoteForProduct(product)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#003781] hover:bg-[#007AB3] text-white text-xs font-bold transition-colors cursor-pointer shadow-warm-xs"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl bg-[#003781] hover:bg-[#007AB3] text-white text-xs font-bold transition-colors cursor-pointer shadow-warm-xs"
                     >
                       <span>Teklif Al</span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" />

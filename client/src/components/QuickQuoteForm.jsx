@@ -232,9 +232,9 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
         </div>
       </div>
 
-      {/* Primary & Secondary Category Tabs */}
-      <div className="p-2.5 bg-[#F4F7FA] border-b border-border-subtle space-y-2">
-        <div className="grid grid-cols-4 gap-1.5">
+      {/* Primary & Secondary Category Tabs (2 cols on 6" phone for comfortable 44px touch, 4 cols on 7"/10" tablet & desktop) */}
+      <div className="p-2.5 sm:p-3 bg-[#F4F7FA] border-b border-border-subtle space-y-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {PRIMARY_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -244,7 +244,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                 type="button"
                 onClick={() => handleTabSelect(tab)}
                 className={`
-                  flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer min-w-0
+                  flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer min-w-0
                   ${
                     isActive
                       ? 'bg-[#003781] text-white shadow-warm-xs'
@@ -253,7 +253,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                 `}
               >
                 <Icon
-                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
+                  className={`w-4 h-4 shrink-0 ${
                     isActive ? 'text-white' : 'text-[#003781]'
                   }`}
                 />
@@ -273,7 +273,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                 type="button"
                 onClick={() => handleTabSelect(tab)}
                 className={`
-                  inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer
+                  inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
                   ${
                     isActive
                       ? 'bg-[#007AB3] text-white shadow-warm-xs'
@@ -416,7 +416,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                   <select
                     value={formData.healthType}
                     onChange={(e) => handleInputChange('healthType', e.target.value)}
-                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="tamamlayici">Tamamlayıcı Sağlık (TSS)</option>
                     <option value="moduler-ozel">Modüler / Özel Sağlık (ÖSS)</option>
@@ -442,7 +442,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                   <select
                     value={formData.buildingType}
                     onChange={(e) => handleInputChange('buildingType', e.target.value)}
-                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="ev-sahibi">Ev Sahibiyim (Yuvam Konut + DASK)</option>
                     <option value="kiraci">Kiracıyım (Kiracı Eşya Güvencesi)</option>
@@ -487,7 +487,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                   <select
                     value={formData.lifePlanType}
                     onChange={(e) => handleInputChange('lifePlanType', e.target.value)}
-                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="birikimli">Yaşamaya Değer (TL / USD Birikimli)</option>
                     <option value="geri-odeyen">Geri Ödeyen / Prim İadeli</option>
@@ -506,7 +506,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                   <select
                     value={formData.travelRegion}
                     onChange={(e) => handleInputChange('travelRegion', e.target.value)}
-                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="schengen">Avrupa / Schengen (Vize Uyumlu)</option>
                     <option value="tum-dunya">Tüm Dünya (ABD / İngiltere dahil)</option>
@@ -532,7 +532,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                   <select
                     value={formData.petType}
                     onChange={(e) => handleInputChange('petType', e.target.value)}
-                    className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
                   >
                     <option value="kedi">Kedi</option>
                     <option value="kopek">Köpek</option>
@@ -616,7 +616,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                 disabled={loading || !kvkkConsent}
                 icon={ArrowRight}
                 iconPosition="right"
-                className="font-bold tracking-wide"
+                className="font-bold tracking-wide min-h-[48px]"
               >
                 {loading ? 'Teklif Talebiniz İletiliyor...' : 'Ücretsiz Allianz Teklifi Al'}
               </Button>

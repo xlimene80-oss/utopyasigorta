@@ -267,31 +267,31 @@ export default function App() {
   const agencyTitle = settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi';
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#414141] flex flex-col selection:bg-brand-primary-light selection:text-[#003781] overflow-x-hidden relative">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#414141] flex flex-col selection:bg-brand-primary-light selection:text-[#003781] overflow-x-clip max-w-full relative">
       {/* PWA Offline Connectivity & New Version Update Banner */}
       <PwaStatusBanner />
 
-      {/* Corporate Top Bar with Always-Visible Mobile PWA Install Pill */}
-      <div className="bg-[#003781] text-white py-2 px-4 text-center text-xs font-medium">
-        <div className="max-w-7xl mx-auto flex items-center justify-center sm:justify-between gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-2 flex-wrap justify-center">
-            <span>
-              {agencyTitle} • Allianz Sigorta A.Ş. &amp; Allianz Yaşam ve Emeklilik A.Ş.
+      {/* Corporate Top Bar */}
+      <div className="bg-[#003781] text-white py-1.5 sm:py-2 px-3 sm:px-4 text-center text-[11px] sm:text-xs font-medium">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
+          <span className="leading-snug">
+            {agencyTitle}
+            <span className="hidden sm:inline">
+              {' '}• Allianz Sigorta A.Ş. &amp; Allianz Yaşam ve Emeklilik A.Ş.
             </span>
-            {hasPhone && (
-              <>
-                <span className="hidden sm:inline text-white/40">|</span>
-                <a href={`tel:${telHref}`} className="text-[#9EDAF2] font-bold hover:underline">
-                  Müşteri Hattı: {phone}
-                </a>
-              </>
-            )}
           </span>
-          <InstallAppButton variant="topbar" className="lg:hidden" />
+          {hasPhone && (
+            <>
+              <span className="text-white/40">|</span>
+              <a href={`tel:${telHref}`} className="text-[#9EDAF2] font-bold hover:underline whitespace-nowrap">
+                {phone}
+              </a>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Main Header: Left Allianz SVG Logo, Right Transparent Ütopya Logo + Conditional Phone/WhatsApp */}
+      {/* Main Header: Left Allianz SVG Logo, Right Transparent Ütopya Logo + Install Button (md+) + Hamburger */}
       <Header
         activeCategory={activeProductCategory}
         onSelectCategory={handleSelectCategory}
@@ -300,6 +300,9 @@ export default function App() {
         onOpenClaimModal={() => setIsClaimModalOpen(true)}
         onOpenCalculator={() => setIsCalculatorOpen(true)}
       />
+
+      {/* 6" Phone & 7" Tablet (< md): Slim, Non-Intrusive, Dismissible PWA Install Strip Right Under Header */}
+      <InstallAppButton variant="strip" className="md:hidden" />
 
       {/* Main Content Area: Teklif Formu ALWAYS FIRST, followed by features & coverages underneath */}
       <main className="flex-1 w-full overflow-x-hidden">

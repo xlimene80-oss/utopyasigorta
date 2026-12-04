@@ -85,8 +85,8 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
   return (
     <div
       className={`fixed ${
-        isBannerOpen ? 'bottom-[7.5rem] sm:bottom-[5.5rem]' : 'bottom-5'
-      } right-4 sm:right-6 z-40 transition-all duration-300`}
+        isBannerOpen ? 'bottom-[7.5rem] sm:bottom-[5.5rem]' : 'bottom-3 sm:bottom-4 md:bottom-5'
+      } right-3 sm:right-4 md:right-6 z-40 transition-all duration-300`}
     >
       {isOpen ? (
         <div className="w-[calc(100vw-2rem)] sm:w-88 bg-[#FFFFFF] rounded-2xl border border-border-subtle shadow-warm-lg overflow-hidden">
@@ -261,12 +261,12 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group flex items-center gap-2 bg-[#003781] text-white px-3.5 py-2.5 rounded-full shadow-warm-md hover:bg-[#002860] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer border border-white/15"
+          className="group flex items-center justify-center gap-1.5 bg-[#003781] text-white w-11 h-11 md:w-auto md:h-auto md:px-3.5 md:py-2.5 rounded-full shadow-warm-md hover:bg-[#002860] active:scale-95 transition-all duration-200 cursor-pointer border border-white/20"
           aria-label="Danışmana Sorun"
           title="Acente Danışmanına Sorun"
         >
-          <MessageSquareText className="w-4 h-4 text-white" />
-          <span className="text-xs font-semibold tracking-wide">Danışmana Sorun</span>
+          <MessageSquareText className="w-4.5 h-4.5 md:w-4 md:h-4 text-white shrink-0" />
+          <span className="hidden md:inline text-xs font-semibold tracking-wide">Danışmana Sorun</span>
         </button>
       )}
     </div>

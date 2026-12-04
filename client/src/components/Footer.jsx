@@ -76,7 +76,7 @@ export default function Footer({
   const hasWorkingHours = hasWeekday || hasSunday || hasEmergency;
 
   return (
-    <footer className="bg-[#FFFFFF] border-t border-border-subtle pt-12 pb-10 text-[#414141]">
+    <footer className="bg-[#FFFFFF] border-t border-border-subtle pt-12 pb-20 md:pb-12 text-[#414141]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Authorized Allianz Companies Strip (Sadece Allianz) */}
         <div className="pb-10 border-b border-border-subtle text-center space-y-3">
