@@ -1,19 +1,212 @@
 import {
   Car,
+  Shield,
   Stethoscope,
   Home,
+  KeyRound,
+  Building,
   HeartPulse,
   Plane,
+  Zap,
   PawPrint,
   Signpost,
 } from 'lucide-react';
 import GoldBarIcon from '../components/GoldBarIcon';
 
 /**
- * Allianz Türkiye ürün yapısı (8 ana kategori + alt ürünler, teminat içerikleri ve yerel gün ışığı fotoğrafları)
- * Ütopya Sigorta - Allianz Yetkili Acentesi için tek merkezi veri kaynağı.
+ * Ana Sayfa 10 Temel Allianz Sigorta Ürünü Vitrini
+ * Her kartın kendine özgü, doğal gün ışığında çekilmiş yerel fotoğrafı vardır.
  * Yalnızca Allianz Sigorta A.Ş. ve Allianz Yaşam ve Emeklilik A.Ş. ürünleri yer alır.
- * BES devlet katkısı güncel %20 oranı ve Külçe Altın / Değerli Maden ikonu ile yapılandırılmıştır.
+ */
+export const FLAGSHIP_PRODUCTS = [
+  {
+    id: 'tamamlayici-saglik',
+    categoryId: 'saglik',
+    title: 'Tamamlayıcı Sağlık Sigortası',
+    shortTitle: 'Tamamlayıcı Sağlık (TSS)',
+    badge: 'SGK Farkı Yok',
+    icon: Stethoscope,
+    image: '/images/photos/saglik.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'saglik',
+    quoteProduct: 'Tamamlayıcı Sağlık Sigortası (TSS)',
+    presetFields: { healthType: 'tamamlayici' },
+    summary:
+      'Allianz anlaşmalı özel hastanelerde sadece yasal SGK katılım payı ödeyerek yüksek standartlı tedavi olun.',
+    highlights: [
+      'Yatarak tedavilerde %100 limitsiz güvence',
+      'Ayakta muayene, tahlil ve görüntüleme',
+    ],
+  },
+  {
+    id: 'bireysel-emeklilik',
+    categoryId: 'bes',
+    title: 'Bireysel Emeklilik (BES)',
+    shortTitle: 'BES (%20 Katkı)',
+    badge: '%20 Devlet Katkısı',
+    icon: GoldBarIcon,
+    image: '/images/photos/bes.jpg',
+    company: 'Allianz Yaşam ve Emeklilik A.Ş.',
+    quoteTab: 'bes',
+    quoteProduct: 'Bireysel Emeklilik (BES - %20 Devlet Katkısı)',
+    summary:
+      '%20 devlet katkısı ve altın / kıymetli maden fonu seçenekleriyle geleceğinizi bugünden güvenle biriktirin.',
+    highlights: [
+      'Her katkı payına %20 devlet katkısı',
+      'Altın ve uzman fon yönetimi seçeneği',
+    ],
+  },
+  {
+    id: 'allianz-kasko',
+    categoryId: 'arac',
+    title: 'Allianz Kasko Sigortası',
+    shortTitle: 'Allianz Kasko',
+    badge: 'En Çok Tercih Edilen',
+    icon: Car,
+    image: '/images/photos/kasko.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'kasko',
+    quoteProduct: 'Allianz Kasko Sigortası',
+    summary:
+      'Aracınızı çarpma, hırsızlık, sel ve dolu risklerine karşı Mini, Eko veya Kapsamlı paketlerle koruyun.',
+    highlights: [
+      '7/24 çekici, yol yardım ve ikame araç',
+      'Anlaşmalı yetkili servis & mini onarım',
+    ],
+  },
+  {
+    id: 'zorunlu-trafik-imm',
+    categoryId: 'arac',
+    title: 'Zorunlu Trafik Sigortası & İMM',
+    shortTitle: 'Trafik & İMM',
+    badge: 'Yasal Zorunluluk',
+    icon: Shield,
+    image: '/images/photos/trafik.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'trafik',
+    quoteProduct: 'Zorunlu Trafik Sigortası & Sınırsız İMM',
+    summary:
+      'Zorunlu trafik poliçenizi yüksek/limitsiz İhtiyari Mali Mesuliyet (İMM) kalkanıyla eksiksiz güçlendirin.',
+    highlights: [
+      'Üçüncü şahıs maddi & bedeni koruma',
+      'Yüksek hasarlara karşı sınırsız İMM',
+    ],
+  },
+  {
+    id: 'dask-deprem',
+    categoryId: 'konut',
+    title: 'DASK (Zorunlu Deprem Sigortası)',
+    shortTitle: 'DASK',
+    badge: 'Yasal Zorunluluk',
+    icon: Building,
+    image: '/images/photos/dask.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'konut',
+    quoteProduct: 'DASK (Zorunlu Deprem Sigortası)',
+    presetFields: { buildingType: 'sadece-dask' },
+    summary:
+      'Deprem ve depremin yol açtığı yangın, yer kayması hasarlarına karşı konut binanız için resmi güvence.',
+    highlights: [
+      'Tapu ve abonelikler için anında poliçe',
+      'Güncel resmi m² teminat hesaplaması',
+    ],
+  },
+  {
+    id: 'konut-sigortasi',
+    categoryId: 'konut',
+    title: 'Konut Sigortası',
+    shortTitle: 'Konut (Yuvam)',
+    badge: 'Ev & Eşya Koruması',
+    icon: Home,
+    image: '/images/photos/konut.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'konut',
+    quoteProduct: 'Allianz Yuvam Konut Sigortası',
+    presetFields: { buildingType: 'ev-sahibi' },
+    summary:
+      'Evinizi ve eşyalarınızı yangın, hırsızlık, su baskını ve DASK limitini aşan deprem risklerine karşı koruyun.',
+    highlights: [
+      'Bina, eşya ve ek deprem güvencesi',
+      'Ücretsiz çilingir, tesisat ve kombi bakımı',
+    ],
+  },
+  {
+    id: 'kiraci-konut',
+    categoryId: 'konut',
+    title: 'Kiracı Konut Sigortası',
+    shortTitle: 'Kiracı Konut',
+    badge: 'Kiracılara Özel',
+    icon: KeyRound,
+    image: '/images/photos/kiraci.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'konut',
+    quoteProduct: 'Kiracı Konut & Eşya Sigortası',
+    presetFields: { buildingType: 'kiraci' },
+    summary:
+      'Kiralık evinizdeki tüm ev eşyalarınızı, elektronik cihazlarınızı ve komşuluk sorumluluğunuzu ekonomik primle koruyun.',
+    highlights: [
+      'Sadece eşya & kiracı sorumluluk teminatı',
+      'Hırsızlık, su baskını ve asistans desteği',
+    ],
+  },
+  {
+    id: 'seyahat-saglik',
+    categoryId: 'seyahat',
+    title: 'Seyahat Sağlık Sigortası',
+    shortTitle: 'Seyahat Sağlık',
+    badge: 'Vize Uyumlu (30.000 €)',
+    icon: Plane,
+    image: '/images/photos/seyahat.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'seyahat',
+    quoteProduct: 'Yurt Dışı / Schengen Seyahat Sağlık Sigortası',
+    summary:
+      'Schengen vizesi ve yurt içi/yurt dışı seyahatlerinizde acil sağlık, tıbbi nakil ve bagaj kaybına karşı 7/24 güvence.',
+    highlights: [
+      'Tüm konsolosluklarda geçerli poliçe',
+      'Acil tedavi ve bagaj kaybı teminatı',
+    ],
+  },
+  {
+    id: 'elektrikli-motosiklet-kasko',
+    categoryId: 'arac',
+    title: 'Elektrikli Araç & Motosiklet Kaskosu',
+    shortTitle: 'Elektrikli & Moto',
+    badge: 'Yeni Nesil Koruma',
+    icon: Zap,
+    image: '/images/photos/elektrikli-arac.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'kasko',
+    quoteProduct: 'Elektrikli Araç & Motosiklet Kaskosu',
+    summary:
+      'Elektrikli araçların batarya ve şarj ekipmanları ile motosiklet sürücülerinin sürüş güvenliği için özel kasko.',
+    highlights: [
+      'Batarya, duvar ünitesi ve şarj kablosu',
+      'Şarj bitmesinde ücretsiz istasyon çekici',
+    ],
+  },
+  {
+    id: 'evcil-hayvan-pati',
+    categoryId: 'evcil_hayvan',
+    title: 'Evcil Hayvan / Pati Sigortası',
+    shortTitle: 'Pati Sigortası',
+    badge: 'Tüm Veterinerler',
+    icon: PawPrint,
+    image: '/images/photos/evcil-hayvan.jpg',
+    company: 'Allianz Sigorta A.Ş.',
+    quoteTab: 'evcil_hayvan',
+    quoteProduct: 'Evcil Hayvan / Pati Sağlık Sigortası',
+    summary:
+      'Sevimli Dostum ile kedi ve köpeğinizin muayene, ameliyat ve acil veteriner masraflarını tüm kliniklerde koruyun.',
+    highlights: [
+      'Anlaşmalı kurum şartı olmadan geçerli',
+      'Ayakta tedavi, ameliyat ve acil kaza',
+    ],
+  },
+];
+
+/**
+ * Allianz Türkiye 8 Ana Kategori Detay Yapısı (Mega Menü, Footer & Kategori Filtreleri)
  */
 export const ALLIANZ_CATEGORIES = [
   {
@@ -83,15 +276,15 @@ export const ALLIANZ_CATEGORIES = [
     photo: '/images/photos/kasko.jpg',
     company: 'Allianz Sigorta A.Ş.',
     tagline:
-      'Kasko, Zorunlu Trafik, Sınırsız İMM ve Elektrikli Araç çözümleriyle her kilometrede tam güvence.',
+      'Kasko, Zorunlu Trafik, Sınırsız İMM ve Elektrikli Araç & Motosiklet çözümleriyle her kilometrede tam güvence.',
     products: [
       {
         id: 'kasko',
-        title: 'Allianz Kasko (Mini, Eko & Kapsamlı Paket)',
+        title: 'Allianz Kasko Sigortası',
         badge: 'En Çok Tercih Edilen',
         image: '/images/photos/kasko.jpg',
         quoteTab: 'kasko',
-        quoteProduct: 'Allianz Kasko',
+        quoteProduct: 'Allianz Kasko Sigortası',
         summary:
           'Aracınızı çarpma, çarpışma, yanma, hırsızlık, sel, dolu ve doğal afetlere karşı bütçenize en uygun Mini, Eko veya Kapsamlı paket seçenekleriyle koruyun.',
         highlights: [
@@ -106,7 +299,7 @@ export const ALLIANZ_CATEGORIES = [
         badge: 'Yasal Zorunluluk',
         image: '/images/photos/trafik.jpg',
         quoteTab: 'trafik',
-        quoteProduct: 'Trafik + İMM Sigortası',
+        quoteProduct: 'Zorunlu Trafik Sigortası & İMM',
         summary:
           'Karayolları Trafik Kanunu gereği zorunlu olan trafik poliçenizi, yüksek hasar maliyetlerine karşı limitsiz İhtiyari Mali Mesuliyet (İMM) kalkanıyla güçlendirin.',
         highlights: [
@@ -117,11 +310,11 @@ export const ALLIANZ_CATEGORIES = [
       },
       {
         id: 'elektrikli-motosiklet-kasko',
-        title: 'Elektrikli Araç & Motosiklet Kasko Sigortası',
+        title: 'Elektrikli Araç & Motosiklet Kaskosu',
         badge: 'Yeni Nesil Koruma',
-        image: '/images/photos/kasko.jpg',
+        image: '/images/photos/elektrikli-arac.jpg',
         quoteTab: 'kasko',
-        quoteProduct: 'Elektrikli Araç / Motosiklet Kasko',
+        quoteProduct: 'Elektrikli Araç & Motosiklet Kaskosu',
         summary:
           'Elektrikli araçların batarya, şarj kablosu ve duvar ünitesi riskleri ile motosiklet sürücülerinin ekipman ve sürüş güvenliği için özel tasarlanmış kasko çözümleri.',
         highlights: [
@@ -149,7 +342,8 @@ export const ALLIANZ_CATEGORIES = [
         badge: 'Ekonomik & Kapsamlı',
         image: '/images/photos/saglik.jpg',
         quoteTab: 'saglik',
-        quoteProduct: 'Tamamlayıcı Sağlık (TSS)',
+        quoteProduct: 'Tamamlayıcı Sağlık Sigortası (TSS)',
+        presetFields: { healthType: 'tamamlayici' },
         summary:
           'SGK güvencenizi Allianz ile tamamlayın; anlaşmalı özel hastanelerde sadece yasal SGK katılım payını ödeyerek yüksek standartlı muayene ve tedavi hizmeti alın.',
         highlights: [
@@ -162,9 +356,10 @@ export const ALLIANZ_CATEGORIES = [
         id: 'oss-moduler',
         title: 'Modüler & Özel Sağlık Sigortası (ÖSS)',
         badge: 'Prestijli Sağlık Ağı',
-        image: '/images/photos/saglik.jpg',
+        image: '/images/photos/oss.jpg',
         quoteTab: 'saglik',
-        quoteProduct: 'Modüler / Özel Sağlık (ÖSS)',
+        quoteProduct: 'Modüler / Özel Sağlık Sigortası (ÖSS)',
+        presetFields: { healthType: 'moduler-ozel' },
         summary:
           'SGK şartı olmaksızın A+ elit hastanelerde tedavi olun. Modüler yapı sayesinde yatarak, ayakta, doğum ve yurt dışı teminatlarını kendi ihtiyacınıza göre oluşturun.',
         highlights: [
@@ -180,6 +375,7 @@ export const ALLIANZ_CATEGORIES = [
         image: '/images/photos/hero-family.jpg',
         quoteTab: 'saglik',
         quoteProduct: 'Yabancı / Kritik Hastalık / Dijital Doktorum',
+        presetFields: { healthType: 'kritik-dijital' },
         summary:
           'Online uzman doktor görüşmesi sunan Dijital Doktorum, ikamet izni için geçerli Yabancı Sağlık ve kritik hastalıklara karşı nakdi destek sağlayan sağlık sigortaları.',
         highlights: [
@@ -199,15 +395,16 @@ export const ALLIANZ_CATEGORIES = [
     photo: '/images/photos/konut.jpg',
     company: 'Allianz Sigorta A.Ş.',
     tagline:
-      'DASK, Yuvam Konut, Kiracı Sigortası ve İş Yerim paketleriyle yuvanızı ve emeğinizi koruyun.',
+      'DASK, Konut Sigortası, Kiracı Konut Sigortası ve İş Yerim paketleriyle yuvanızı ve emeğinizi koruyun.',
     products: [
       {
         id: 'dask',
-        title: 'Zorunlu Deprem Sigortası (DASK)',
+        title: 'DASK (Zorunlu Deprem Sigortası)',
         badge: 'Yasal Zorunluluk',
-        image: '/images/photos/konut.jpg',
+        image: '/images/photos/dask.jpg',
         quoteTab: 'konut',
-        quoteProduct: 'DASK Zorunlu Deprem',
+        quoteProduct: 'DASK (Zorunlu Deprem Sigortası)',
+        presetFields: { buildingType: 'sadece-dask' },
         summary:
           'Deprem ve depremin doğrudan yol açtığı yangın, infilak, tsunami ve yer kayması kaynaklı bina hasarlarını teminat altına alan resmi zorunlu deprem sigortası.',
         highlights: [
@@ -218,17 +415,34 @@ export const ALLIANZ_CATEGORIES = [
       },
       {
         id: 'yuvam-konut',
-        title: 'Allianz Yuvam, Güvenli Evim & Kiracı Sigortası',
+        title: 'Konut Sigortası (Allianz Yuvam)',
         badge: 'Ev & Eşya Huzuru',
         image: '/images/photos/konut.jpg',
         quoteTab: 'konut',
-        quoteProduct: 'Yuvam Konut / Kiracı Sigortası',
+        quoteProduct: 'Konut Sigortası (Allianz Yuvam)',
+        presetFields: { buildingType: 'ev-sahibi' },
         summary:
-          'Ev sahipleri ve kiracılar için yangın, hırsızlık, dahili su baskını, cam kırılması ve elektronik cihaz arızalarına karşı kapsamlı konut güvencesi.',
+          'Ev sahipleri için yangın, hırsızlık, dahili su baskını, cam kırılması, elektronik cihaz arızaları ve DASK üstü deprem teminatlı kapsamlı konut güvencesi.',
         highlights: [
-          'Bina + eşya güvencesi veya kiracılara özel yalnızca eşya & komşuluk sorumluluğu',
+          'Bina + eşya güvencesi ve komşuluk mali sorumluluk teminatı',
           'Ücretsiz çilingir, camcı, tesisatçı, kombi ve klima bakım asistans hizmetleri',
-          'Deprem sonrası DASK limitini aşan bina ve eşya hasarları için ek deprem teminatı',
+          'Deprem sonrası DASK limitini aşan bina ve eşya hasarları için ek deprem koruması',
+        ],
+      },
+      {
+        id: 'kiraci-konut-sigortasi',
+        title: 'Kiracı Konut Sigortası',
+        badge: 'Kiracılara Özel',
+        image: '/images/photos/kiraci.jpg',
+        quoteTab: 'konut',
+        quoteProduct: 'Kiracı Konut Sigortası',
+        presetFields: { buildingType: 'kiraci' },
+        summary:
+          'Kirada oturduğunuz evdeki mobilya, beyaz eşya, elektronik cihazlar ve boya/badana masraflarını hırsızlık, yangın ve su baskınına karşı ekonomik primle koruyun.',
+        highlights: [
+          'Sadece ev eşyaları ve kiracı sorumluluğuna odaklı bütçe dostu poliçe',
+          'Komşulara veya ev sahibine karşı doğabilecek su/yangın sorumluluk teminatı',
+          '7/24 ücretsiz çilingir, camcı ve tesisat asistans desteği',
         ],
       },
       {
@@ -238,6 +452,7 @@ export const ALLIANZ_CATEGORIES = [
         image: '/images/photos/diger.jpg',
         quoteTab: 'konut',
         quoteProduct: 'İş Yerim / Site Sigortası',
+        presetFields: { buildingType: 'isyeri' },
         summary:
           'Ofis, mağaza, atölye, fabrika ve apartman/site ortak alanlarını yangın, makine kırılması, emtia, iş durması ve 3. şahıs sorumluluk risklerine karşı koruyun.',
         highlights: [
@@ -293,7 +508,7 @@ export const ALLIANZ_CATEGORIES = [
         id: 'yillik-hayat',
         title: 'Yıllık Hayat Sigortası',
         badge: 'Ekonomik Koruma',
-        image: '/images/photos/hayat.jpg',
+        image: '/images/photos/bes.jpg',
         quoteTab: 'hayat',
         quoteProduct: 'Yıllık Hayat Sigortası',
         summary:
@@ -336,7 +551,7 @@ export const ALLIANZ_CATEGORIES = [
         id: 'yurtici-seyahat',
         title: 'Yurt İçi & Eğitim Seyahat Sigortası',
         badge: 'Tatil & Öğrenci',
-        image: '/images/photos/seyahat.jpg',
+        image: '/images/photos/kasko.jpg',
         quoteTab: 'seyahat',
         quoteProduct: 'Yurt İçi / Öğrenci Seyahat',
         summary:
@@ -362,32 +577,17 @@ export const ALLIANZ_CATEGORIES = [
     products: [
       {
         id: 'patili-dostum',
-        title: 'Sevimli Dostum (Kedi & Köpek Sağlık Sigortası)',
+        title: 'Evcil Hayvan / Pati Sigortası (Sevimli Dostum)',
         badge: 'Tüm Veterinerlerde Geçerli',
         image: '/images/photos/evcil-hayvan.jpg',
         quoteTab: 'evcil_hayvan',
-        quoteProduct: 'Evcil Hayvan Sigortası',
+        quoteProduct: 'Evcil Hayvan / Pati Sigortası',
         summary:
           'Mini, Midi, Maxi ve Premium paket seçenekleriyle patili dostlarınızın hastalık, kaza, ameliyat ve acil veteriner masraflarını Türkiye’deki tüm kliniklerde güvenceye alın.',
         highlights: [
           'Anlaşmalı kurum zorunluluğu yok — dilediğiniz veteriner kliniğinde geçerli',
           'Ayakta tedavi (muayene, tahlil, röntgen) ve yatarak ameliyat/klinik giderleri',
           'Seçili paketlerde aşı teminatı, 3. şahıs sorumluluk ve Ömür Boyu Yenileme fırsatı',
-        ],
-      },
-      {
-        id: 'pet-acil-asistans',
-        title: 'Evcil Hayvan Acil Kaza & Pet Asistans Paketi',
-        badge: 'Ekonomik Koruma',
-        image: '/images/photos/evcil-hayvan.jpg',
-        quoteTab: 'evcil_hayvan',
-        quoteProduct: 'Evcil Hayvan Acil Paket',
-        summary:
-          'Kedi ve köpeğinizin trafik kazası, yüksekten düşme, zehirlenme, yabancı cisim yutma gibi ani acil durumlarında hızlı ve ekonomik koruma sağlar.',
-        highlights: [
-          'Acil müdahale, cerrahi operasyon ve yoğun bakım masraflarında güçlü limitler',
-          'Kayıp ilanı desteği ve danışmanlık içeren pet asistans hizmetleri',
-          'Mikroçipli 6 ay – 10 yaş arası tüm kedi ve köpekler için hızlı poliçeleştirme',
         ],
       },
     ],
@@ -420,32 +620,17 @@ export const ALLIANZ_CATEGORIES = [
       },
       {
         id: 'siber-guvence',
-        title: 'Siber Güvence Sigortası',
-        badge: 'Dijital Koruma',
+        title: 'Siber Güvence & Mesleki Sorumluluk',
+        badge: 'Dijital & Kurumsal',
         image: '/images/photos/diger.jpg',
         quoteTab: 'diger',
-        quoteProduct: 'Siber Güvence Sigortası',
+        quoteProduct: 'Siber Güvence / Mesleki Sorumluluk',
         summary:
-          'İnternet alışverişi, banka kartı dolandırıcılığı, kimlik hırsızlığı ve fidye yazılımı gibi dijital çağın risklerine karşı bireysel ve kurumsal siber koruma.',
+          'Dijital dolandırıcılık ve veri ihlali riskleri ile hekim, avukat, SMMM ve KOBİ’ler için özel sorumluluk, tarım ve nakliyat poliçeleri.',
         highlights: [
-          'Çevrim içi dolandırıcılık ve yetkisiz kart/hesap kullanımına karşı güvence',
-          'Kimlik hırsızlığı durumunda hukuki danışmanlık ve itibar kurtarma desteği',
-          'KOBİ’ler için veri ihlali, sistem kurtarma ve iş durması teminatları',
-        ],
-      },
-      {
-        id: 'tarim-nakliyat-sorumluluk',
-        title: 'Tarım, Nakliyat, Tekne & Mesleki Sorumluluk',
-        badge: 'Özel Branşlar',
-        image: '/images/photos/diger.jpg',
-        quoteTab: 'diger',
-        quoteProduct: 'Tarım / Nakliyat / Sorumluluk',
-        summary:
-          'TARSİM destekli tarım sigortaları, emtia nakliyat, yat/tekne güvencesi, mühendislik ve doktor/mali müşavir/avukatlara özel mesleki sorumluluk poliçeleri.',
-        highlights: [
-          'Bitkisel ürün, sera, büyükbaş/küçükbaş hayvan için devlet destekli tarım sigortası',
-          'Yurt içi ve uluslararası taşımacılık için kapsamlı emtia nakliyat teminatı',
-          'Hekim, avukat, SMMM ve mimarlar için zorunlu/isteğe bağlı mesleki sorumluluk',
+          'Çevrim içi dolandırıcılık ve kimlik hırsızlığına karşı koruma',
+          'TARSİM tarım, emtia nakliyat ve yat/tekne güvencesi',
+          'Mesleki sorumluluk ve KOBİ iş durması teminatları',
         ],
       },
     ],

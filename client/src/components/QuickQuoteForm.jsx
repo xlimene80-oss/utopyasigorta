@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Car,
   Shield,
@@ -40,6 +40,7 @@ const ALL_TABS = [...PRIMARY_TABS, ...EXTRA_TABS];
 
 export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange }) {
   const { settings } = useSiteSettings();
+  const nameInputRef = useRef(null);
   const [activeTab, setActiveTab] = useState('kasko');
   const [selectedProductLabel, setSelectedProductLabel] = useState('');
   const [formData, setFormData] = useState({
@@ -76,8 +77,21 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
       : 'kasko';
     setActiveTab(validTab);
     setSelectedProductLabel(selectedQuote.productLabel || '');
+    if (selectedQuote.presetFields && typeof selectedQuote.presetFields === 'object') {
+      setFormData((prev) => ({
+        ...prev,
+        ...selectedQuote.presetFields,
+      }));
+    }
     setSubmitted(false);
     setErrorMessage('');
+    if (selectedQuote.nonce > 0) {
+      setTimeout(() => {
+        if (nameInputRef.current) {
+          nameInputRef.current.focus({ preventScroll: true });
+        }
+      }, 350);
+    }
   }, [selectedQuote]);
 
   const handleTabSelect = (tab) => {
@@ -332,6 +346,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
             {/* Common Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
+                ref={nameInputRef}
                 label="Adınız Soyadınız"
                 placeholder="Örn: Ad Soyad"
                 value={formData.fullName}

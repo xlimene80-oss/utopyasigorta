@@ -53,10 +53,11 @@ const MODAL_PATHS = [
 export default function App() {
   const { settings } = useSiteSettings();
   const [view, setView] = useState('site');
-  const [activeProductCategory, setActiveProductCategory] = useState('arac');
+  const [activeProductCategory, setActiveProductCategory] = useState('all');
   const [selectedQuote, setSelectedQuote] = useState({
     tab: 'kasko',
     productLabel: '',
+    presetFields: null,
     nonce: 0,
   });
 
@@ -179,20 +180,18 @@ export default function App() {
     }
   }, []);
 
-  const handleQuoteTabChange = useCallback((tabId, categoryId) => {
+  const handleQuoteTabChange = useCallback((tabId) => {
     setSelectedQuote((prev) => ({
       ...prev,
       tab: tabId,
     }));
-    if (categoryId) {
-      setActiveProductCategory(categoryId);
-    }
   }, []);
 
-  const handleRequestQuote = useCallback((tab = 'kasko', productLabel = '') => {
+  const handleRequestQuote = useCallback((tab = 'kasko', productLabel = '', presetFields = null) => {
     setSelectedQuote((prev) => ({
       tab,
       productLabel,
+      presetFields,
       nonce: prev.nonce + 1,
     }));
     setTimeout(() => {
