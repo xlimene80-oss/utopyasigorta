@@ -119,18 +119,18 @@ export default function Hero({
               <span>AgeSA Hayat ve Emeklilik Yetkili Acentesi</span>
             </div>
 
-            {/* Main Headline */}
+            {/* Main Headline - 2 lines on desktop to fit alongside the right card */}
             <h1
               id="hero-title"
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-white"
+              className="text-3xl md:text-4xl lg:text-[42px] font-extrabold leading-[1.15] tracking-tight text-white"
             >
-              Emekliliğiniz, Sağlığınız ve
-              <br />
-              <span className="text-[#00A8B5]">Geleceğiniz</span> İçin Tek Adres:
-              <br />
-              <span className="text-[#FF5A36]">Volkan Özkanlı</span> Uzman Fon
-              <br />
-              Yönetimiyle Büyüyor.
+              <span className="block">
+                Emekliliğiniz, Sağlığınız ve <span className="text-[#00A8B5]">Geleceğiniz</span> İçin
+                Tek Adres:
+              </span>
+              <span className="block">
+                <span className="text-[#FF5A36]">Volkan Özkanlı</span> Uzman Fon Yönetimiyle Büyüyor.
+              </span>
             </h1>
 
             {/* Sub-headline */}
