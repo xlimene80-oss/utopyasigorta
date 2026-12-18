@@ -14,7 +14,7 @@ export default function BrandLogo({
   compact = false,
   className = '',
 }) {
-  const candidateSrc = (customLogoUrl || '').trim() || '/volkanlogo.jpg';
+  const candidateSrc = (customLogoUrl || '').trim() || '/volkanlogo-cropped.png';
   const [imgStatus, setImgStatus] = useState('loading'); // 'loading' | 'loaded' | 'error'
 
   useEffect(() => {
@@ -42,8 +42,8 @@ export default function BrandLogo({
             onLoad={() => setImgStatus('loaded')}
             onError={() => setImgStatus('error')}
             className={`${
-              compact ? 'h-11 lg:h-12' : 'h-12 lg:h-14'
-            } w-auto max-w-[180px] sm:max-w-[220px] object-contain contrast-125 [image-rendering:-webkit-optimize-contrast]`}
+              isLightOnDark ? 'h-12' : compact ? 'h-14 lg:h-16' : 'h-14'
+            } w-auto max-w-[260px] shrink-0 object-contain contrast-125`}
           />
         </div>
       )}
