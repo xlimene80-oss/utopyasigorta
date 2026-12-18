@@ -72,7 +72,7 @@ export default function CookieConsentBanner({ onOpenPreferences, onVisibilityCha
     <div
       role="region"
       aria-label="Çerez ve Gizlilik Bildirimi"
-      className="fixed bottom-0 inset-x-0 z-50 p-3 sm:p-4 md:p-5 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-border-subtle shadow-warm-xl"
+      className="fixed bottom-0 inset-x-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4 md:px-5 md:pt-5 safe-bottom bg-[#FFFFFF]/95 backdrop-blur-md border-t border-border-subtle shadow-warm-xl max-h-[70dvh] overflow-y-auto"
     >
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 text-left w-full lg:w-auto">
@@ -109,7 +109,7 @@ export default function CookieConsentBanner({ onOpenPreferences, onVisibilityCha
           <button
             type="button"
             onClick={onOpenPreferences}
-            className="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl border border-border-subtle bg-[#F8FAFC] hover:bg-white hover:border-[#0B1F41]/40 text-xs font-semibold text-[#0B1F41] transition-all duration-150 cursor-pointer text-center"
+            className="flex-1 sm:flex-none px-3.5 py-2.5 min-h-[44px] rounded-xl border border-border-subtle bg-[#F8FAFC] hover:bg-white hover:border-[#0B1F41]/40 text-xs font-semibold text-[#0B1F41] transition-all duration-150 cursor-pointer text-center"
           >
             Tercihleri Yönet
           </button>
@@ -117,7 +117,7 @@ export default function CookieConsentBanner({ onOpenPreferences, onVisibilityCha
           <button
             type="button"
             onClick={handleRejectAll}
-            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-border-subtle bg-white hover:bg-[#F8FAFC] text-xs font-bold text-[#0B1F41] transition-all duration-150 cursor-pointer shadow-warm-xs text-center"
+            className="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl border border-border-subtle bg-white hover:bg-[#F8FAFC] text-xs font-bold text-[#0B1F41] transition-all duration-150 cursor-pointer shadow-warm-xs text-center"
           >
             Tümünü Reddet
           </button>
@@ -125,7 +125,7 @@ export default function CookieConsentBanner({ onOpenPreferences, onVisibilityCha
           <button
             type="button"
             onClick={handleAcceptAll}
-            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-[#0B1F41] bg-[#0B1F41] hover:bg-[#102A54] text-xs font-bold text-white transition-all duration-150 cursor-pointer shadow-warm-xs text-center"
+            className="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B1F41] bg-[#0B1F41] hover:bg-[#102A54] text-xs font-bold text-white transition-all duration-150 cursor-pointer shadow-warm-xs text-center"
           >
             Tümünü Kabul Et
           </button>

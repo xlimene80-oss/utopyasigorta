@@ -29,12 +29,15 @@ export default function Button({
       'text-dark hover:bg-surface-soft hover:text-brand-primary focus:ring-brand-primary/20',
     link:
       'bg-transparent text-brand-primary hover:text-brand-primary-hover underline-offset-4 hover:underline p-0 shadow-none',
+    glass:
+      'bg-white/10 backdrop-blur-sm border border-white/25 text-white hover:bg-white/20 focus:ring-white/40',
   };
 
+  // Every size meets the 44x44px touch-target guideline (Apple HIG / WCAG 2.5.5)
   const sizes = {
-    sm: 'text-xs px-3.5 py-1.5 rounded-xl gap-1.5',
-    md: 'text-sm px-6 py-3 rounded-xl gap-2 font-semibold',
-    lg: 'text-base px-8 py-4 rounded-2xl gap-2.5 font-semibold',
+    sm: 'text-xs px-3.5 py-1.5 min-h-[44px] rounded-xl gap-1.5',
+    md: 'text-sm px-5 sm:px-6 py-3 min-h-[44px] rounded-xl gap-2 font-semibold',
+    lg: 'text-base px-6 sm:px-8 py-4 min-h-[52px] rounded-2xl gap-2.5 font-semibold',
   };
 
   return (
@@ -52,7 +55,7 @@ export default function Button({
       {...props}
     >
       {Icon && iconPosition === 'left' && <Icon className="w-4 h-4 shrink-0" />}
-      <span>{children}</span>
+      <span className="min-w-0 text-center">{children}</span>
       {Icon && iconPosition === 'right' && <Icon className="w-4 h-4 shrink-0" />}
     </button>
   );

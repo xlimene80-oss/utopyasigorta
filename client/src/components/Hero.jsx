@@ -200,8 +200,7 @@ export default function Hero({
           <div className="lg:col-span-5 relative z-10">
             <div
               ref={statsRef}
-              className="relative rounded-3xl bg-white/5 backdrop-blur-xl border border-white/15 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] overflow-hidden"
-              style={{ minHeight: '520px' }}
+              className="relative rounded-3xl bg-white/5 backdrop-blur-xl border border-white/15 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] overflow-hidden min-h-[440px] lg:min-h-[520px]"
             >
               {/* Top accent bar */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#00A8B5] to-transparent" />
@@ -358,7 +357,7 @@ export default function Hero({
             </div>
 
             {/* Floating Trust Badge */}
-            <div className="absolute -bottom-6 -right-6 lg:-bottom-8 lg:-right-8 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-[#0B1F41] to-[#004E5A] flex items-center justify-center border-2 border-[#00A8B5]/30 shadow-[0_10px_40px_-10px_rgba(0,168,181,0.3)] animate-pulse-slow">
+            <div className="absolute -bottom-6 -right-4 sm:-right-6 lg:-bottom-8 lg:-right-8 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-[#0B1F41] to-[#004E5A] flex items-center justify-center border-2 border-[#00A8B5]/30 shadow-[0_10px_40px_-10px_rgba(0,168,181,0.3)] animate-pulse-slow">
               <div className="text-center">
                 <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-[#00A8B5] mx-auto" />
                 <p className="text-[9px] sm:text-[10px] font-bold text-white mt-1 leading-tight">AgeSA<br /><span className="text-[#00A8B5]">Yetkili</span></p>

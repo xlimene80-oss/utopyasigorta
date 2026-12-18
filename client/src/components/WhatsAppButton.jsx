@@ -21,8 +21,8 @@ export default function WhatsAppButton({ isBannerOpen = false }) {
       aria-label="WhatsApp üzerinden Volkan Özkanlı'ya yazın"
       title="WhatsApp Danışmanlık Hattı (0541 507 88 90)"
       className={`fixed ${
-        isBannerOpen ? 'bottom-[7.5rem] sm:bottom-[5.5rem]' : 'bottom-3 sm:bottom-4 md:bottom-5'
-      } left-3 sm:left-4 md:left-6 z-40 group flex items-center justify-center gap-1.5 bg-[#00A8B5] text-white w-10 h-10 md:w-auto md:h-auto md:px-4 md:py-2.5 rounded-full shadow-warm-md hover:bg-[#0B1F41] active:scale-95 transition-all duration-200 cursor-pointer border border-white/25`}
+        isBannerOpen ? 'fab-bottom-banner' : 'fab-bottom'
+      } fab-left z-40 group flex items-center justify-center gap-1.5 bg-[#00A8B5] text-white w-12 h-12 md:w-auto md:h-auto md:min-h-[44px] md:px-4 md:py-2.5 rounded-full shadow-warm-md hover:bg-[#0B1F41] active:scale-95 transition-all duration-200 cursor-pointer border border-white/25`}
     >
       <svg
         viewBox="0 0 24 24"

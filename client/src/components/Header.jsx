@@ -172,14 +172,14 @@ export default function Header({
               href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF1EE] border border-border-subtle items-center justify-center text-[#0B1F41] hover:text-[#FF5A36] transition-colors"
+              className="hidden lg:inline-flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF1EE] border border-border-subtle items-center justify-center text-[#0B1F41] hover:text-[#FF5A36] transition-colors"
               title="Instagram: @danismanimvolkanozkanli"
               aria-label="Instagram sayfamız"
             >
               <Share2 className="w-4 h-4" />
             </a>
 
-            <InstallAppButton variant="header" className="hidden md:inline-flex" />
+            <InstallAppButton variant="header" className="hidden lg:inline-flex" />
 
             <Button
               variant="accent"
@@ -187,7 +187,7 @@ export default function Header({
               onClick={handleQuoteClick}
               icon={ArrowRight}
               iconPosition="right"
-              className="hidden md:inline-flex rounded-xl px-4 py-2 text-xs font-bold whitespace-nowrap shadow-warm-xs"
+              className="hidden lg:inline-flex rounded-xl px-4 py-2 text-xs font-bold whitespace-nowrap shadow-warm-xs"
             >
               Hızlı Teklif Al
             </Button>

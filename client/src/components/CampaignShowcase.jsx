@@ -135,8 +135,8 @@ export default function CampaignShowcase({ onScrollToQuote }) {
                     </div>
                   </div>
 
-                  {/* Decorator */}
-                  <div className="absolute top-4 right-4 text-gray-100 group-hover:text-[#00A8B5]/05 transition-colors">
+                  {/* Decorator (hidden on phones to avoid horizontal overflow on narrow cards) */}
+                  <div className="hidden sm:flex absolute top-4 right-4 w-24 h-24 text-gray-100 group-hover:text-[#00A8B5]/05 transition-colors">
                     <camp.icon className="w-24 h-24" />
                   </div>
                 </div>

@@ -44,7 +44,7 @@ export default function Input({
           required={required}
           className={`
             w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-surface-white border border-border-subtle
-            text-[15px] sm:text-sm text-dark placeholder:text-dark-muted/55
+            text-base lg:text-sm text-dark placeholder:text-dark-muted/55
             py-2.5 px-3.5 transition-all duration-200
             ${Icon ? 'pl-10' : ''}
             focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15

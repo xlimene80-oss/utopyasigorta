@@ -39,6 +39,17 @@
 
   html {
     scroll-behavior: smooth;
+    /* Prevent iOS/Android from inflating text in landscape */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Keep anchor targets clear of the sticky header */
+    scroll-padding-top: 96px;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
   }
 
   html, body, #root {
@@ -51,7 +62,6 @@
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
     overflow-x: hidden;
     overflow-x: clip;
     max-width: 100%;
@@ -76,6 +86,88 @@
     outline-offset: 2px;
     border-radius: 6px;
   }
+
+  button,
+  a,
+  [role='button'],
+  label {
+    touch-action: manipulation;
+  }
+}
+
+/*
+ * iOS / iPadOS Safari auto-zoom guard.
+ * Safari zooms the page when a focused field has font-size < 16px.
+ * Unlayered CSS outranks Tailwind's @layer utilities, so this overrides
+ * text-xs / text-sm on every form control on phones and tablets.
+ */
+@media (max-width: 1024px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Touch devices: give checkboxes/radios a finger-sized hit box */
+@media (pointer: coarse) {
+  input[type='checkbox'],
+  input[type='radio'] {
+    min-width: 1.15rem;
+    min-height: 1.15rem;
+  }
+}
+
+/* Safe-area helpers for notched iPhones / iPads with home indicator */
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+.fab-bottom {
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* While the cookie banner is open, floating buttons hide on phones/tablets
+   (banner is tall there) and sit just above the single-row banner on desktop. */
+.fab-bottom-banner {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .fab-bottom-banner {
+    display: flex !important;
+    bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 640px) {
+  .fab-bottom {
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 768px) {
+  .fab-bottom {
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.fab-left {
+  left: calc(0.75rem + env(safe-area-inset-left, 0px));
+}
+
+.fab-right {
+  right: calc(0.75rem + env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 640px) {
+  .fab-left { left: calc(1rem + env(safe-area-inset-left, 0px)); }
+  .fab-right { right: calc(1rem + env(safe-area-inset-right, 0px)); }
+}
+
+@media (min-width: 768px) {
+  .fab-left { left: calc(1.5rem + env(safe-area-inset-left, 0px)); }
+  .fab-right { right: calc(1.5rem + env(safe-area-inset-right, 0px)); }
 }
 
 /* Modern DFN-style clean card photo container */

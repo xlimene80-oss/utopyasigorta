@@ -98,13 +98,13 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
   return (
     <div
       className={`fixed ${
-        isBannerOpen ? 'bottom-[7.5rem] sm:bottom-[5.5rem]' : 'bottom-3 sm:bottom-4 md:bottom-5'
-      } right-3 sm:right-4 md:right-6 z-40 transition-all duration-300`}
+        isBannerOpen ? 'fab-bottom-banner' : 'fab-bottom'
+      } fab-right z-40 transition-all duration-300`}
     >
       {isOpen ? (
-        <div className="w-[calc(100vw-2rem)] sm:w-88 bg-[#FFFFFF] rounded-2xl border border-border-subtle shadow-warm-lg overflow-hidden">
+        <div className="w-[calc(100vw-1.5rem)] max-w-[calc(100vw-1.5rem)] sm:w-88 sm:max-w-[calc(100vw-2rem)] bg-[#FFFFFF] rounded-2xl border border-border-subtle shadow-warm-lg overflow-hidden flex flex-col max-h-[calc(100dvh-6rem)]">
           {/* Header */}
-          <div className="bg-[#0B1F41] text-white p-4 flex items-center justify-between">
+          <div className="bg-[#0B1F41] text-white p-4 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center p-1 shrink-0">
                 <img
@@ -126,15 +126,15 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
+              className="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
               aria-label="Kapat"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Body */}
-          <div className="p-4.5 max-h-[75vh] overflow-y-auto">
+          <div className="p-4.5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
             {submitted ? (
               <div className="py-5 text-center space-y-3.5">
                 <div className="w-12 h-12 rounded-full bg-[#E6F7F8] text-[#008C97] mx-auto flex items-center justify-center border border-[#00A8B5]/25">
@@ -207,7 +207,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="Örn: BES fon dağılımı, Çocuğuma BES veya TSS hakkında..."
-                      className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-xs text-[#334155] placeholder:text-[#64748B]/60 p-2.5 focus:outline-none focus:border-[#0B1F41] focus:ring-2 focus:ring-[#0B1F41]/15 transition-all resize-none"
+                      className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-base lg:text-xs text-[#334155] placeholder:text-[#64748B]/60 p-2.5 focus:outline-none focus:border-[#0B1F41] focus:ring-2 focus:ring-[#0B1F41]/15 transition-all resize-none"
                     />
                   </div>
 
@@ -279,7 +279,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group flex items-center justify-center gap-1.5 bg-[#0B1F41] text-white w-11 h-11 md:w-auto md:h-auto md:px-4 md:py-2.5 rounded-full shadow-warm-md hover:bg-[#102A54] active:scale-95 transition-all duration-200 cursor-pointer border border-white/20"
+          className="group flex items-center justify-center gap-1.5 bg-[#0B1F41] text-white w-12 h-12 md:w-auto md:h-auto md:min-h-[44px] md:px-4 md:py-2.5 rounded-full shadow-warm-md hover:bg-[#102A54] active:scale-95 transition-all duration-200 cursor-pointer border border-white/20"
           aria-label="Danışmana Sorun"
           title="Finansal Danışman Volkan Özkanlı'ya Sorun"
         >

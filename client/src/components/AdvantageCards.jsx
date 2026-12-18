@@ -106,8 +106,8 @@ export default function AdvantageCards() {
           </p>
         </div>
 
-        {/* Advantage Cards Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Advantage Cards Grid: 1 col phone → 2 cols 7" tablet → 3 cols 10" tablet & desktop */}
+        <div className="grid grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-3 gap-6">
           {advantages.map((adv, index) => (
             <article
               key={adv.title}
