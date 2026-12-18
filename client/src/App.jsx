@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import AdvantageCards from './components/AdvantageCards';
+import CampaignShowcase from './components/CampaignShowcase';
 import TrustBanner from './components/TrustBanner';
 import ProductsSection from './components/ProductsSection';
-import WhyUtopyaSection from './components/WhyUtopyaSection';
+import WhyAgencySection from './components/WhyAgencySection';
 import TeamSection from './components/TeamSection';
 import FaqSection from './components/FaqSection';
 import ContactSection from './components/ContactSection';
@@ -25,17 +27,21 @@ import {
   useSiteSettings,
   normalizeTelHref,
 } from './context/SiteSettingsContext';
-import { getCategoryById } from './data/allianzProducts';
+import { getProductById } from './data/agesaProducts';
 
 const MODAL_HASHES = [
   '#/musteri-giris',
   '#musteri-giris',
   '#/musteri',
   '#musteri',
+  '#/destek',
+  '#destek',
   '#/hasar-bildir',
   '#hasar-bildir',
   '#/hasar',
   '#hasar',
+  '#/bes-hesapla',
+  '#bes-hesapla',
   '#/prim-hesapla',
   '#prim-hesapla',
   '#/hesapla',
@@ -45,8 +51,10 @@ const MODAL_HASHES = [
 const MODAL_PATHS = [
   '/musteri-giris',
   '/musteri',
+  '/destek',
   '/hasar-bildir',
   '/hasar',
+  '/bes-hesapla',
   '/prim-hesapla',
   '/hesapla',
 ];
@@ -56,7 +64,7 @@ export default function App() {
   const [view, setView] = useState('site');
   const [activeProductCategory, setActiveProductCategory] = useState('all');
   const [selectedQuote, setSelectedQuote] = useState({
-    tab: 'kasko',
+    tab: 'bes',
     productLabel: '',
     presetFields: null,
     nonce: 0,
@@ -81,7 +89,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('utopya_cookie_preferences');
+      const stored = localStorage.getItem('vssigorta_cookie_preferences');
       if (stored) {
         setCookiePreferences(JSON.parse(stored));
       }
@@ -110,14 +118,20 @@ export default function App() {
         hash === '#musteri-giris' ||
         hash === '#/musteri' ||
         hash === '#musteri';
-      const isPathClaim = path === '/hasar-bildir' || path === '/hasar';
+      const isPathClaim =
+        path === '/destek' || path === '/hasar-bildir' || path === '/hasar';
       const isHashClaim =
+        hash === '#/destek' ||
+        hash === '#destek' ||
         hash === '#/hasar-bildir' ||
         hash === '#hasar-bildir' ||
         hash === '#/hasar' ||
         hash === '#hasar';
-      const isPathCalculator = path === '/prim-hesapla' || path === '/hesapla';
+      const isPathCalculator =
+        path === '/bes-hesapla' || path === '/prim-hesapla' || path === '/hesapla';
       const isHashCalculator =
+        hash === '#/bes-hesapla' ||
+        hash === '#bes-hesapla' ||
         hash === '#/prim-hesapla' ||
         hash === '#prim-hesapla' ||
         hash === '#/hesapla' ||
@@ -153,28 +167,27 @@ export default function App() {
 
   const handleSaveCookiePreferences = (newPrefs) => {
     try {
-      localStorage.setItem('utopya_cookie_preferences', JSON.stringify(newPrefs));
+      localStorage.setItem('vssigorta_cookie_preferences', JSON.stringify(newPrefs));
       setCookiePreferences(newPrefs);
       window.dispatchEvent(new CustomEvent('cookie_consent_updated', { detail: newPrefs }));
     } catch {}
   };
 
-  // When a product category is chosen from menu or products bar, sync the top Quote Form tab too!
   const handleSelectCategory = useCallback((categoryId, { scrollToProducts = true } = {}) => {
     setActiveProductCategory(categoryId);
-    if (categoryId !== 'all') {
-      const cat = getCategoryById(categoryId);
-      if (cat?.quoteTab) {
+    if (categoryId && categoryId !== 'all') {
+      const prod = getProductById(categoryId);
+      if (prod?.id) {
         setSelectedQuote((prev) => ({
-          tab: cat.quoteTab,
-          productLabel: '',
+          tab: prod.id,
+          productLabel: prod.title || '',
+          presetFields: null,
           nonce: prev.nonce + 1,
         }));
       }
     }
     if (scrollToProducts) {
       setTimeout(() => {
-        // Ürün/teklif görünümünde hem masaüstü hem mobilde ÖNCE Teklif Alma Formu en üstte görünecek şekilde konumlandır
         const el = document.getElementById('teklif-al');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 40);
@@ -188,7 +201,7 @@ export default function App() {
     }));
   }, []);
 
-  const handleRequestQuote = useCallback((tab = 'kasko', productLabel = '', presetFields = null) => {
+  const handleRequestQuote = useCallback((tab = 'bes', productLabel = '', presetFields = null) => {
     setSelectedQuote((prev) => ({
       tab,
       productLabel,
@@ -203,7 +216,14 @@ export default function App() {
     }, 50);
   }, []);
 
-  const handleScrollToQuote = useCallback(() => {
+  const handleScrollToQuote = useCallback((optionalTab) => {
+    if (typeof optionalTab === 'string' && optionalTab) {
+      setSelectedQuote((prev) => ({
+        ...prev,
+        tab: optionalTab,
+        nonce: prev.nonce + 1,
+      }));
+    }
     const el = document.getElementById('teklif-al');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -261,52 +281,56 @@ export default function App() {
     );
   }
 
-  const phone = (settings.phone || '').trim();
-  const telHref = normalizeTelHref(phone);
-  const hasPhone = Boolean(phone && telHref);
-  const agencyTitle = settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi';
+  const phone = (settings.phone || '0541 507 88 90').trim();
+  const telHref = normalizeTelHref(phone) || '+905415078890';
+  const levhaNo = (settings.seddkLevhaNo || 'G231116-BKID').trim();
+  const agencyTitle = settings.agencyTitle || 'Volkan Özkanlı Sigorta Aracılık Hizmetleri';
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#414141] flex flex-col selection:bg-brand-primary-light selection:text-[#003781] overflow-x-clip max-w-full relative">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#334155] flex flex-col selection:bg-[#E6F7F8] selection:text-[#0B1F41] overflow-x-clip max-w-full relative">
       {/* PWA Offline Connectivity & New Version Update Banner */}
       <PwaStatusBanner />
 
       {/* Corporate Top Bar */}
-      <div className="bg-[#003781] text-white py-1.5 sm:py-2 px-3 sm:px-4 text-center text-[11px] sm:text-xs font-medium">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
-          <span className="leading-snug">
+      <div className="bg-[#0B1F41] text-white py-1.5 sm:py-2 px-3 sm:px-4 text-center text-[11px] sm:text-xs font-medium border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+          <span className="leading-snug font-semibold">
             {agencyTitle}
-            <span className="hidden sm:inline">
-              {' '}• Allianz Sigorta A.Ş. &amp; Allianz Yaşam ve Emeklilik A.Ş.
+            <span className="hidden sm:inline text-[#7CE7EF]">
+              {' '}• AgeSA Hayat ve Emeklilik Yetkili Acentesi
             </span>
           </span>
-          {hasPhone && (
+          {levhaNo && (
             <>
-              <span className="text-white/40">|</span>
-              <a href={`tel:${telHref}`} className="text-[#9EDAF2] font-bold hover:underline whitespace-nowrap">
-                {phone}
-              </a>
+              <span className="hidden md:inline text-white/30">|</span>
+              <span className="hidden md:inline text-white/80 font-mono text-[11px]">
+                TOBB Levha: {levhaNo}
+              </span>
             </>
           )}
+          <span className="text-white/30">|</span>
+          <a
+            href={`tel:${telHref}`}
+            className="text-[#7CE7EF] font-bold hover:text-white hover:underline whitespace-nowrap"
+          >
+            {phone}
+          </a>
         </div>
       </div>
 
-      {/* Main Header: Left Allianz SVG Logo, Right Transparent Ütopya Logo + Install Button (md+) + Hamburger */}
+      {/* Main Header */}
       <Header
-        activeCategory={activeProductCategory}
-        onSelectCategory={handleSelectCategory}
         onScrollToQuote={handleScrollToQuote}
-        onOpenCustomerPortal={() => setIsCustomerPortalOpen(true)}
         onOpenClaimModal={() => setIsClaimModalOpen(true)}
         onOpenCalculator={() => setIsCalculatorOpen(true)}
       />
 
-      {/* 6" Phone & 7" Tablet (< md): Slim, Non-Intrusive, Dismissible PWA Install Strip Right Under Header */}
+      {/* Mobile & Small Tablet PWA Install Strip */}
       <InstallAppButton variant="strip" className="md:hidden" />
 
-      {/* Main Content Area: Teklif Formu ALWAYS FIRST, followed by features & coverages underneath */}
+      {/* Main Content */}
       <main className="flex-1 w-full overflow-x-hidden">
-        {/* 1. Hero Section — Quote Form First on Both Desktop & Mobile + Framed Daylight Hero Photo */}
+        {/* 1. Hero - Full-screen with glassmorphism digital business card */}
         <Hero
           onOpenKvkk={() => setIsKvkkOpen(true)}
           onOpenCalculator={() => setIsCalculatorOpen(true)}
@@ -314,26 +338,38 @@ export default function App() {
           onQuoteTabChange={handleQuoteTabChange}
         />
 
-        {/* 2. Allianz 8-Category Insurance Features & Coverages (Directly below Quote Form) */}
+        {/* 2. Advantage Cards - 4 Key Value Props */}
+        <AdvantageCards />
+
+        {/* 3. AgeSA 6-Product Showcase */}
         <ProductsSection
           activeCategory={activeProductCategory}
           onSelectCategory={handleSelectCategory}
           onRequestQuote={handleRequestQuote}
         />
 
-        {/* 3. Trust Highlights */}
+        {/* 4. Trust Highlights */}
         <TrustBanner />
 
-        {/* 4. About / Why Utopya */}
-        <WhyUtopyaSection onScrollToQuote={handleScrollToQuote} />
+        {/* 5. Campaign Showcase - Admin-editable + Instagram Feed */}
+        <CampaignShowcase onScrollToQuote={handleScrollToQuote} />
 
-        {/* 5. Acente Yöneticisi / Ekibimiz (Hidden until photo is uploaded from Admin Panel) */}
+        {/* 6. About Volkan Özkanlı & AgeSA Expertise */}
+        <WhyAgencySection
+          onScrollToQuote={handleScrollToQuote}
+          onOpenCalculator={() => setIsCalculatorOpen(true)}
+        />
+
+        {/* 6. Optional Uploaded Advisor/Team Photo Section */}
         <TeamSection />
 
-        {/* 6. Frequently Asked Questions */}
+        {/* 7. AgeSA BES, Hayat & TSS FAQs */}
         <FaqSection onScrollToQuote={handleScrollToQuote} />
 
-        {/* 7. Contact & Conditional Office Info */}
+        {/* 8. Campaign Showcase - Admin-editable + Instagram Feed */}
+        <CampaignShowcase onScrollToQuote={handleScrollToQuote} />
+
+        {/* 9. Contact Info & Gaziantep Yasem İş Merkezi Map */}
         <ContactSection onScrollToQuote={handleScrollToQuote} />
       </main>
 
@@ -345,14 +381,14 @@ export default function App() {
         }}
         onOpenKvkk={() => setIsKvkkOpen(true)}
         onOpenCookiePreferences={() => setIsCookiePreferencesOpen(true)}
-        onSelectCategory={handleSelectCategory}
+        onSelectProduct={(productId) => handleSelectCategory(productId, { scrollToProducts: true })}
         onScrollToQuote={handleScrollToQuote}
         onOpenCustomerPortal={() => setIsCustomerPortalOpen(true)}
         onOpenClaimModal={() => setIsClaimModalOpen(true)}
         onOpenCalculator={() => setIsCalculatorOpen(true)}
       />
 
-      {/* Floating Interactive Elements (WhatsApp renders ONLY when number is entered in Admin) */}
+      {/* Floating WhatsApp & Advisor Buttons */}
       <WhatsAppButton isBannerOpen={isCookieBannerOpen} />
       <AdvisorWidget
         isBannerOpen={isCookieBannerOpen}
@@ -382,10 +418,10 @@ export default function App() {
           setIsCalculatorOpen(false);
           clearModalUrl();
         }}
-        onRequestExactQuote={(tab, label) => {
+        onRequestExactQuote={(tab, label, presetFields) => {
           setIsCalculatorOpen(false);
           clearModalUrl();
-          handleRequestQuote(tab, label);
+          handleRequestQuote(tab, label, presetFields);
         }}
       />
 

@@ -1,8 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 import fs from 'fs';
 import path from 'path';
+
+async function loadTailwindcss() {
+  const mod = await import('@tailwindcss/vite');
+  return mod.default;
+}
 
 /**
  * Custom Vite plugin:
@@ -12,7 +16,7 @@ import path from 'path';
  */
 function pwaServiceWorkerPlugin() {
   return {
-    name: 'utopya-pwa-sw-inject',
+    name: 'vssigorta-pwa-sw-inject',
     apply: 'build',
     closeBundle() {
       const distDir = path.resolve(process.cwd(), 'dist');
@@ -36,15 +40,14 @@ function pwaServiceWorkerPlugin() {
 
       const builtAssets = [
         ...collectUrls(path.join(distDir, 'assets'), '/assets'),
-        ...collectUrls(path.join(distDir, 'images'), '/images'),
         ...collectUrls(path.join(distDir, 'fonts'), '/fonts'),
       ];
 
-      const buildVersion = `utopya-pwa-v4-${Date.now()}`;
+      const buildVersion = `vssigorta-pwa-v5-${Date.now()}`;
       let swContent = fs.readFileSync(swPath, 'utf-8');
       swContent = swContent
         .replace(
-          "const CACHE_NAME = 'utopya-pwa-v4-dev'; /* __PWA_CACHE_NAME__ */",
+          "const CACHE_NAME = 'vssigorta-pwa-v5-dev'; /* __PWA_CACHE_NAME__ */",
           `const CACHE_NAME = ${JSON.stringify(buildVersion)};`
         )
         .replace(
@@ -60,14 +63,17 @@ function pwaServiceWorkerPlugin() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), pwaServiceWorkerPlugin()],
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true,
+export default defineConfig(async () => {
+  const tailwindcss = await loadTailwindcss();
+  return {
+    plugins: [react(), tailwindcss(), pwaServiceWorkerPlugin()],
+    server: {
+      proxy: {
+        '/api': {
+          target: 'http://localhost:5000',
+          changeOrigin: true,
+        },
       },
     },
-  },
+  };
 });

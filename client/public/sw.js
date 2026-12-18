@@ -1,11 +1,8 @@
 /**
- * Ütopya Sigorta - Allianz Yetkili Acentesi PWA Service Worker (v4)
- *
- * Build sırasında Vite eklentisi tarafından CACHE_VERSION ve BUILD_ASSETS
- * otomatik olarak güncel hash'li dosyalarla doldurulur.
+ * Volkan Özkanlı Sigorta Aracılık Hizmetleri — PWA Service Worker (v5)
  */
 
-const CACHE_NAME = 'utopya-pwa-v4-dev'; /* __PWA_CACHE_NAME__ */
+const CACHE_NAME = 'vssigorta-pwa-v5-dev'; /* __PWA_CACHE_NAME__ */
 
 const PRECACHE_ASSETS = [
   '/',
@@ -21,8 +18,6 @@ const PRECACHE_ASSETS = [
   '/pwa-512x512.png',
   '/maskable-icon-512x512.png',
   '/apple-touch-icon.png',
-  '/images/utopya-logo.png',
-  '/images/utopya-emblem.png',
 ];
 
 const BUILD_ASSETS = []; /* __PWA_BUILD_ASSETS__ */
@@ -72,16 +67,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Harici domain isteklerine müdahale etme
   if (url.origin !== self.location.origin) return;
 
-  // API ve Yönetici Paneli her zaman ağdan taze gelir
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) {
     event.respondWith(fetch(request));
     return;
   }
 
-  // Sayfa gezintileri (SPA): Network-First -> cache('/index.html') -> cache('/offline.html')
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -106,7 +98,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Vite hash'li immutable varlıklar (/assets/*) ve yerel fontlar: Cache-First
   if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -123,7 +114,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Diğer yerel statik varlıklar (ikonlar, görseller, manifest): Stale-While-Revalidate
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const fetchPromise = fetch(request)

@@ -1,86 +1,88 @@
 /**
- * Ütopya Sigorta - Allianz Yetkili Acentesi
- * Merkezi Site Yapılandırması ve Varsayılanlar
- *
- * KRİTİK KURAL: Telefon, WhatsApp, adres, e-posta, SEDDK LEVHA No, MERSİS No,
- * Allianz Bayi Kodu ve SEGEM teknik personel kayıtları varsayılan olarak BOŞ ("") bırakılır.
- * Yalnızca Yönetici Panelinden doldurulup veritabanına kaydedildiğinde ön yüzde koşullu gösterilir.
+ * Volkan Özkanlı Sigorta Aracılık Hizmetleri
+ * AgeSA Hayat ve Emeklilik Yetkili Acentesi — Merkezi Yapılandırma
  */
 
-export const SITE_URL = 'https://utopyasigorta.onrender.com';
+// Use relative origin for dynamic deployment (works on onrender.com, localhost, custom domains)
+export const SITE_URL = typeof window !== 'undefined' ? window.location.origin : '';
 
 export const siteConfig = {
   siteUrl: SITE_URL,
+  domainDisplay: typeof window !== 'undefined' ? window.location.hostname : 'volkan-ozkanli-sigorta.onrender.com',
 
-  // Acente Resmi Unvanı ve Temel Bilgileri
+  // Acente Resmi Unvanı ve Yetkili Danışman Bilgileri
   agency: {
-    name: 'Ütopya Sigorta',
-    title: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
-    legalName: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
-    shortName: 'Ütopya',
-    tagline: 'Allianz Yetkili Acentesi',
-    subTagline: 'Ailenizin ve Emeğinizin Güvenli Limanı',
-    quotePromise: 'Şeffaf teminatlar ve birebir acente danışmanlığıyla yanınızdayız.',
-    authorizedAgency: 'Allianz Yetkili Acentesi',
-    authorizedAgencyNotice: 'Allianz Yetkili Acentesi',
+    name: 'Volkan Özkanlı Sigorta',
+    title: 'Volkan Özkanlı Sigorta Aracılık Hizmetleri',
+    legalName: 'Volkan Özkanlı Sigorta Aracılık Hizmetleri',
+    shortName: 'Volkan Özkanlı',
+    advisorName: 'Volkan Özkanlı',
+    advisorRole: 'Finansal Danışman & Bireysel Emeklilik Uzman Fon Yöneticisi',
+    parentCompany: 'AgeSA Hayat ve Emeklilik',
+    parentCompanyLegal: 'AgeSA Hayat ve Emeklilik A.Ş.',
+    authorizedAgency: 'AgeSA Yetkili Acentesi',
+    tagline: 'AgeSA Hayat ve Emeklilik Yetkili Acentesi',
+    subTagline: 'Geleceğinizi Uzman Fon Yönetimi ve Doğru Güvenceyle Planlayın',
   },
 
-  // Hero Yerel Fotoğrafı (Doğal gün ışığında aile odaklı)
+  // Hero Görseli
   hero: {
     image: '/images/photos/hero-family.jpg',
-    imageAlt: 'Doğal gün ışığında gülümseyen aile — Ütopya Sigorta Allianz Yetkili Acentesi',
+    imageAlt:
+      'Volkan Özkanlı Sigorta Aracılık Hizmetleri — AgeSA Hayat ve Emeklilik Yetkili Acentesi',
   },
 
-  // İletişim Bilgileri (Admin panelinden doldurulana kadar boş)
+  // İletişim ve Gaziantep Şehitkamil Ofis Bilgileri
   contact: {
-    phone: '',
-    phoneRaw: '',
-    whatsapp: '',
-    email: '',
-    address: '',
-    city: '',
-    district: '',
-    mapsUrl: '',
+    phone: '0541 507 88 90',
+    phoneRaw: '+905415078890',
+    whatsapp: '905415078890',
+    email: 'info@volkan-ozkanli-sigorta.com',
+    address:
+      'Mücahitler Mah. 52083 Nolu Sk. Yasem İş Merkezi No: 42/111 Şehitkamil / Gaziantep',
+    city: 'Gaziantep',
+    district: 'Şehitkamil',
+    building: 'Yasem İş Merkezi No: 42/111',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Yasem+%C4%B0%C5%9F+Merkezi+M%C3%BCcahitler+Mah.+52083+Nolu+Sk.+No%3A42+%C5%9Eehitkamil+Gaziantep',
+    mapsEmbedUrl:
+      'https://maps.google.com/maps?q=Yasem%20%C4%B0%C5%9F%20Merkezi%20M%C3%BCcahitler%20Mah.%2052083%20Nolu%20Sk.%20%C5%9Eehitkamil%20Gaziantep&t=&z=16&ie=UTF8&iwloc=&output=embed',
     whatsappDefaultMessage:
-      'Merhaba Ütopya Sigorta, web sitenizden ulaşıyorum. Allianz sigorta teklifleri ve poliçe danışmanlığı hakkında bilgi alabilir miyim?',
+      'Merhaba Volkan Bey, web siteniz üzerinden ulaşıyorum. AgeSA Bireysel Emeklilik (BES), Hayat ve Sağlık sigortası çözümleri hakkında bilgi almak istiyorum.',
+  },
+
+  // Sosyal Medya (Yalnızca aktif Instagram hesabı)
+  social: {
+    instagram: 'https://www.instagram.com/danismanimvolkanozkanli/',
+    instagramHandle: '@danismanimvolkanozkanli',
   },
 
   // Çalışma Saatleri
   workingHours: {
-    weekday: 'Pazartesi - Cumartesi: 08:30 - 18:00',
-    sunday: 'Pazar: Kapalı',
-    emergency: '7/24 Hasar Danışmanlığı',
+    weekday: 'Pazartesi - Cumartesi: 09:00 - 18:30',
+    sunday: 'Pazar: Randevu ile Danışmanlık',
+    emergency: 'WhatsApp & Telefon ile Hızlı Finansal Danışmanlık',
   },
 
-  // Resmi Levha ve Yetki Bilgileri (Admin panelinden doldurulana kadar boş)
+  // Resmi TOBB Levha ve Yetki Bilgileri
   credentials: {
-    seddkLevhaNo: '',
-    saikStatus: '',
-    allianzAgentCode: '',
-    allianzAgency: 'Allianz Yetkili Acentesi',
-    segemStaff: [],
+    tobbLevhaNo: 'G231116-BKID',
+    authorizedAgency: 'AgeSA Hayat ve Emeklilik Yetkili Acentesi',
   },
 
-  // Yasal ve KVKK Sicil Bilgileri (Admin panelinden doldurulana kadar boş)
+  // Yasal ve KVKK Bilgileri
   legalMetadata: {
-    companyTitle: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
+    companyTitle: 'Volkan Özkanlı Sigorta Aracılık Hizmetleri',
     ticaretSicilNo: '',
     mersisNo: '',
     vergiDairesi: '',
     kep: '',
-    kvkkVersion: '1.1',
+    kvkkVersion: '2.0',
     kvkkEffectiveDate: '',
-    cookiePolicyVersion: '1.1',
+    cookiePolicyVersion: '2.0',
     cookiePolicyEffectiveDate: '',
   },
 
-  // Yalnızca Allianz Şirketleri (Diğer şirketler yer almaz)
-  partnerCompanies: [
-    'Allianz Sigorta A.Ş.',
-    'Allianz Yaşam ve Emeklilik A.Ş.',
-  ],
-
-  // Doğrulanmamış sahte metrik veya örnek yorum gösterilmez
-  stats: {},
-  testimonials: [],
+  // Bağlı Olunan Ana Şirket
+  partnerCompanies: ['AgeSA Hayat ve Emeklilik A.Ş.'],
 };

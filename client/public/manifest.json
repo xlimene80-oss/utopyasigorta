@@ -1,67 +1,48 @@
 {
-  "id": "https://utopyasigorta.onrender.com/",
-  "name": "Ütopya Sigorta - Allianz Yetkili Acentesi",
-  "short_name": "Ütopya Sigorta",
-  "description": "Ütopya Sigorta - Allianz Yetkili Acentesi. Bireysel Emeklilik (%20 Devlet Katkısı), Kasko, Trafik, Sağlık, Konut, DASK, Hayat, Seyahat ve Evcil Hayvan sigortalarında hızlı teklif.",
-  "start_url": "https://utopyasigorta.onrender.com/?source=pwa",
-  "scope": "https://utopyasigorta.onrender.com/",
+  "id": "/",
+  "name": "Volkan Özkanlı Sigorta Aracılık Hizmetleri — AgeSA Yetkili Acentesi",
+  "short_name": "VÖ Sigorta",
+  "description": "Volkan Özkanlı Sigorta Aracılık Hizmetleri (AgeSA Hayat ve Emeklilik Yetkili Acentesi). %20 Devlet Katkılı BES, Uzman Fon Yönetimi, 18 Yaş Altı BES, Hayat, Tamamlayıcı Sağlık ve Ferdi Kaza Sigortaları.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "theme_color": "#003781",
-  "background_color": "#FFFFFF",
+  "theme_color": "#0B1F41",
+  "background_color": "#F8FAFC",
   "lang": "tr-TR",
   "dir": "ltr",
   "categories": ["finance", "business"],
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
+      "src": "/volkanlogo.jpg",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/maskable-icon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
     {
       "name": "Hızlı Teklif Al",
       "short_name": "Teklif Al",
-      "description": "1 dakikada Allianz sigorta teklifi oluşturun",
-      "url": "https://utopyasigorta.onrender.com/#teklif-al",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "description": "WhatsApp üzerinden hızlı AgeSA BES, Hayat ve Sağlık teklifi alın",
+      "url": "/#teklif-al",
+      "icons": [{ "src": "/volkanlogo.jpg", "sizes": "512x512", "type": "image/jpeg" }]
     },
     {
-      "name": "Online Hasar Bildir",
-      "short_name": "Hasar Bildir",
-      "description": "7/24 online hasar ihbarı oluşturun",
-      "url": "https://utopyasigorta.onrender.com/#/hasar-bildir",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "name": "BES & Birikim Hesapla",
+      "short_name": "BES Hesapla",
+      "description": "%20 devlet katkılı BES birikim simülasyonu yapın",
+      "url": "/#/prim-hesapla",
+      "icons": [{ "src": "/volkanlogo.jpg", "sizes": "512x512", "type": "image/jpeg" }]
     },
     {
-      "name": "Prim Hesapla",
-      "short_name": "Prim Hesapla",
-      "description": "Tahmini sigorta priminizi hesaplayın",
-      "url": "https://utopyasigorta.onrender.com/#/prim-hesapla",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "Allianz Ürünleri",
+      "name": "AgeSA Ürünlerimiz",
       "short_name": "Ürünler",
-      "description": "8 ana branşta Allianz sigorta ürünlerini inceleyin",
-      "url": "https://utopyasigorta.onrender.com/#urunler",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "description": "BES, Hayat, Sağlık ve Kurumsal çözümleri inceleyin",
+      "url": "/#urunler",
+      "icons": [{ "src": "/volkanlogo.jpg", "sizes": "512x512", "type": "image/jpeg" }]
     }
   ]
 }

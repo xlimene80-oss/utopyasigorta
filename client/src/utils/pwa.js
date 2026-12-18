@@ -52,7 +52,7 @@ export function initPwa() {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
 
-  const earlyPrompt = window.__utopyaDeferredPrompt || null;
+  const earlyPrompt = window.__vsDeferredPrompt || null;
 
   state = {
     ...state,
@@ -76,13 +76,13 @@ export function initPwa() {
   // Capture Chrome/Edge/Samsung Internet/Android native install prompt
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
-    window.__utopyaDeferredPrompt = e;
+    window.__vsDeferredPrompt = e;
     state = { ...state, deferredPrompt: e };
     notify();
   });
 
   window.addEventListener('appinstalled', () => {
-    window.__utopyaDeferredPrompt = null;
+    window.__vsDeferredPrompt = null;
     state = { ...state, isInstalled: true, deferredPrompt: null };
     notify();
   });
@@ -150,14 +150,14 @@ export function subscribePwaState(callback) {
 }
 
 export async function promptPwaInstall() {
-  const promptEvent = state.deferredPrompt || (typeof window !== 'undefined' ? window.__utopyaDeferredPrompt : null);
+  const promptEvent = state.deferredPrompt || (typeof window !== 'undefined' ? window.__vsDeferredPrompt : null);
   if (!promptEvent) {
     return { outcome: 'manual' };
   }
   try {
     await promptEvent.prompt();
     const result = await promptEvent.userChoice;
-    window.__utopyaDeferredPrompt = null;
+    window.__vsDeferredPrompt = null;
     state = {
       ...state,
       deferredPrompt: null,

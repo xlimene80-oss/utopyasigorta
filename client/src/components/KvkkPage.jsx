@@ -6,37 +6,28 @@ import { useSiteSettings, normalizeTelHref } from '../context/SiteSettingsContex
 export default function KvkkPage({ onBackToSite }) {
   const { settings } = useSiteSettings();
 
-  const agencyTitle = settings.legalName || settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi';
-  const address = (settings.address || '').trim();
-  const phone = (settings.phone || '').trim();
-  const telHref = normalizeTelHref(phone);
-  const email = (settings.email || '').trim();
+  const agencyTitle =
+    settings.legalName ||
+    settings.agencyTitle ||
+    'Volkan Özkanlı Sigorta Aracılık Hizmetleri';
+  const address = (
+    settings.address ||
+    'Mücahitler Mah. 52083 Nolu Sk. Yasem İş Merkezi No: 42/111 Şehitkamil / Gaziantep'
+  ).trim();
+  const phone = (settings.phone || '0541 507 88 90').trim();
+  const telHref = normalizeTelHref(phone) || '+905415078890';
+  const email = (settings.email || 'info@volkan-ozkanli-sigorta.com').trim();
   const kep = (settings.kep || '').trim();
-  const sicil = (settings.ticaretSicilNo || '').trim();
-  const mersis = (settings.mersisNo || '').trim();
-  const vergi = (settings.vergiDairesi || '').trim();
-  const levha = (settings.seddkLevhaNo || '').trim();
-  const agentCode = (settings.allianzAgentCode || '').trim();
-
-  const registryParts = [
-    sicil ? { label: 'Ticaret Sicil No', value: sicil } : null,
-    mersis ? { label: 'MERSİS No', value: mersis } : null,
-    vergi ? { label: 'Vergi Dairesi / No', value: vergi } : null,
-    levha ? { label: 'SEDDK Levha No', value: levha } : null,
-    agentCode ? { label: 'Allianz Bayi Kodu', value: agentCode } : null,
-  ].filter(Boolean);
-
-  const hasContactRow = Boolean(email || kep || phone);
+  const levha = (settings.seddkLevhaNo || 'G231116-BKID').trim();
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#414141] py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#334155] py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-6">
-        {/* Top Bar */}
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-border-subtle">
           <button
             type="button"
             onClick={onBackToSite}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-border-subtle text-xs sm:text-sm font-semibold text-[#003781] hover:bg-brand-primary-light transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-border-subtle text-xs sm:text-sm font-semibold text-[#0B1F41] hover:bg-[#E6F7F8] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Ana Sayfaya Dön</span>
@@ -45,122 +36,109 @@ export default function KvkkPage({ onBackToSite }) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-border-subtle text-xs sm:text-sm font-semibold text-[#414141] hover:text-[#003781] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-border-subtle text-xs sm:text-sm font-semibold text-[#334155] hover:text-[#0B1F41] transition-colors cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span className="hidden sm:inline">Yazdır</span>
           </button>
         </div>
 
-        {/* Document Card */}
         <article className="bg-[#FFFFFF] rounded-2xl border border-border-subtle shadow-warm-sm p-6 sm:p-10 space-y-8 text-left">
           <header className="border-b border-border-subtle pb-6 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-primary-light text-[#003781] text-xs font-semibold border border-[#003781]/20">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F7F8] text-[#008C97] text-xs font-bold border border-[#00A8B5]/25">
               <ShieldCheck className="w-4 h-4" />
               <span>6698 Sayılı KVKK Uyarınca Resmi Bilgilendirme</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#003781] tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F41] tracking-tight leading-tight">
               {agencyTitle}
             </h1>
 
-            <h2 className="text-lg sm:text-xl font-bold text-[#007AB3]">
+            <h2 className="text-lg sm:text-xl font-bold text-[#008C97]">
               KİŞİSEL VERİLERİN İŞLENMESİNE İLİŞKİN AYDINLATMA METNİ
             </h2>
           </header>
 
-          <div className="space-y-7 text-xs sm:text-sm text-[#414141] leading-relaxed">
+          <div className="space-y-7 text-xs sm:text-sm text-[#334155] leading-relaxed">
             <section className="space-y-2.5">
-              <h3 className="text-base sm:text-lg font-bold text-[#003781]">1. Veri Sorumlusu</h3>
-              <div className="bg-[#F4F7FA] p-4 rounded-xl border border-border-subtle space-y-1.5">
+              <h3 className="text-base sm:text-lg font-bold text-[#0B1F41]">1. Veri Sorumlusu</h3>
+              <div className="bg-[#F8FAFC] p-4 rounded-xl border border-border-subtle space-y-1.5">
                 <p>
-                  <strong>Unvan:</strong> {agencyTitle}
+                  <strong>Ünvan:</strong> {agencyTitle} (AgeSA Hayat ve Emeklilik Yetkili Acentesi)
                 </p>
-                {address && (
+                <p>
+                  <strong>Adres:</strong> {address}
+                </p>
+                {levha && (
                   <p>
-                    <strong>Adres:</strong> {address}
+                    <strong>TOBB Levha Kayıt No:</strong> {levha}
                   </p>
                 )}
-                {registryParts.length > 0 && (
-                  <p className="flex flex-wrap gap-x-4 gap-y-1">
-                    {registryParts.map((part) => (
-                      <span key={part.label}>
-                        <strong>{part.label}:</strong> {part.value}
-                      </span>
-                    ))}
-                  </p>
-                )}
-                {hasContactRow && (
-                  <p className="flex flex-wrap gap-x-4 gap-y-1">
-                    {email && (
-                      <span>
-                        <strong>E-posta:</strong>{' '}
-                        <a href={`mailto:${email}`} className="text-[#003781] underline font-semibold">
-                          {email}
-                        </a>
-                      </span>
-                    )}
-                    {kep && (
-                      <span>
-                        <strong>KEP:</strong> {kep}
-                      </span>
-                    )}
-                    {phone && (
-                      <span>
-                        <strong>Telefon:</strong>{' '}
-                        <a href={`tel:${telHref}`} className="text-[#003781] underline font-semibold">
-                          {phone}
-                        </a>
-                      </span>
-                    )}
-                  </p>
-                )}
+                <p className="flex flex-wrap gap-x-4 gap-y-1">
+                  <span>
+                    <strong>E-posta:</strong>{' '}
+                    <a href={`mailto:${email}`} className="text-[#0B1F41] underline font-semibold">
+                      {email}
+                    </a>
+                  </span>
+                  {kep && (
+                    <span>
+                      <strong>KEP:</strong> {kep}
+                    </span>
+                  )}
+                  <span>
+                    <strong>Telefon:</strong>{' '}
+                    <a href={`tel:${telHref}`} className="text-[#0B1F41] underline font-semibold">
+                      {phone}
+                    </a>
+                  </span>
+                </p>
               </div>
             </section>
 
             <section className="space-y-2.5">
-              <h3 className="text-base sm:text-lg font-bold text-[#003781]">
+              <h3 className="text-base sm:text-lg font-bold text-[#0B1F41]">
                 2. İşlenen Kişisel Veriler ve Amaçları
               </h3>
               <p>
-                Sigorta teklif taleplerinizin alınması, değerlendirilmesi, poliçe düzenleme,
-                yenileme ve hasar aracılık süreçlerinin yürütülmesi amacıyla kimlik (ad, soyad,
-                gerektiğinde T.C. kimlik no/doğum yılı), iletişim (telefon, e-posta), müşteri işlem
-                (ürün tercihi, onay zaman damgası, referans no), sigorta konusu bilgileri ve işlem
-                güvenliği verileri işlenmektedir.
+                Bireysel Emeklilik Sistemi (BES), 18 Yaş Altı Çocuğuma BES, Hayat Sigortaları,
+                Tamamlayıcı Sağlık Sigortası (TSS), Ferdi Kaza ve Kurumsal Grup Emeklilik/Hayat
+                teklif taleplerinizin alınması, sözleşme/poliçe düzenleme, fon dağılım danışmanlığı
+                ve müşteri destek süreçlerinin yürütülmesi amacıyla kimlik, iletişim, müşteri işlem
+                ve işlem güvenliği verileriniz KVKK m.5 ve m.6 hükümlerine uygun olarak
+                işlenmektedir.
               </p>
             </section>
 
             <section className="space-y-2.5">
-              <h3 className="text-base sm:text-lg font-bold text-[#003781]">
+              <h3 className="text-base sm:text-lg font-bold text-[#0B1F41]">
                 3. Verilerin Aktarılması
               </h3>
               <p>
                 Kişisel verileriniz yalnızca yetkili acentesi olduğumuz{' '}
-                <strong>Allianz Sigorta A.Ş.</strong> ve{' '}
-                <strong>Allianz Yaşam ve Emeklilik A.Ş.</strong>, Sigorta Bilgi ve Gözetim Merkezi
-                (SBM), SEDDK dahil yetkili kamu kurumları ve teknik barındırma hizmet sağlayıcıları
-                ile KVKK m.8 ve m.9 hükümlerine uygun olarak paylaşılabilir.
+                <strong>AgeSA Hayat ve Emeklilik A.Ş.</strong>, Emeklilik Gözetim Merkezi (EGM),
+                Sigorta Bilgi ve Gözetim Merkezi (SBM), SEDDK ve TOBB dahil yetkili kamu kurumları
+                ile teknik barındırma hizmet sağlayıcılarına KVKK m.8 ve m.9 hükümlerine uygun
+                olarak aktarılabilir.
               </p>
             </section>
 
             <section className="space-y-2.5">
-              <h3 className="text-base sm:text-lg font-bold text-[#003781]">
+              <h3 className="text-base sm:text-lg font-bold text-[#0B1F41]">
                 4. KVKK m.11 Kapsamındaki Haklarınız ve Başvuru
               </h3>
               <p>
                 KVKK m.11 uyarınca kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep
-                etme, düzeltilmesini veya silinmesini isteme ve kanuna aykırı işleme nedeniyle
-                zararın giderilmesini talep etme haklarınızı <strong>{agencyTitle}</strong>&apos;ye
-                başvurarak kullanabilirsiniz.
-                {address ? ` Yazılı başvurularınızı ${address} adresine` : ''}
-                {email ? ` veya ${email} e-posta adresine` : ''} iletebilirsiniz.
+                etme, düzeltilmesini veya silinmesini isteme haklarınızı{' '}
+                <strong>{agencyTitle}</strong>&apos;ye yazılı olarak <strong>{address}</strong>{' '}
+                adresinden veya <strong>{email}</strong> e-posta adresinden başvurarak
+                kullanabilirsiniz.
               </p>
             </section>
           </div>
 
-          <footer className="pt-6 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3 text-xs text-[#5F6670] font-medium">
-            <span>Sürüm: {settings.kvkkVersion || '1.1'}</span>
+          <footer className="pt-6 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B] font-medium">
+            <span>Sürüm: {settings.kvkkVersion || '2.0'}</span>
             {settings.kvkkEffectiveDate && (
               <span>Yürürlük tarihi: {settings.kvkkEffectiveDate}</span>
             )}

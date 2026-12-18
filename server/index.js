@@ -30,13 +30,13 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const APP_URL = process.env.APP_URL || 'https://utopyasigorta.onrender.com';
+const APP_URL = process.env.APP_URL || 'https://www.vssigorta.com.tr';
 
-// Render ve ters vekil sunucular (reverse proxy) arkasında doğru IP ve HTTPS tespiti
 app.set('trust proxy', 1);
 
 const allowedOrigins = new Set([
-  'https://utopyasigorta.onrender.com',
+  'https://www.vssigorta.com.tr',
+  'https://vssigorta.com.tr',
   APP_URL.replace(/\/$/, ''),
   'http://localhost:5173',
   'http://localhost:5000',
@@ -63,7 +63,6 @@ app.use(
   })
 );
 
-// 8MB limit supports admin panel logo & team photo uploads cleanly
 app.use(express.json({ limit: '8mb' }));
 
 // API health endpoint
@@ -72,7 +71,7 @@ app.get('/api/health', async (req, res) => {
     const leads = await getAllLeads();
     res.json({
       status: 'ok',
-      app: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
+      app: 'Volkan Özkanlı Sigorta Aracılık Hizmetleri - AgeSA Yetkili Acentesi',
       url: APP_URL,
       database: process.env.DATABASE_URL ? 'PostgreSQL' : 'SQLite (Local)',
       leadsCount: leads.length,
@@ -95,7 +94,7 @@ app.get('/api/settings', async (req, res) => {
   }
 });
 
-// Protected: Update corporate & legal settings (Requires Bearer token)
+// Protected: Update corporate & legal settings
 app.put('/api/settings', requireAuth, async (req, res) => {
   try {
     const updated = await saveSiteSettings(req.body);
@@ -110,7 +109,7 @@ app.put('/api/settings', requireAuth, async (req, res) => {
   }
 });
 
-// Admin Login endpoint (Rate Limited)
+// Admin Login endpoint
 app.post('/api/auth/login', loginRateLimiter, (req, res) => {
   const { password } = req.body;
   const result = authenticateAdmin(password);
@@ -132,7 +131,7 @@ app.get('/api/auth/verify', requireAuth, (req, res) => {
   return res.json({ success: true, valid: true, user: req.user });
 });
 
-// Create new lead endpoint (Public, Rate Limited & Validated)
+// Create new lead endpoint
 app.post('/api/quote', leadCreationLimiter, async (req, res) => {
   const validation = validateLeadInput(req.body);
 
@@ -151,7 +150,7 @@ app.post('/api/quote', leadCreationLimiter, async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: 'Talebiniz başarıyla alındı. Temsilcimiz en kısa sürede sizi arayacaktır.',
+      message: 'Talebiniz başarıyla alındı. Danışmanımız en kısa sürede sizinle iletişime geçecektir.',
       referenceNo: newLead.referenceNo,
       lead: newLead,
     });
@@ -164,7 +163,7 @@ app.post('/api/quote', leadCreationLimiter, async (req, res) => {
   }
 });
 
-// Protected: Get all leads (Requires Bearer token)
+// Protected: Get all leads
 app.get('/api/leads', requireAuth, async (req, res) => {
   try {
     const leads = await getAllLeads();
@@ -175,7 +174,7 @@ app.get('/api/leads', requireAuth, async (req, res) => {
   }
 });
 
-// Protected: Update lead status or notes (Requires Bearer token)
+// Protected: Update lead status or notes
 app.patch('/api/leads/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
   const { status, adminNote } = req.body;
@@ -192,7 +191,7 @@ app.patch('/api/leads/:id', requireAuth, async (req, res) => {
   }
 });
 
-// Protected: Delete lead (Requires Bearer token)
+// Protected: Delete lead
 app.delete('/api/leads/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
 
@@ -211,7 +210,6 @@ app.delete('/api/leads/:id', requireAuth, async (req, res) => {
 // Serve Vite static frontend in production
 const clientDistPath = path.join(__dirname, '../client/dist');
 
-// Serve Service Worker with no-cache so updates are immediately picked up
 app.get('/sw.js', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.setHeader('Service-Worker-Allowed', '/');
@@ -219,14 +217,12 @@ app.get('/sw.js', (req, res) => {
   res.sendFile(path.join(clientDistPath, 'sw.js'));
 });
 
-// Serve web app manifest on both /manifest.json and /manifest.webmanifest
 app.get(['/manifest.json', '/manifest.webmanifest'], (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.sendFile(path.join(clientDistPath, 'manifest.json'));
 });
 
-// Immutable caching for hashed Vite assets, short/no-cache for index.html
 app.use(
   '/assets',
   express.static(path.join(clientDistPath, 'assets'), {
@@ -245,7 +241,6 @@ app.use(
   })
 );
 
-// Fallback to index.html for SPA routing (Express 5 compatible)
 app.use((req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(clientDistPath, 'index.html'));
@@ -257,7 +252,9 @@ export async function startServer(port = PORT) {
   await initDb();
   return new Promise((resolve) => {
     serverInstance = app.listen(port, () => {
-      console.log(`Ütopya Sigorta sunucusu http://localhost:${port} üzerinde çalışıyor (${APP_URL}).`);
+      console.log(
+        `Volkan Özkanlı Sigorta sunucusu http://localhost:${port} üzerinde çalışıyor (${APP_URL}).`
+      );
       resolve(serverInstance);
     });
   });

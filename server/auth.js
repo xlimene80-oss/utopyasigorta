@@ -1,10 +1,8 @@
 import jwt from 'jsonwebtoken';
 import rateLimit from 'express-rate-limit';
 
-// Get secrets from environment variables
-const JWT_SECRET = process.env.JWT_SECRET || 'utopya-sigorta-jwt-secret-dev-key-982341';
+const JWT_SECRET = process.env.JWT_SECRET || 'vssigorta-jwt-secret-dev-key-982341';
 
-// Rate limiter for admin login (20 attempts per 15 minutes, successful logins are skipped)
 export const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -17,7 +15,6 @@ export const loginRateLimiter = rateLimit({
   },
 });
 
-// Rate limiter for public lead creation (30 requests per 15 minutes per IP)
 export const leadCreationLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
@@ -29,7 +26,6 @@ export const leadCreationLimiter = rateLimit({
   },
 });
 
-// Admin login verification and JWT issuance
 export function authenticateAdmin(password) {
   if (!password || typeof password !== 'string') {
     return { success: false, error: 'Şifre gereklidir.' };
@@ -40,17 +36,14 @@ export function authenticateAdmin(password) {
     ? process.env.ADMIN_PASSWORD.trim().replace(/^["']|["']$/g, '')
     : null;
 
-  // Ortam değişkeninde ADMIN_PASSWORD tanımlıysa yalnızca o geçerlidir;
-  // aksi halde yerel geliştirme için varsayılan şifre kullanılır.
   const isMatch = envPass
     ? inputPass === envPass || inputPass === process.env.ADMIN_PASSWORD
-    : inputPass === 'utopya2026!';
+    : inputPass === 'vssigorta2026!';
 
   if (!isMatch) {
     return { success: false, error: 'Hatalı yönetici şifresi.' };
   }
 
-  // 24 saat geçerli imzalı token üretilir
   const token = jwt.sign(
     { role: 'admin', issuedAt: Date.now() },
     JWT_SECRET,
@@ -60,7 +53,6 @@ export function authenticateAdmin(password) {
   return { success: true, token, expiresIn: '24h' };
 }
 
-// Middleware to protect admin routes
 export function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -89,7 +81,6 @@ export function requireAuth(req, res, next) {
   }
 }
 
-// Lead form input validation
 export function validateLeadInput(data) {
   const errors = [];
   const fullName = typeof data.fullName === 'string' ? data.fullName.trim() : '';
@@ -99,14 +90,13 @@ export function validateLeadInput(data) {
     errors.push('Ad Soyad 2 ile 100 karakter arasında olmalıdır.');
   }
 
-  // Phone must contain digits and at least 10 numbers (e.g. 0532 123 45 67)
   const digitsOnly = phone.replace(/\D/g, '');
   if (digitsOnly.length < 10 || digitsOnly.length > 13) {
     errors.push('Lütfen geçerli bir telefon numarası giriniz (en az 10 hane).');
   }
 
-  // Zorunlu KVKK Aydınlatma Metni Onay Kontrolü
-  const hasKvkkConsent = data.kvkkConsent === true || data.kvkkConsent === 'true' || data.kvkkConsent === 1;
+  const hasKvkkConsent =
+    data.kvkkConsent === true || data.kvkkConsent === 'true' || data.kvkkConsent === 1;
   if (!hasKvkkConsent) {
     errors.push('Aydınlatma Metni onayı zorunludur.');
   }
@@ -117,14 +107,17 @@ export function validateLeadInput(data) {
     sanitized: {
       fullName,
       phone,
-      productType: typeof data.productType === 'string' ? data.productType.slice(0, 50) : 'genel',
+      productType: typeof data.productType === 'string' ? data.productType.slice(0, 50) : 'bes',
       message: typeof data.message === 'string' ? data.message.slice(0, 1000) : '',
       source: typeof data.source === 'string' ? data.source.slice(0, 50) : 'web',
       details: typeof data.details === 'object' && data.details !== null ? data.details : {},
       kvkkConsent: true,
       marketingConsent: Boolean(data.marketingConsent),
-      consentTimestamp: typeof data.consentTimestamp === 'string' ? data.consentTimestamp : new Date().toISOString(),
-      kvkkVersion: typeof data.kvkkVersion === 'string' ? data.kvkkVersion : '1.0',
+      consentTimestamp:
+        typeof data.consentTimestamp === 'string'
+          ? data.consentTimestamp
+          : new Date().toISOString(),
+      kvkkVersion: typeof data.kvkkVersion === 'string' ? data.kvkkVersion : '2.0',
     },
   };
 }

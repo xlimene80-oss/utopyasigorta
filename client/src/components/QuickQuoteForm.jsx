@@ -1,64 +1,48 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Car,
-  Shield,
-  HeartPulse,
-  Home,
-  Plane,
-  PawPrint,
-  Signpost,
-  Heart,
   CheckCircle2,
-  ArrowRight,
   RotateCcw,
   Sparkles,
   Lock,
   AlertCircle,
+  MessageCircle,
+  Phone,
 } from 'lucide-react';
 import Card from './ui/Card';
 import Input from './ui/Input';
 import Button from './ui/Button';
-import GoldBarIcon from './GoldBarIcon';
-import { useSiteSettings } from '../context/SiteSettingsContext';
-
-const PRIMARY_TABS = [
-  { id: 'kasko', label: 'Kasko', icon: Car, categoryId: 'arac' },
-  { id: 'trafik', label: 'Trafik', icon: Shield, categoryId: 'arac' },
-  { id: 'saglik', label: 'Sağlık', icon: HeartPulse, categoryId: 'saglik' },
-  { id: 'konut', label: 'Konut & DASK', icon: Home, categoryId: 'konut' },
-];
-
-const EXTRA_TABS = [
-  { id: 'bes', label: 'BES (%20)', icon: GoldBarIcon, categoryId: 'bes' },
-  { id: 'hayat', label: 'Hayat', icon: Heart, categoryId: 'hayat' },
-  { id: 'seyahat', label: 'Seyahat', icon: Plane, categoryId: 'seyahat' },
-  { id: 'evcil_hayvan', label: 'Evcil Hayvan', icon: PawPrint, categoryId: 'evcil_hayvan' },
-  { id: 'diger', label: 'Diğer', icon: Signpost, categoryId: 'diger' },
-];
-
-const ALL_TABS = [...PRIMARY_TABS, ...EXTRA_TABS];
+import { AGESA_PRODUCTS } from '../data/agesaProducts';
+import {
+  useSiteSettings,
+  normalizeWhatsAppDigits,
+  normalizeTelHref,
+} from '../context/SiteSettingsContext';
 
 export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange }) {
   const { settings } = useSiteSettings();
   const nameInputRef = useRef(null);
-  const [activeTab, setActiveTab] = useState('kasko');
+  const [activeTab, setActiveTab] = useState('bes');
   const [selectedProductLabel, setSelectedProductLabel] = useState('');
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
-    plateNumber: '',
-    documentSerial: '',
-    idNumber: '',
     birthYear: '',
-    healthType: 'tamamlayici',
-    cityDistrict: '',
-    buildingType: 'ev-sahibi',
-    monthlyBudget: '',
-    lifePlanType: 'birikimli',
-    travelRegion: 'schengen',
-    travelDuration: '',
-    petType: 'kedi',
-    petAge: '',
+    // BES
+    monthlyContribution: '',
+    fundPreference: 'FonPro Uzman Fon Yönetimi',
+    // 18 Yaş Altı BES
+    childAge: '',
+    // Hayat
+    lifeProductType: 'Vergi Avantajlı Hayat Sigortası',
+    // Sağlık (TSS & ÖSS)
+    healthPlanType: 'Tamamlayıcı Sağlık (TSS) - Bireysel',
+    // Ferdi Kaza
+    occupation: '',
+    // Kurumsal
+    companyName: '',
+    employeeCount: '',
+    corporatePlanType: 'İşveren Grup Emeklilik / OKS',
+    // Ortak Not
     extraNote: '',
   });
 
@@ -67,14 +51,15 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState('');
   const [referenceCode, setReferenceCode] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     if (!selectedQuote || !selectedQuote.tab) return;
-    const validTab = ALL_TABS.some((t) => t.id === selectedQuote.tab)
+    const validTab = AGESA_PRODUCTS.some((t) => t.id === selectedQuote.tab)
       ? selectedQuote.tab
-      : 'kasko';
+      : 'bes';
     setActiveTab(validTab);
     setSelectedProductLabel(selectedQuote.productLabel || '');
     if (selectedQuote.presetFields && typeof selectedQuote.presetFields === 'object') {
@@ -94,18 +79,50 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
     }
   }, [selectedQuote]);
 
-  const handleTabSelect = (tab) => {
-    setActiveTab(tab.id);
+  const handleTabSelect = (prod) => {
+    setActiveTab(prod.id);
     setSelectedProductLabel('');
     setSubmitted(false);
     if (onTabChange) {
-      onTabChange(tab.id, tab.categoryId);
+      onTabChange(prod.id);
     }
   };
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errorMessage) setErrorMessage('');
+  };
+
+  const buildBranchSummaryLines = (branchId) => {
+    const lines = [];
+    if (branchId === 'bes') {
+      if (formData.birthYear) lines.push(`• Doğum Yılı: ${formData.birthYear}`);
+      if (formData.monthlyContribution)
+        lines.push(`• Aylık Hedef Katkı Payı: ${formData.monthlyContribution}`);
+      if (formData.fundPreference) lines.push(`• Fon Tercihi: ${formData.fundPreference}`);
+    } else if (branchId === 'cocuk_bes') {
+      if (formData.childAge) lines.push(`• Çocuğun Yaşı / Doğum Yılı: ${formData.childAge}`);
+      if (formData.monthlyContribution)
+        lines.push(`• Aylık Hedef Katkı Payı: ${formData.monthlyContribution}`);
+    } else if (branchId === 'hayat') {
+      if (formData.birthYear) lines.push(`• Doğum Yılı: ${formData.birthYear}`);
+      if (formData.lifeProductType) lines.push(`• Plan Tercihi: ${formData.lifeProductType}`);
+    } else if (branchId === 'saglik') {
+      if (formData.birthYear) lines.push(`• Doğum Yılı: ${formData.birthYear}`);
+      if (formData.healthPlanType) lines.push(`• Sağlık Kapsamı: ${formData.healthPlanType}`);
+    } else if (branchId === 'ferdi_kaza') {
+      if (formData.birthYear) lines.push(`• Doğum Yılı: ${formData.birthYear}`);
+      if (formData.occupation) lines.push(`• Meslek: ${formData.occupation}`);
+    } else if (branchId === 'kurumsal') {
+      if (formData.companyName) lines.push(`• Kurum / Firma: ${formData.companyName}`);
+      if (formData.employeeCount) lines.push(`• Çalışan Sayısı: ${formData.employeeCount}`);
+      if (formData.corporatePlanType)
+        lines.push(`• Kurumsal Çözüm: ${formData.corporatePlanType}`);
+    }
+    if (formData.extraNote.trim()) {
+      lines.push(`• Not: ${formData.extraNote.trim()}`);
+    }
+    return lines;
   };
 
   const handleSubmit = async (e) => {
@@ -125,7 +142,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
 
     if (!kvkkConsent) {
       setErrorMessage(
-        'Teklif alabilmek için KVKK Aydınlatma Metni onay kutusunu işaretlemeniz zorunludur.'
+        'Teklif talebinizi iletebilmek için KVKK Aydınlatma Metni onay kutusunu işaretlemeniz zorunludur.'
       );
       return;
     }
@@ -134,21 +151,40 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
     setErrorMessage('');
 
     const consentTimestamp = new Date().toISOString();
-    const activeTabObj = ALL_TABS.find((t) => t.id === activeTab);
-    const productTitle = selectedProductLabel || activeTabObj?.label || activeTab.toUpperCase();
+    const activeProd = AGESA_PRODUCTS.find((t) => t.id === activeTab) || AGESA_PRODUCTS[0];
+    const productTitle = selectedProductLabel || activeProd.title;
+    const detailLines = buildBranchSummaryLines(activeTab);
 
+    const whatsappDigits = normalizeWhatsAppDigits(settings.whatsapp || '905415078890');
+    const formattedMsg = [
+      'Merhaba Volkan Bey,',
+      'web siteniz üzerinden hızlı teklif / danışmanlık talebi iletiyorum:',
+      '',
+      `• Branş: ${productTitle}`,
+      `• Ad Soyad: ${trimmedName}`,
+      `• Telefon: ${formData.phone.trim()}`,
+      ...detailLines,
+    ].join('\n');
+
+    const waUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(formattedMsg)}`;
+    setLastWhatsappUrl(waUrl);
+
+    // Open WhatsApp directly within the user gesture so browser popup blockers allow it
+    try {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch {}
+
+    // Also persist lead to local/backend CRM database asynchronously
     try {
       const res = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           productType: activeTab,
-          source: 'hero_form',
+          source: 'hero_whatsapp_form',
           fullName: trimmedName,
           phone: formData.phone.trim(),
-          message: formData.extraNote
-            ? `${productTitle} teklif talebi — ${formData.extraNote}`
-            : `${productTitle} teklif talebi`,
+          message: `${productTitle}${formData.extraNote ? ` — ${formData.extraNote}` : ''}`,
           details: {
             ...formData,
             selectedProduct: productTitle,
@@ -156,26 +192,19 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
           kvkkConsent: true,
           marketingConsent: Boolean(marketingConsent),
           consentTimestamp,
-          kvkkVersion: settings.kvkkVersion || '1.1',
+          kvkkVersion: settings.kvkkVersion || '2.0',
         }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         setReferenceCode(data.referenceNo || '');
-        setSubmitted(true);
-      } else {
-        setErrorMessage(
-          data.error ||
-            'Talebiniz gönderilirken bir hata oluştu. Lütfen bilgilerinizi kontrol edip tekrar deneyiniz.'
-        );
       }
     } catch {
-      setErrorMessage(
-        'Sunucuya şu an ulaşılamıyor. Lütfen birkaç saniye sonra tekrar deneyiniz.'
-      );
+      // WhatsApp redirection already succeeded even if offline/static
     } finally {
       setLoading(false);
+      setSubmitted(true);
     }
   };
 
@@ -185,161 +214,161 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
     setMarketingConsent(false);
     setErrorMessage('');
     setSelectedProductLabel('');
+    setLastWhatsappUrl('');
     setFormData({
       fullName: '',
       phone: '',
-      plateNumber: '',
-      documentSerial: '',
-      idNumber: '',
       birthYear: '',
-      healthType: 'tamamlayici',
-      cityDistrict: '',
-      buildingType: 'ev-sahibi',
-      monthlyBudget: '',
-      lifePlanType: 'birikimli',
-      travelRegion: 'schengen',
-      travelDuration: '',
-      petType: 'kedi',
-      petAge: '',
+      monthlyContribution: '',
+      fundPreference: 'FonPro Uzman Fon Yönetimi',
+      childAge: '',
+      lifeProductType: 'Vergi Avantajlı Hayat Sigortası',
+      healthPlanType: 'Tamamlayıcı Sağlık (TSS) - Bireysel',
+      occupation: '',
+      companyName: '',
+      employeeCount: '',
+      corporatePlanType: 'İşveren Grup Emeklilik / OKS',
       extraNote: '',
     });
   };
+
+  const agencyPhone = (settings.phone || '0541 507 88 90').trim();
+  const agencyTelHref = normalizeTelHref(agencyPhone);
 
   return (
     <Card
       id="teklif-al"
       variant="white"
       padding="none"
-      className="scroll-mt-24 shadow-warm-lg border-2 border-[#003781]/20 rounded-2xl overflow-hidden relative bg-[#FFFFFF]"
+      className="scroll-mt-24 shadow-warm-lg border border-border-subtle rounded-2xl overflow-hidden relative bg-[#FFFFFF]"
     >
       {/* Form Top Header */}
-      <div className="bg-[#003781] text-white px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3">
+      <div className="bg-gradient-to-r from-[#0B1F41] to-[#102A54] text-white px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3">
         <div className="text-left">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#9EDAF2] uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            Hızlı Teklif Formu
+            AgeSA Yetkili Acentesi • Hızlı Teklif
           </span>
           <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
-            1 Dakikada Allianz Teklifinizi Alın
+            Hızlı Teklif &amp; Uzman Fon Danışmanlığı Alın
           </h2>
         </div>
         <div
-          className="hidden sm:flex items-center gap-1.5 text-[11px] text-white bg-white/10 px-3 py-1.5 rounded-full border border-white/20 shrink-0"
+          className="hidden sm:flex items-center gap-1.5 text-[11px] text-white/90 bg-white/10 px-3 py-1.5 rounded-full border border-white/15 shrink-0"
           title="Kişisel verileriniz 6698 sayılı KVKK standartlarında korunur"
         >
-          <Lock className="w-3 h-3 text-[#9EDAF2]" />
+          <Lock className="w-3 h-3 text-[#00A8B5]" />
           <span>KVKK Güvencesi</span>
         </div>
       </div>
 
-      {/* Primary & Secondary Category Tabs (2 cols on 6" phone for comfortable 44px touch, 4 cols on 7"/10" tablet & desktop) */}
-      <div className="p-2.5 sm:p-3 bg-[#F4F7FA] border-b border-border-subtle space-y-2">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          {PRIMARY_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
+      {/* 6 AgeSA Product Tabs (2 cols on 6" phones, 3 cols on tablets & desktop) */}
+      <div className="p-2.5 sm:p-3 bg-[#F8FAFC] border-b border-border-subtle">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+          {AGESA_PRODUCTS.map((prod) => {
+            const Icon = prod.icon;
+            const isActive = activeTab === prod.id;
             return (
               <button
-                key={tab.id}
+                key={prod.id}
                 type="button"
-                onClick={() => handleTabSelect(tab)}
+                onClick={() => handleTabSelect(prod)}
                 className={`
-                  flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer min-w-0
+                  flex items-center justify-start gap-2 min-h-[44px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer min-w-0 text-left
                   ${
                     isActive
-                      ? 'bg-[#003781] text-white shadow-warm-xs'
-                      : 'bg-[#FFFFFF] text-[#414141] hover:text-[#003781] border border-border-subtle'
+                      ? 'bg-[#0B1F41] text-white shadow-warm-xs border border-[#0B1F41]'
+                      : 'bg-[#FFFFFF] text-[#0B1F41] hover:border-[#00A8B5] border border-border-subtle'
                   }
                 `}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    isActive ? 'text-white' : 'text-[#003781]'
+                    isActive ? 'text-[#00A8B5]' : 'text-[#00A8B5]'
                   }`}
                 />
-                <span className="truncate">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          {EXTRA_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTabSelect(tab)}
-                className={`
-                  inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
-                  ${
-                    isActive
-                      ? 'bg-[#007AB3] text-white shadow-warm-xs'
-                      : 'bg-[#FFFFFF] text-[#414141] hover:text-[#003781] border border-border-subtle'
-                  }
-                `}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{tab.label}</span>
+                <span className="truncate">{prod.shortName}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Form Content / Success State */}
+      {/* Form Body */}
       <div className="p-5 sm:p-6">
         {submitted ? (
-          <div className="py-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-full bg-brand-primary-light text-[#003781] mx-auto flex items-center justify-center border border-[#003781]/20">
+          <div className="py-5 text-center space-y-4">
+            <div className="w-14 h-14 rounded-full bg-[#E6F7F8] text-[#00A8B5] mx-auto flex items-center justify-center border border-[#00A8B5]/30">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <div>
+            <div className="space-y-1.5">
               {referenceCode && (
-                <span className="text-xs font-bold uppercase tracking-wider text-[#003781] bg-brand-primary-light px-3 py-1 rounded-full">
-                  Referans No: {referenceCode}
+                <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#0B1F41] bg-[#E6F7F8] px-3 py-1 rounded-full">
+                  Talep No: {referenceCode}
                 </span>
               )}
-              <h4 className="text-xl font-bold text-[#003781] mt-2.5">
-                Talebiniz Acentemize Ulaştı!
+              <h4 className="text-xl font-extrabold text-[#0B1F41]">
+                Talebiniz WhatsApp&apos;a Aktarıldı!
               </h4>
-              <p className="text-sm text-[#414141] max-w-sm mx-auto mt-1.5 leading-relaxed">
-                Sayın <strong>{formData.fullName}</strong>,{' '}
-                {settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi'} temsilcimiz
-                teklifinizi hazırlayıp en kısa sürede sizi arayacaktır.
+              <p className="text-sm text-[#475569] max-w-md mx-auto leading-relaxed">
+                Sayın <strong className="text-[#0B1F41]">{formData.fullName}</strong>, teklif
+                mesajınız doğrudan Finansal Danışman <strong>Volkan Özkanlı</strong>&apos;nın
+                WhatsApp hattına hazırlandı. Pencere otomatik açılmadıysa aşağıdaki butona
+                tıklayabilirsiniz.
               </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+              {lastWhatsappUrl && (
+                <a
+                  href={lastWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl bg-[#FF5A36] hover:bg-[#E54826] text-white text-xs sm:text-sm font-bold shadow-warm-sm transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>WhatsApp Mesajını Gönder</span>
+                </a>
+              )}
+              {agencyTelHref && (
+                <a
+                  href={`tel:${agencyTelHref}`}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded-xl bg-[#F8FAFC] hover:bg-[#E6F7F8] border border-border-subtle text-xs sm:text-sm font-bold text-[#0B1F41] transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-[#00A8B5]" />
+                  <span>{agencyPhone}</span>
+                </a>
+              )}
             </div>
 
             <div className="pt-2">
               <Button variant="subtle" size="sm" icon={RotateCcw} onClick={handleReset}>
-                Yeni Bir Teklif Talebi Oluştur
+                Yeni Teklif Formu Oluştur
               </Button>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {selectedProductLabel && (
-              <div className="px-3.5 py-2 rounded-xl bg-brand-primary-light border border-[#003781]/20 text-xs text-[#003781] font-semibold flex items-center justify-between gap-2">
-                <span>Seçili Ürün: {selectedProductLabel}</span>
+              <div className="px-3.5 py-2 rounded-xl bg-[#E6F7F8] border border-[#00A8B5]/30 text-xs text-[#0B1F41] font-semibold flex items-center justify-between gap-2">
+                <span>Seçili Hizmet: {selectedProductLabel}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedProductLabel('')}
-                  className="text-[11px] underline cursor-pointer"
+                  className="text-[11px] text-[#008C97] underline cursor-pointer"
                 >
-                  Temizle
+                  Değiştir
                 </button>
               </div>
             )}
 
-            {activeTab === 'bes' && (
-              <div className="px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] border border-[#007AB3]/25 text-xs text-[#003781] flex items-center gap-2.5">
-                <GoldBarIcon className="w-5 h-5 text-[#007AB3] shrink-0" />
-                <span>
-                  <strong>%20 Devlet Katkısı</strong> ve altın / değerli maden fonu seçenekleriyle
-                  Allianz Yaşam ve Emeklilik BES planınızı birlikte oluşturalım.
-                </span>
+            {/* Dynamic Branch Info Strip */}
+            {(activeTab === 'bes' || activeTab === 'cocuk_bes') && (
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#E6F7F8]/70 border border-[#00A8B5]/25 text-xs text-[#0B1F41] text-left leading-snug">
+                <strong className="text-[#008C97]">%20 Devlet Katkısı + FonPro:</strong>{' '}
+                {activeTab === 'cocuk_bes'
+                  ? '18 yaş altı çocuklarınız için ayrı %20 devlet katkısı ve uzun vadeli eğitim/gelecek fon sepeti oluşturulur.'
+                  : 'Uzman Fon Yöneticisi Volkan Özkanlı rehberliğinde birikimleriniz aktif fon dağılımıyla yönetilir.'}
               </div>
             )}
 
@@ -348,13 +377,13 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
               <Input
                 ref={nameInputRef}
                 label="Adınız Soyadınız"
-                placeholder="Örn: Ad Soyad"
+                placeholder="Örn: Ahmet Yılmaz"
                 value={formData.fullName}
                 onChange={(e) => handleInputChange('fullName', e.target.value)}
                 required
               />
               <Input
-                label="Telefon Numaranız"
+                label="Cep Telefonunuz"
                 type="tel"
                 placeholder="05XX XXX XX XX"
                 value={formData.phone}
@@ -363,110 +392,47 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
               />
             </div>
 
-            {/* Tab-Specific Fields */}
-            {activeTab === 'kasko' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="Araç Plakası"
-                  placeholder="34 ABC 123"
-                  value={formData.plateNumber}
-                  onChange={(e) => handleInputChange('plateNumber', e.target.value)}
-                />
-                <Input
-                  label="Ruhsat Seri No / T.C. (Opsiyonel)"
-                  placeholder="AA 123456 veya T.C."
-                  value={formData.documentSerial}
-                  onChange={(e) => handleInputChange('documentSerial', e.target.value)}
-                />
-              </div>
-            )}
-
-            {activeTab === 'trafik' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="Araç Plakası"
-                  placeholder="34 XYZ 789"
-                  value={formData.plateNumber}
-                  onChange={(e) => handleInputChange('plateNumber', e.target.value)}
-                />
-                <Input
-                  label="T.C. / Vergi No (Opsiyonel)"
-                  placeholder="11 haneli T.C. no"
-                  value={formData.idNumber}
-                  onChange={(e) => handleInputChange('idNumber', e.target.value)}
-                />
-              </div>
-            )}
-
-            {activeTab === 'saglik' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="Doğum Yılınız"
-                  type="number"
-                  min="1930"
-                  max="2026"
-                  placeholder="Örn: 1988"
-                  value={formData.birthYear}
-                  onChange={(e) => handleInputChange('birthYear', e.target.value)}
-                />
-                <div className="flex flex-col gap-1.5 text-left">
-                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
-                    Poliçe Türü
-                  </label>
-                  <select
-                    value={formData.healthType}
-                    onChange={(e) => handleInputChange('healthType', e.target.value)}
-                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
-                  >
-                    <option value="tamamlayici">Tamamlayıcı Sağlık (TSS)</option>
-                    <option value="moduler-ozel">Modüler / Özel Sağlık (ÖSS)</option>
-                    <option value="yabanci">Yabancı Sağlık Sigortası</option>
-                    <option value="kritik-dijital">Kritik Hastalık / Dijital Doktorum</option>
-                  </select>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'konut' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="İl / İlçe"
-                  placeholder="Örn: İl / İlçe"
-                  value={formData.cityDistrict}
-                  onChange={(e) => handleInputChange('cityDistrict', e.target.value)}
-                />
-                <div className="flex flex-col gap-1.5 text-left">
-                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
-                    Mülk / Poliçe Türü
-                  </label>
-                  <select
-                    value={formData.buildingType}
-                    onChange={(e) => handleInputChange('buildingType', e.target.value)}
-                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
-                  >
-                    <option value="ev-sahibi">Ev Sahibiyim (Yuvam Konut + DASK)</option>
-                    <option value="kiraci">Kiracıyım (Kiracı Eşya Güvencesi)</option>
-                    <option value="sadece-dask">Sadece Zorunlu Deprem (DASK)</option>
-                    <option value="isyeri">İş Yerim / KOBİ / Site Sigortası</option>
-                  </select>
-                </div>
-              </div>
-            )}
-
+            {/* Branch-Specific Fields */}
             {activeTab === 'bes' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
-                  label="Doğum Yılınız (veya Çocuğun)"
-                  type="number"
-                  placeholder="Örn: 1990"
-                  value={formData.birthYear}
-                  onChange={(e) => handleInputChange('birthYear', e.target.value)}
+                  label="Aylık Hedef Katkı Payı (TL)"
+                  placeholder="Örn: 3.500 TL"
+                  value={formData.monthlyContribution}
+                  onChange={(e) => handleInputChange('monthlyContribution', e.target.value)}
+                />
+                <div className="flex flex-col gap-1.5 text-left">
+                  <label className="text-xs font-semibold tracking-wide text-[#0B1F41]">
+                    Fon &amp; Danışmanlık Tercihi
+                  </label>
+                  <select
+                    value={formData.fundPreference}
+                    onChange={(e) => handleInputChange('fundPreference', e.target.value)}
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#0B1F41] py-2.5 px-3.5 focus:outline-none focus:border-[#00A8B5] focus:ring-2 focus:ring-[#00A8B5]/15"
+                  >
+                    <option value="FonPro Uzman Fon Yönetimi">FonPro / Uzman Fon Yönetimi</option>
+                    <option value="Altın & Kıymetli Maden Fonları">Altın &amp; Kıymetli Maden Fonları</option>
+                    <option value="Dengeli / Döviz Endeksli Sepet">Dengeli &amp; Döviz Endeksli Sepet</option>
+                    <option value="Büyüme & Hisse Senedi Fonları">Büyüme &amp; Hisse Senedi Fonları</option>
+                    <option value="Mevcut BES Fon Danışmanlığı / Aktarım">Mevcut BES Aktarım &amp; Fon Analizi</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'cocuk_bes' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Input
+                  label="Çocuğunuzun Yaşı veya Doğum Yılı"
+                  placeholder="Örn: 4 Yaş veya 2022"
+                  value={formData.childAge}
+                  onChange={(e) => handleInputChange('childAge', e.target.value)}
                 />
                 <Input
-                  label="Aylık Hedef Katkı Payı (TL)"
-                  placeholder="Örn: 3.000 TL"
-                  value={formData.monthlyBudget}
-                  onChange={(e) => handleInputChange('monthlyBudget', e.target.value)}
+                  label="Aylık Hedef Birikim Tutarı (TL)"
+                  placeholder="Örn: 2.500 TL"
+                  value={formData.monthlyContribution}
+                  onChange={(e) => handleInputChange('monthlyContribution', e.target.value)}
                 />
               </div>
             )}
@@ -476,89 +442,119 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                 <Input
                   label="Doğum Yılınız"
                   type="number"
+                  min="1940"
+                  max="2008"
                   placeholder="Örn: 1986"
                   value={formData.birthYear}
                   onChange={(e) => handleInputChange('birthYear', e.target.value)}
                 />
                 <div className="flex flex-col gap-1.5 text-left">
-                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
-                    Hayat Planı Tercihi
+                  <label className="text-xs font-semibold tracking-wide text-[#0B1F41]">
+                    Hayat Sigortası Çözümü
                   </label>
                   <select
-                    value={formData.lifePlanType}
-                    onChange={(e) => handleInputChange('lifePlanType', e.target.value)}
-                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
+                    value={formData.lifeProductType}
+                    onChange={(e) => handleInputChange('lifeProductType', e.target.value)}
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#0B1F41] py-2.5 px-3.5 focus:outline-none focus:border-[#00A8B5] focus:ring-2 focus:ring-[#00A8B5]/15"
                   >
-                    <option value="birikimli">Yaşamaya Değer (TL / USD Birikimli)</option>
-                    <option value="geri-odeyen">Geri Ödeyen / Prim İadeli</option>
-                    <option value="yillik">Yıllık Hayat Sigortası</option>
+                    <option value="Vergi Avantajlı Hayat Sigortası">Vergi Avantajlı Hayat Sigortası</option>
+                    <option value="Hayata Yatırım (Birikimli Hayat)">Hayata Yatırım (Döviz/TL Birikimli)</option>
+                    <option value="Hayat Güvencem">Hayat Güvencem (Aile Koruma)</option>
+                    <option value="Kredim Güvende">Kredim Güvende Hayat Sigortası</option>
                   </select>
                 </div>
               </div>
             )}
 
-            {activeTab === 'seyahat' && (
+            {activeTab === 'saglik' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Input
+                  label="Doğum Yılınız"
+                  type="number"
+                  min="1940"
+                  max="2026"
+                  placeholder="Örn: 1990"
+                  value={formData.birthYear}
+                  onChange={(e) => handleInputChange('birthYear', e.target.value)}
+                />
                 <div className="flex flex-col gap-1.5 text-left">
-                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
-                    Seyahat Bölgesi
+                  <label className="text-xs font-semibold tracking-wide text-[#0B1F41]">
+                    Sağlık Poliçesi Tercihi
                   </label>
                   <select
-                    value={formData.travelRegion}
-                    onChange={(e) => handleInputChange('travelRegion', e.target.value)}
-                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
+                    value={formData.healthPlanType}
+                    onChange={(e) => handleInputChange('healthPlanType', e.target.value)}
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#0B1F41] py-2.5 px-3.5 focus:outline-none focus:border-[#00A8B5] focus:ring-2 focus:ring-[#00A8B5]/15"
                   >
-                    <option value="schengen">Avrupa / Schengen (Vize Uyumlu)</option>
-                    <option value="tum-dunya">Tüm Dünya (ABD / İngiltere dahil)</option>
-                    <option value="yurtici">Yurt İçi Seyahat</option>
-                    <option value="ogrenci">Yurt Dışı Eğitim / Erasmus</option>
+                    <option value="Tamamlayıcı Sağlık (TSS) - Bireysel">Tamamlayıcı Sağlık (TSS) — Bireysel</option>
+                    <option value="Tamamlayıcı Sağlık (TSS) - Aile Paketi">Tamamlayıcı Sağlık (TSS) — Aile Paketi</option>
+                    <option value="Özel Sağlık Sigortası (ÖSS)">Özel Sağlık Sigortası (ÖSS)</option>
                   </select>
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'ferdi_kaza' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
-                  label="Tahmini Tarih / Gün Sayısı"
-                  placeholder="Örn: 15 gün"
-                  value={formData.travelDuration}
-                  onChange={(e) => handleInputChange('travelDuration', e.target.value)}
+                  label="Doğum Yılınız"
+                  type="number"
+                  min="1940"
+                  max="2008"
+                  placeholder="Örn: 1985"
+                  value={formData.birthYear}
+                  onChange={(e) => handleInputChange('birthYear', e.target.value)}
+                />
+                <Input
+                  label="Mesleğiniz (Opsiyonel)"
+                  placeholder="Örn: Mühendis, Esnaf, Öğretmen..."
+                  value={formData.occupation}
+                  onChange={(e) => handleInputChange('occupation', e.target.value)}
                 />
               </div>
             )}
 
-            {activeTab === 'evcil_hayvan' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {activeTab === 'kurumsal' && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <Input
+                  label="Firma / Kurum Adı"
+                  placeholder="Firma Ünvanı"
+                  value={formData.companyName}
+                  onChange={(e) => handleInputChange('companyName', e.target.value)}
+                />
+                <Input
+                  label="Çalışan Sayısı"
+                  placeholder="Örn: 25 Kişi"
+                  value={formData.employeeCount}
+                  onChange={(e) => handleInputChange('employeeCount', e.target.value)}
+                />
                 <div className="flex flex-col gap-1.5 text-left">
-                  <label className="text-xs font-semibold tracking-wide text-[#414141]">
-                    Patili Dostunuz
+                  <label className="text-xs font-semibold tracking-wide text-[#0B1F41]">
+                    Kurumsal Ürün
                   </label>
                   <select
-                    value={formData.petType}
-                    onChange={(e) => handleInputChange('petType', e.target.value)}
-                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#414141] py-2.5 px-3.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15"
+                    value={formData.corporatePlanType}
+                    onChange={(e) => handleInputChange('corporatePlanType', e.target.value)}
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-border-subtle text-[15px] sm:text-sm text-[#0B1F41] py-2.5 px-3.5 focus:outline-none focus:border-[#00A8B5] focus:ring-2 focus:ring-[#00A8B5]/15"
                   >
-                    <option value="kedi">Kedi</option>
-                    <option value="kopek">Köpek</option>
+                    <option value="İşveren Grup Emeklilik / OKS">İşveren Grup Emeklilik / OKS</option>
+                    <option value="Grup Hayat Sigortası">Grup Hayat Sigortası</option>
+                    <option value="Grup Sağlık & Ferdi Kaza">Grup Sağlık &amp; Ferdi Kaza</option>
                   </select>
                 </div>
-                <Input
-                  label="Yaşı & Irkı (Opsiyonel)"
-                  placeholder="Örn: 2 yaş, Golden"
-                  value={formData.petAge}
-                  onChange={(e) => handleInputChange('petAge', e.target.value)}
-                />
               </div>
             )}
 
-            {activeTab === 'diger' && (
-              <Input
-                label="İlgilendiğiniz Sigorta Branşı / Notunuz"
-                placeholder="Örn: Ferdi Kaza, Siber Güvence, Tarım, Nakliyat..."
-                value={formData.extraNote}
-                onChange={(e) => handleInputChange('extraNote', e.target.value)}
-              />
-            )}
+            <Input
+              label="Eklemek İstediğiniz Not (Opsiyonel)"
+              placeholder="Sorunuz veya özel beklentinizi kısaca yazabilirsiniz..."
+              value={formData.extraNote}
+              onChange={(e) => handleInputChange('extraNote', e.target.value)}
+            />
 
-            {/* ZORUNLU KVKK ONAY KUTUSU (Gönder butonunun hemen üzerinde) */}
+            {/* Mandatory KVKK Consent */}
             <div className="pt-2.5 pb-1 space-y-2 text-left border-t border-border-subtle">
-              <label className="flex items-start gap-2.5 text-xs text-[#414141] cursor-pointer select-none">
+              <label className="flex items-start gap-2.5 text-xs text-[#0B1F41] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   required
@@ -567,7 +563,7 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                     setKvkkConsent(e.target.checked);
                     if (errorMessage) setErrorMessage('');
                   }}
-                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-[#003781] focus:ring-[#003781] shrink-0 accent-[#003781]"
+                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-[#0B1F41] focus:ring-[#00A8B5] shrink-0 accent-[#0B1F41]"
                 />
                 <span className="leading-snug">
                   <button
@@ -576,33 +572,35 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
                       e.preventDefault();
                       if (onOpenKvkk) onOpenKvkk();
                     }}
-                    className="font-bold text-[#003781] underline hover:text-[#007AB3] cursor-pointer"
+                    className="font-bold text-[#008C97] underline hover:text-[#0B1F41] cursor-pointer"
                   >
                     KVKK Aydınlatma Metni
                   </button>
                   &apos;ni okudum, kişisel verilerimin{' '}
-                  <strong>{settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi'}</strong>{' '}
-                  tarafından teklif ve aracılık süreçleri kapsamında işlenmesini onaylıyorum.{' '}
-                  <span className="text-[#003781] font-bold">*</span>
+                  <strong>
+                    {settings.agencyTitle || 'Volkan Özkanlı Sigorta Aracılık Hizmetleri'}
+                  </strong>{' '}
+                  tarafından teklif ve danışmanlık süreçleri kapsamında işlenmesini onaylıyorum.{' '}
+                  <span className="text-[#FF5A36] font-bold">*</span>
                 </span>
               </label>
 
-              <label className="flex items-start gap-2.5 text-xs text-[#5F6670] cursor-pointer select-none">
+              <label className="flex items-start gap-2.5 text-xs text-[#475569] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={marketingConsent}
                   onChange={(e) => setMarketingConsent(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-[#003781] focus:ring-[#003781] shrink-0 accent-[#003781]"
+                  className="mt-0.5 w-4 h-4 rounded border-border-subtle text-[#0B1F41] focus:ring-[#00A8B5] shrink-0 accent-[#0B1F41]"
                 />
                 <span className="leading-snug">
-                  Kampanya ve duyurular için ticari elektronik ileti almak istiyorum. (İsteğe bağlı)
+                  Fon bültenleri ve bilgilendirmeler için ileti almak istiyorum. (İsteğe bağlı)
                 </span>
               </label>
             </div>
 
             {errorMessage && (
-              <div className="p-2.5 rounded-xl bg-[#F4F7FA] border border-[#003781] text-xs text-[#003781] font-semibold flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="p-2.5 rounded-xl bg-[#FFF1EE] border border-[#FF5A36]/40 text-xs text-[#0B1F41] font-semibold flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-[#FF5A36] shrink-0 mt-0.5" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -610,20 +608,23 @@ export default function QuickQuoteForm({ onOpenKvkk, selectedQuote, onTabChange 
             <div className="pt-1">
               <Button
                 type="submit"
-                variant="primary"
+                variant="accent"
                 size="lg"
                 fullWidth
                 disabled={loading || !kvkkConsent}
-                icon={ArrowRight}
-                iconPosition="right"
-                className="font-bold tracking-wide min-h-[48px]"
+                icon={MessageCircle}
+                iconPosition="left"
+                className="font-bold tracking-wide min-h-[48px] shadow-warm-sm"
               >
-                {loading ? 'Teklif Talebiniz İletiliyor...' : 'Ücretsiz Allianz Teklifi Al'}
+                {loading
+                  ? 'WhatsApp Teklif Mesajı Hazırlanıyor...'
+                  : 'WhatsApp ile Hızlı Teklif Al (0541 507 88 90)'}
               </Button>
             </div>
 
-            <p className="text-[11px] text-center text-[#5F6670] leading-snug">
-              Ücretsiz danışmanlık • Bağlayıcılığı yoktur • Allianz Sigorta A.Ş. & Allianz Yaşam ve Emeklilik A.Ş. Yetkili Acentesi
+            <p className="text-[11px] text-center text-[#475569] leading-snug">
+              Ücretsiz birebir danışmanlık • AgeSA Hayat ve Emeklilik Yetkili Acentesi • TOBB Levha No:{' '}
+              <strong className="text-[#0B1F41]">{settings.seddkLevhaNo || 'G231116-BKID'}</strong>
             </p>
           </form>
         )}

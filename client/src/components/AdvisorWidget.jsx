@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import Button from './ui/Button';
 import Input from './ui/Input';
-import { useSiteSettings } from '../context/SiteSettingsContext';
+import { useSiteSettings, normalizeWhatsAppDigits } from '../context/SiteSettingsContext';
 
 export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
   const { settings } = useSiteSettings();
@@ -26,6 +26,10 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
   const [kvkkConsent, setKvkkConsent] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
 
+  const advisorName = settings.advisorName || 'Volkan Özkanlı';
+  const whatsappDigits =
+    normalizeWhatsAppDigits(settings.whatsapp || settings.phone || '') || '905415078890';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.fullName.trim() || !formData.phone.trim()) {
@@ -41,6 +45,15 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
     setLoading(true);
     setErrorMsg('');
 
+    const waText = [
+      `Merhaba ${advisorName} Bey, web sitenizdeki Danışmana Sorun penceresinden yazıyorum:`,
+      `• Ad Soyad: ${formData.fullName.trim()}`,
+      `• Telefon: ${formData.phone.trim()}`,
+      formData.message.trim() ? `• Mesajım: ${formData.message.trim()}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
     try {
       const res = await fetch('/api/quote', {
         method: 'POST',
@@ -54,24 +67,24 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
           kvkkConsent: true,
           marketingConsent: Boolean(marketingConsent),
           consentTimestamp: new Date().toISOString(),
-          kvkkVersion: settings.kvkkVersion || '1.1',
+          kvkkVersion: settings.kvkkVersion || '2.0',
         }),
       });
 
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
-        setReferenceNo(data.referenceNo || '');
-        setSubmitted(true);
-      } else {
-        setErrorMsg(
-          data.error ||
-            'Mesajınız gönderilemedi. Lütfen telefon numaranızı kontrol edip tekrar deneyiniz.'
-        );
+      if (res.ok && data.referenceNo) {
+        setReferenceNo(data.referenceNo);
       }
     } catch {
-      setErrorMsg('Sunucuya ulaşılamadı. Lütfen birkaç saniye sonra tekrar deneyiniz.');
+      // Non-blocking fallback to WhatsApp
     } finally {
       setLoading(false);
+      setSubmitted(true);
+      window.open(
+        `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(waText)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
     }
   };
 
@@ -91,18 +104,22 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
       {isOpen ? (
         <div className="w-[calc(100vw-2rem)] sm:w-88 bg-[#FFFFFF] rounded-2xl border border-border-subtle shadow-warm-lg overflow-hidden">
           {/* Header */}
-          <div className="bg-[#003781] text-white p-4 flex items-center justify-between">
+          <div className="bg-[#0B1F41] text-white p-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center p-1 shrink-0">
-                <img src="/icon-192.png" alt="Ütopya Sigorta" className="w-full h-full object-contain" />
+                <img
+                  src="/icon-192.png"
+                  alt="Volkan Özkanlı Sigorta"
+                  className="w-full h-full object-contain rounded-full"
+                />
               </div>
 
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
-                  <h4 className="font-bold text-sm leading-tight">Acente Danışmanı</h4>
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#9EDAF2]" />
+                  <h4 className="font-bold text-sm leading-tight">{advisorName}</h4>
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#00A8B5]" />
                 </div>
-                <p className="text-[10px] text-white/80">Allianz Yetkili Acentesi</p>
+                <p className="text-[10px] text-[#7CE7EF]">AgeSA Hayat ve Emeklilik Yetkili Acentesi</p>
               </div>
             </div>
 
@@ -120,19 +137,21 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
           <div className="p-4.5 max-h-[75vh] overflow-y-auto">
             {submitted ? (
               <div className="py-5 text-center space-y-3.5">
-                <div className="w-12 h-12 rounded-full bg-brand-primary-light text-[#003781] mx-auto flex items-center justify-center border border-[#003781]/20">
+                <div className="w-12 h-12 rounded-full bg-[#E6F7F8] text-[#008C97] mx-auto flex items-center justify-center border border-[#00A8B5]/25">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#003781] bg-brand-primary-light px-2.5 py-1 rounded-full">
-                    Takip No: {referenceNo}
-                  </span>
-                  <h5 className="text-base font-bold text-[#003781] mt-2">
-                    Mesajınız Danışmanımıza İletildi
+                  {referenceNo && (
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B1F41] bg-[#F8FAFC] border border-border-subtle px-2.5 py-1 rounded-full">
+                      Takip No: {referenceNo}
+                    </span>
+                  )}
+                  <h5 className="text-base font-bold text-[#0B1F41] mt-2">
+                    Mesajınız WhatsApp&apos;a Aktarıldı
                   </h5>
-                  <p className="text-xs text-[#414141] max-w-xs mx-auto mt-1 leading-relaxed">
-                    Sayın <strong>{formData.fullName}</strong>, temsilcimiz{' '}
-                    <strong>{formData.phone}</strong> numaranızdan en kısa sürede dönüş yapacaktır.
+                  <p className="text-xs text-[#475569] max-w-xs mx-auto mt-1 leading-relaxed">
+                    Sayın <strong>{formData.fullName}</strong>, danışmanımız{' '}
+                    <strong>{advisorName}</strong> en kısa sürede size yanıt verecektir.
                   </p>
                 </div>
 
@@ -147,11 +166,11 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
               </div>
             ) : (
               <div className="space-y-3.5">
-                <div className="p-3 rounded-xl bg-[#F4F7FA] border border-border-subtle text-xs text-[#414141] leading-relaxed flex items-start gap-2 text-left">
-                  <MessageSquareText className="w-4 h-4 text-[#003781] shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-border-subtle text-xs text-[#334155] leading-relaxed flex items-start gap-2 text-left">
+                  <MessageSquareText className="w-4 h-4 text-[#00A8B5] shrink-0 mt-0.5" />
                   <p>
-                    Merhaba! {settings.agencyTitle || 'Ütopya Sigorta - Allianz Yetkili Acentesi'}{' '}
-                    olarak poliçeler ve teminatlar hakkında tüm sorularınızı buradan iletebilirsiniz.
+                    Merhaba! %20 devlet katkılı BES, FonPro fon yönetimi, çocuk BES, hayat veya
+                    tamamlayıcı sağlık hakkında tüm sorularınızı iletebilirsiniz.
                   </p>
                 </div>
 
@@ -180,21 +199,20 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                   />
 
                   <div className="flex flex-col gap-1.5 text-left">
-                    <label className="text-xs font-semibold tracking-wide text-[#414141]">
+                    <label className="text-xs font-semibold tracking-wide text-[#334155]">
                       Sormak İstediğiniz
                     </label>
                     <textarea
                       rows={2}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Örn: Kasko, TSS veya %20 devlet katkılı BES hakkında..."
-                      className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-xs text-[#414141] placeholder:text-[#5F6670]/60 p-2.5 focus:outline-none focus:border-[#003781] focus:ring-2 focus:ring-[#003781]/15 transition-all resize-none"
+                      placeholder="Örn: BES fon dağılımı, Çocuğuma BES veya TSS hakkında..."
+                      className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-xs text-[#334155] placeholder:text-[#64748B]/60 p-2.5 focus:outline-none focus:border-[#0B1F41] focus:ring-2 focus:ring-[#0B1F41]/15 transition-all resize-none"
                     />
                   </div>
 
-                  {/* Mandatory KVKK Consent */}
                   <div className="pt-1 pb-1 space-y-2 text-left border-t border-border-subtle">
-                    <label className="flex items-start gap-2 text-[11px] text-[#414141] cursor-pointer select-none">
+                    <label className="flex items-start gap-2 text-[11px] text-[#334155] cursor-pointer select-none">
                       <input
                         type="checkbox"
                         required
@@ -203,7 +221,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                           setKvkkConsent(e.target.checked);
                           if (errorMsg) setErrorMsg('');
                         }}
-                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-[#003781] shrink-0 accent-[#003781]"
+                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-[#0B1F41] shrink-0 accent-[#0B1F41]"
                       />
                       <span className="leading-tight">
                         <button
@@ -212,45 +230,45 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                             e.preventDefault();
                             if (onOpenKvkk) onOpenKvkk();
                           }}
-                          className="font-bold text-[#003781] underline hover:text-[#007AB3] cursor-pointer"
+                          className="font-bold text-[#0B1F41] underline hover:text-[#008C97] cursor-pointer"
                         >
                           KVKK Aydınlatma Metni
                         </button>
                         &apos;ni okudum, kabul ediyorum.{' '}
-                        <span className="text-[#003781] font-bold">*</span>
+                        <span className="text-[#FF5A36] font-bold">*</span>
                       </span>
                     </label>
 
-                    <label className="flex items-start gap-2 text-[11px] text-[#5F6670] cursor-pointer select-none">
+                    <label className="flex items-start gap-2 text-[11px] text-[#64748B] cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={marketingConsent}
                         onChange={(e) => setMarketingConsent(e.target.checked)}
-                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-[#003781] shrink-0 accent-[#003781]"
+                        className="mt-0.5 w-3.5 h-3.5 rounded border-border-subtle text-[#0B1F41] shrink-0 accent-[#0B1F41]"
                       />
                       <span className="leading-tight">
-                        Kampanya ve duyurular için ticari ileti onayı veriyorum. (İsteğe bağlı)
+                        Bilgilendirme ve duyurular için ticari ileti onayı veriyorum. (İsteğe bağlı)
                       </span>
                     </label>
                   </div>
 
                   {errorMsg && (
-                    <p className="text-xs text-[#003781] bg-[#F4F7FA] border border-[#003781]/30 rounded-lg p-2 font-semibold">
+                    <p className="text-xs text-[#E54826] bg-[#FFF1EE] border border-[#FF5A36]/30 rounded-lg p-2 font-semibold">
                       {errorMsg}
                     </p>
                   )}
 
                   <Button
                     type="submit"
-                    variant="primary"
+                    variant="accent"
                     size="md"
                     fullWidth
                     disabled={loading || !kvkkConsent}
                     icon={Send}
                     iconPosition="right"
-                    className="font-semibold text-xs"
+                    className="font-bold text-xs"
                   >
-                    {loading ? 'Gönderiliyor...' : 'Danışmana İlet'}
+                    {loading ? 'İletiliyor...' : 'WhatsApp ile Danışmana İlet'}
                   </Button>
                 </form>
               </div>
@@ -261,12 +279,12 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group flex items-center justify-center gap-1.5 bg-[#003781] text-white w-11 h-11 md:w-auto md:h-auto md:px-3.5 md:py-2.5 rounded-full shadow-warm-md hover:bg-[#002860] active:scale-95 transition-all duration-200 cursor-pointer border border-white/20"
+          className="group flex items-center justify-center gap-1.5 bg-[#0B1F41] text-white w-11 h-11 md:w-auto md:h-auto md:px-4 md:py-2.5 rounded-full shadow-warm-md hover:bg-[#102A54] active:scale-95 transition-all duration-200 cursor-pointer border border-white/20"
           aria-label="Danışmana Sorun"
-          title="Acente Danışmanına Sorun"
+          title="Finansal Danışman Volkan Özkanlı'ya Sorun"
         >
-          <MessageSquareText className="w-4.5 h-4.5 md:w-4 md:h-4 text-white shrink-0" />
-          <span className="hidden md:inline text-xs font-semibold tracking-wide">Danışmana Sorun</span>
+          <MessageSquareText className="w-4.5 h-4.5 md:w-4 md:h-4 text-[#00A8B5] shrink-0" />
+          <span className="hidden md:inline text-xs font-bold tracking-wide">Danışmana Sorun</span>
         </button>
       )}
     </div>

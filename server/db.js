@@ -14,33 +14,37 @@ let pgPool = null;
 let sqliteDb = null;
 
 export const DEFAULT_SITE_SETTINGS = {
-  agencyTitle: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
-  legalName: 'Ütopya Sigorta - Allianz Yetkili Acentesi',
-  tagline: 'Allianz Yetkili Acentesi',
-  subTagline: 'Ailenizin ve Emeğinizin Güvenli Limanı',
-  phone: '',
-  whatsapp: '',
-  email: '',
-  address: '',
-  city: '',
-  district: '',
-  mapsUrl: '',
-  workingHoursWeekday: 'Pazartesi - Cumartesi: 08:30 - 18:00',
-  workingHoursSunday: 'Pazar: Kapalı',
-  workingHoursEmergency: '7/24 Hasar Danışmanlığı',
-  seddkLevhaNo: '',
-  saikStatus: '',
+  agencyTitle: 'Volkan Özkanlı Sigorta Aracılık Hizmetleri',
+  legalName: 'Volkan Özkanlı Sigorta Aracılık Hizmetleri',
+  advisorName: 'Volkan Özkanlı',
+  advisorRole: 'Finansal Danışman & Bireysel Emeklilik Uzman Fon Yöneticisi',
+  tagline: 'AgeSA Hayat ve Emeklilik Yetkili Acentesi',
+  subTagline: 'Geleceğiniz, Birikiminiz ve Aileniz İçin Uzman Finansal Güvence',
+  phone: '0541 507 88 90',
+  whatsapp: '905415078890',
+  email: 'info@vssigorta.com.tr',
+  address: 'Mücahitler Mah. 52083 Nolu Sk. Yasem İş Merkezi No: 42/111 Şehitkamil / Gaziantep',
+  city: 'Gaziantep',
+  district: 'Şehitkamil',
+  mapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Yasem+%C4%B0%C5%9F+Merkezi+M%C3%BCcahitler+Mah+52083+Nolu+Sk+No+42+%C5%9Eehitkamil+Gaziantep',
+  instagramUrl: 'https://www.instagram.com/danismanimvolkanozkanli/',
+  workingHoursWeekday: 'Pazartesi - Cumartesi: 09:00 - 18:30',
+  workingHoursSunday: 'Pazar: Randevu ile Danışmanlık',
+  workingHoursEmergency: 'WhatsApp Üzerinden Hızlı Fon & Poliçe Destek Hattı',
+  seddkLevhaNo: 'G231116-BKID',
+  saikStatus: 'TOBB Sigorta Acenteleri Levhasına Kayıtlı Yetkili Acente',
   mersisNo: '',
   ticaretSicilNo: '',
   vergiDairesi: '',
   kep: '',
-  allianzAgentCode: '',
+  agencyPartnerCode: '',
   segemStaff: [],
   customLogoUrl: '',
   teamPhotoUrl: '',
-  teamTitle: 'Acente Yöneticisi ve Ekibimiz',
+  teamTitle: 'Volkan Özkanlı — Finansal Danışman & BES Uzman Fon Yöneticisi',
   teamDescription: '',
-  kvkkVersion: '1.1',
+  kvkkVersion: '2.0',
   kvkkEffectiveDate: '',
 };
 
@@ -55,6 +59,7 @@ function sanitizeDataUrlOrPath(val, maxLen = 4_000_000) {
   if (!trimmed) return '';
   if (
     trimmed.startsWith('data:image/') ||
+    trimmed === '/logo.png' ||
     trimmed.startsWith('/images/') ||
     trimmed.startsWith('https://') ||
     trimmed.startsWith('http://')
@@ -84,8 +89,10 @@ export function normalizeSiteSettings(raw = {}) {
   const stringFields = [
     ['agencyTitle', 180],
     ['legalName', 220],
-    ['tagline', 120],
-    ['subTagline', 180],
+    ['advisorName', 120],
+    ['advisorRole', 180],
+    ['tagline', 140],
+    ['subTagline', 200],
     ['phone', 40],
     ['whatsapp', 40],
     ['email', 160],
@@ -93,6 +100,7 @@ export function normalizeSiteSettings(raw = {}) {
     ['city', 80],
     ['district', 80],
     ['mapsUrl', 500],
+    ['instagramUrl', 300],
     ['workingHoursWeekday', 120],
     ['workingHoursSunday', 120],
     ['workingHoursEmergency', 120],
@@ -102,7 +110,7 @@ export function normalizeSiteSettings(raw = {}) {
     ['ticaretSicilNo', 80],
     ['vergiDairesi', 140],
     ['kep', 160],
-    ['allianzAgentCode', 80],
+    ['agencyPartnerCode', 80],
     ['teamTitle', 160],
     ['teamDescription', 800],
     ['kvkkVersion', 32],
@@ -135,7 +143,6 @@ export function normalizeSiteSettings(raw = {}) {
   return merged;
 }
 
-// Initialize Database connection
 export async function initDb() {
   if (databaseUrl && (databaseUrl.startsWith('postgres://') || databaseUrl.startsWith('postgresql://'))) {
     isPostgres = true;
@@ -164,7 +171,7 @@ export async function initDb() {
           kvkk_consent BOOLEAN DEFAULT TRUE,
           marketing_consent BOOLEAN DEFAULT FALSE,
           consent_timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-          kvkk_version VARCHAR(32) DEFAULT '1.1',
+          kvkk_version VARCHAR(32) DEFAULT '2.0',
           created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
         );
@@ -183,7 +190,7 @@ export async function initDb() {
             ALTER TABLE leads ADD COLUMN consent_timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
           EXCEPTION WHEN duplicate_column THEN END;
           BEGIN
-            ALTER TABLE leads ADD COLUMN kvkk_version VARCHAR(32) DEFAULT '1.1';
+            ALTER TABLE leads ADD COLUMN kvkk_version VARCHAR(32) DEFAULT '2.0';
           EXCEPTION WHEN duplicate_column THEN END;
         END $$;
       `);
@@ -208,7 +215,7 @@ export async function initDb() {
       fs.mkdirSync(dataDir, { recursive: true });
     }
 
-    const sqlitePath = path.join(dataDir, 'utopya.db');
+    const sqlitePath = path.join(dataDir, 'vssigorta.db');
     sqliteDb = new DatabaseSync(sqlitePath);
 
     sqliteDb.exec(`
@@ -226,7 +233,7 @@ export async function initDb() {
         kvkk_consent INTEGER DEFAULT 1,
         marketing_consent INTEGER DEFAULT 0,
         consent_timestamp TEXT,
-        kvkk_version TEXT DEFAULT '1.1',
+        kvkk_version TEXT DEFAULT '2.0',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
@@ -243,7 +250,7 @@ export async function initDb() {
       sqliteDb.exec('ALTER TABLE leads ADD COLUMN consent_timestamp TEXT');
     }
     if (!columns.includes('kvkk_version')) {
-      sqliteDb.exec("ALTER TABLE leads ADD COLUMN kvkk_version TEXT DEFAULT '1.1'");
+      sqliteDb.exec("ALTER TABLE leads ADD COLUMN kvkk_version TEXT DEFAULT '2.0'");
     }
 
     sqliteDb.exec(`
@@ -288,7 +295,7 @@ function mapRowToLead(row) {
     marketingConsent:
       row.marketing_consent === 1 || row.marketing_consent === true || row.marketing_consent === 'true',
     consentTimestamp: row.consent_timestamp || row.created_at,
-    kvkkVersion: row.kvkk_version || '1.1',
+    kvkkVersion: row.kvkk_version || '2.0',
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -317,11 +324,11 @@ export async function createLead({
   kvkkConsent = true,
   marketingConsent = false,
   consentTimestamp = null,
-  kvkkVersion = '1.1',
+  kvkkVersion = '2.0',
 }) {
   const now = new Date().toISOString();
   const leadId = id || `lead-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-  const refNo = referenceNo || `UTO-${Math.floor(100000 + Math.random() * 900000)}`;
+  const refNo = referenceNo || `VS-${Math.floor(100000 + Math.random() * 900000)}`;
   const detailsJson = typeof details === 'object' ? JSON.stringify(details) : '{}';
   const cTimestamp = consentTimestamp || now;
 

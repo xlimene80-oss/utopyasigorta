@@ -37,3 +37,6 @@ server/data/*.db
 *.sln
 *.sw?
 .DS_Store
+
+# Editor artifacts
+.nimbalyst/

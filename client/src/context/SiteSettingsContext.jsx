@@ -4,29 +4,32 @@ import { siteConfig } from '../config/site';
 export const DEFAULT_CLIENT_SETTINGS = {
   agencyTitle: siteConfig.agency.title,
   legalName: siteConfig.agency.legalName,
+  advisorName: siteConfig.agency.advisorName,
+  advisorRole: siteConfig.agency.advisorRole,
   tagline: siteConfig.agency.tagline,
   subTagline: siteConfig.agency.subTagline,
-  phone: '',
-  whatsapp: '',
-  email: '',
-  address: '',
-  city: '',
-  district: '',
-  mapsUrl: '',
+  phone: siteConfig.contact.phone,
+  whatsapp: siteConfig.contact.whatsapp,
+  email: siteConfig.contact.email,
+  address: siteConfig.contact.address,
+  city: siteConfig.contact.city,
+  district: siteConfig.contact.district,
+  mapsUrl: siteConfig.contact.mapsUrl,
+  instagramUrl: siteConfig.social.instagram,
   workingHoursWeekday: siteConfig.workingHours.weekday,
   workingHoursSunday: siteConfig.workingHours.sunday,
   workingHoursEmergency: siteConfig.workingHours.emergency,
-  seddkLevhaNo: '',
-  saikStatus: '',
+  seddkLevhaNo: siteConfig.credentials.tobbLevhaNo,
+  saikStatus: 'TOBB Sigorta Acenteleri Levhasına Kayıtlı Yetkili Acente',
   mersisNo: '',
   ticaretSicilNo: '',
   vergiDairesi: '',
   kep: '',
-  allianzAgentCode: '',
+  agencyPartnerCode: '',
   segemStaff: [],
   customLogoUrl: '',
   teamPhotoUrl: '',
-  teamTitle: 'Acente Yöneticisi ve Ekibimiz',
+  teamTitle: 'Volkan Özkanlı — Finansal Danışman & BES Uzman Fon Yöneticisi',
   teamDescription: '',
   kvkkVersion: siteConfig.legalMetadata.kvkkVersion,
   kvkkEffectiveDate: '',
@@ -77,7 +80,7 @@ export function SiteSettingsProvider({ children }) {
         }
       }
     } catch {
-      // Fallback safely to clean empty defaults when offline
+      // Fallback to verified siteConfig defaults
     } finally {
       setLoading(false);
     }
