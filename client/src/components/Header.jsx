@@ -108,13 +108,13 @@ export default function Header({
 
           {/* CENTER: Single-Row Desktop Navigation */}
           <nav
-            className="hidden lg:flex items-center gap-4 xl:gap-6 min-w-0"
+            className="hidden lg:flex items-center gap-4 min-w-0"
             aria-label="Ana Menü"
           >
             <a
               href="#hakkimizda"
               onClick={(e) => handleNavSection(e, 'hakkimizda')}
-              className="text-[13px] xl:text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 whitespace-nowrap"
+              className="text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 whitespace-nowrap"
             >
               Danışmanınız
             </a>
@@ -125,7 +125,7 @@ export default function Header({
                 setMobileMenuOpen(false);
                 if (onOpenCalculator) onOpenCalculator();
               }}
-              className="text-[13px] xl:text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 cursor-pointer whitespace-nowrap"
+              className="text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 cursor-pointer whitespace-nowrap"
             >
               BES Simülasyonu
             </button>
@@ -133,7 +133,7 @@ export default function Header({
             <a
               href="#sss"
               onClick={(e) => handleNavSection(e, 'sss')}
-              className="text-[13px] xl:text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 whitespace-nowrap"
+              className="text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 whitespace-nowrap"
             >
               SSS
             </a>
@@ -141,7 +141,7 @@ export default function Header({
             <a
               href="#iletisim"
               onClick={(e) => handleNavSection(e, 'iletisim')}
-              className="text-[13px] xl:text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 whitespace-nowrap"
+              className="text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 whitespace-nowrap"
             >
               İletişim
             </a>
@@ -149,7 +149,7 @@ export default function Header({
             <a
               href="#kampanyalar"
               onClick={(e) => handleNavSection(e, 'kampanyalar')}
-              className="text-[13px] xl:text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 whitespace-nowrap"
+              className="text-sm font-medium text-[#0B1F41] hover:text-[#00A8B5] transition-colors py-2 whitespace-nowrap"
             >
               Kampanyalar
             </a>

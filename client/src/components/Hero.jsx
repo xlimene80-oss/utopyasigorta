@@ -109,7 +109,7 @@ export default function Hero({
       {/* Subtle noise texture overlay */}
       <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-[0.03] pointer-events-none" aria-hidden="true" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 lg:py-24">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 lg:py-24 pb-24">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* LEFT COLUMN: Hero Copy & CTAs */}
           <div className="lg:col-span-7 space-y-8 relative z-10">
@@ -122,7 +122,7 @@ export default function Hero({
             {/* Main Headline - 2 lines on desktop to fit alongside the right card */}
             <h1
               id="hero-title"
-              className="text-3xl md:text-4xl lg:text-[42px] font-extrabold leading-[1.15] tracking-tight text-white"
+              className="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-[1.15] tracking-tight text-white max-w-full overflow-hidden"
             >
               <span className="block">
                 Emekliliğiniz, Sağlığınız ve <span className="text-[#00A8B5]">Geleceğiniz</span> İçin
@@ -134,7 +134,7 @@ export default function Hero({
             </h1>
 
             {/* Sub-headline */}
-            <p className="text-lg sm:text-xl text-white/85 leading-relaxed max-w-2xl">
+            <p className="text-lg sm:text-xl text-white/85 leading-relaxed max-w-full overflow-hidden break-words">
               <strong className="text-white">%20 Devlet Katkısı</strong> ve
               <strong className="text-[#00A8B5]">FonPro Uzman Yönetimi</strong> avantajıyla
               Bireysel Emeklilik (BES) birikimlerinizi aktif büyütün. 18 yaş altı çocuklarınız için
@@ -200,13 +200,13 @@ export default function Hero({
           <div className="lg:col-span-5 relative z-10">
             <div
               ref={statsRef}
-              className="relative rounded-3xl bg-white/5 backdrop-blur-xl border border-white/15 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] overflow-hidden min-h-[440px] lg:min-h-[520px]"
+              className="relative rounded-3xl bg-white/5 backdrop-blur-xl border border-white/15 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] overflow-hidden min-h-[420px] lg:min-h-[500px]"
             >
               {/* Top accent bar */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#00A8B5] to-transparent" />
 
               {/* Card Content */}
-              <div className="p-6 sm:p-8 space-y-6 relative">
+              <div className="p-5 sm:p-7 space-y-5 relative">
                 {/* Header: Advisor Identity */}
                 <div className="flex items-start gap-4">
                   <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-gradient-to-br from-[#0B1F41] to-[#004E5A] flex items-center justify-center shrink-0 border border-white/10 shadow-lg">
@@ -215,7 +215,7 @@ export default function Hero({
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-[#00A8B5] uppercase tracking-wider">Yetkili Danışman</p>
                     <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight">{advisorName}</h2>
-                    <p className="text-sm text-white/70 mt-1">{advisorRole}</p>
+                    <p className="text-sm text-white/70 mt-1 break-words whitespace-normal">{advisorRole}</p>
                     <div className="flex items-center gap-2 mt-2 text-xs text-white/60">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#00A8B5]" />
                       <span>AgeSA Hayat ve Emeklilik Yetkili Acentesi</span>
@@ -279,7 +279,7 @@ export default function Hero({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">Ofis Adresi</p>
-                      <p className="text-sm text-white/90 truncate">{address}</p>
+                      <p className="text-sm text-white/90 break-words whitespace-normal">{address}</p>
                     </div>
                   </div>
 
@@ -380,6 +380,7 @@ export default function Hero({
           onClose={() => setShowAssistant(false)}
           onOpenCalculator={onOpenCalculator}
           onOpenQuote={handleQuoteClick}
+          className="z-50"
         />
       )}
     </section>
@@ -387,7 +388,7 @@ export default function Hero({
 }
 
 /* Welcome Assistant Component */
-function WelcomeAssistant({ onClose, onOpenCalculator, onOpenQuote }) {
+function WelcomeAssistant({ onClose, onOpenCalculator, onOpenQuote, className = '' }) {
   const [step, setStep] = useState(0);
   const steps = [
     {
@@ -411,7 +412,7 @@ function WelcomeAssistant({ onClose, onOpenCalculator, onOpenQuote }) {
 
   return (
     <div
-      className="fixed bottom-6 right-6 lg:bottom-8 lg:right-8 z-50 animate-slide-up"
+      className={`fixed bottom-6 right-6 lg:bottom-8 lg:right-8 z-50 animate-slide-up ${className}`}
       role="dialog"
       aria-label="Hoş Geldiniz Asistanı"
       aria-modal="true"

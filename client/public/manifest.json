@@ -16,9 +16,15 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/volkanlogo.jpg",
+      "src": "/icon-512.svg",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ],
@@ -28,21 +34,21 @@
       "short_name": "Teklif Al",
       "description": "WhatsApp üzerinden hızlı AgeSA BES, Hayat ve Sağlık teklifi alın",
       "url": "/#teklif-al",
-      "icons": [{ "src": "/volkanlogo.jpg", "sizes": "512x512", "type": "image/jpeg" }]
+      "icons": [{ "src": "/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml" }]
     },
     {
       "name": "BES & Birikim Hesapla",
       "short_name": "BES Hesapla",
       "description": "%20 devlet katkılı BES birikim simülasyonu yapın",
       "url": "/#/prim-hesapla",
-      "icons": [{ "src": "/volkanlogo.jpg", "sizes": "512x512", "type": "image/jpeg" }]
+      "icons": [{ "src": "/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml" }]
     },
     {
       "name": "AgeSA Ürünlerimiz",
       "short_name": "Ürünler",
       "description": "BES, Hayat, Sağlık ve Kurumsal çözümleri inceleyin",
       "url": "/#urunler",
-      "icons": [{ "src": "/volkanlogo.jpg", "sizes": "512x512", "type": "image/jpeg" }]
+      "icons": [{ "src": "/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml" }]
     }
   ]
 }

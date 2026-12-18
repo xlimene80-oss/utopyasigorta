@@ -1,0 +1,29 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1F41"/>
+      <stop offset="100%" stop-color="#07152E"/>
+    </linearGradient>
+    <linearGradient id="accentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00A8B5"/>
+      <stop offset="100%" stop-color="#008C97"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="url(#bgGradient)"/>
+  <!-- Subtle pattern overlay -->
+  <g opacity="0.08">
+    <line x1="0" y1="128" x2="512" y2="128" stroke="#00A8B5" stroke-width="1"/>
+    <line x1="0" y1="256" x2="512" y2="256" stroke="#00A8B5" stroke-width="1"/>
+    <line x1="0" y1="384" x2="512" y2="384" stroke="#00A8B5" stroke-width="1"/>
+    <line x1="128" y1="0" x2="128" y2="512" stroke="#00A8B5" stroke-width="1"/>
+    <line x1="256" y1="0" x2="256" y2="512" stroke="#00A8B5" stroke-width="1"/>
+    <line x1="384" y1="0" x2="384" y2="512" stroke="#00A8B5" stroke-width="1"/>
+  </g>
+  <!-- VÖ Monogram -->
+  <text x="256" y="310" text-anchor="middle" font-family="Georgia, serif" font-size="220" font-weight="bold" fill="#FFFFFF" letter-spacing="-8">VÖ</text>
+  <!-- Accent dot -->
+  <circle cx="352" cy="180" r="24" fill="url(#accentGradient)"/>
+  <!-- Subtitle text -->
+  <text x="256" y="380" text-anchor="middle" font-family="system-ui, sans-serif" font-size="28" font-weight="600" fill="#FFFFFF" letter-spacing="6" text-transform="uppercase">SİGORTA</text>
+</svg>
