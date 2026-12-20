@@ -144,18 +144,32 @@ export function normalizeSiteSettings(raw = {}) {
 }
 
 export async function initDb() {
+  console.log('[DB] initDb() called - Starting database initialization...');
+  console.log('[DB] DATABASE_URL present:', !!databaseUrl);
+  console.log('[DB] DATABASE_URL starts with postgres:', databaseUrl?.startsWith('postgres://') || databaseUrl?.startsWith('postgresql://'));
+
   if (databaseUrl && (databaseUrl.startsWith('postgres://') || databaseUrl.startsWith('postgresql://'))) {
     isPostgres = true;
-    console.log('[DB] PostgreSQL bağlantısı kuruluyor (DATABASE_URL)...');
+    console.log('[DB] PostgreSQL connection starting...');
 
     const isRender = process.env.RENDER || databaseUrl.includes('render.com');
+    console.log('[DB] isRender:', isRender);
     pgPool = new Pool({
       connectionString: databaseUrl,
       ssl: isRender ? { rejectUnauthorized: false } : undefined,
+      connectionTimeoutMillis: 10000, // 10 second timeout
+      idleTimeoutMillis: 30000,
     });
 
-    const client = await pgPool.connect();
+    console.log('[DB] Pool created, attempting to connect...');
+    const client = await pgPool.connect().catch(err => {
+      console.error('[DB] ❌ Failed to connect to PostgreSQL:', err.message);
+      console.error('[DB] Error code:', err.code);
+      throw err;
+    });
+    console.log('[DB] ✅ Connected to PostgreSQL successfully');
     try {
+      console.log('[DB] Creating tables...');
       await client.query(`
         CREATE TABLE IF NOT EXISTS leads (
           id VARCHAR(64) PRIMARY KEY,
@@ -176,6 +190,7 @@ export async function initDb() {
           updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
         );
       `);
+      console.log('[DB] ✅ Leads table created/verified');
 
       await client.query(`
         DO $$
@@ -194,6 +209,7 @@ export async function initDb() {
           EXCEPTION WHEN duplicate_column THEN END;
         END $$;
       `);
+      console.log('[DB] ✅ Leads table columns migrated');
 
       await client.query(`
         CREATE TABLE IF NOT EXISTS site_settings (
@@ -202,10 +218,12 @@ export async function initDb() {
           updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
         );
       `);
+      console.log('[DB] ✅ site_settings table created/verified');
 
-      console.log('[DB] PostgreSQL "leads" ve "site_settings" tabloları hazır.');
+      console.log('[DB] ✅ PostgreSQL "leads" ve "site_settings" tabloları hazır.');
     } finally {
       client.release();
+      console.log('[DB] ✅ PostgreSQL client released');
     }
   } else {
     console.log('[DB] DATABASE_URL bulunamadı. Yerel SQLite veritabanı başlatılıyor...');
@@ -213,10 +231,13 @@ export async function initDb() {
     const dataDir = path.join(__dirname, 'data');
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
+      console.log('[DB] Created data directory:', dataDir);
     }
 
     const sqlitePath = path.join(dataDir, 'vssigorta.db');
+    console.log('[DB] SQLite database path:', sqlitePath);
     sqliteDb = new DatabaseSync(sqlitePath);
+    console.log('[DB] ✅ SQLite database connected');
 
     sqliteDb.exec(`
       CREATE TABLE IF NOT EXISTS leads (
@@ -238,6 +259,7 @@ export async function initDb() {
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    console.log('[DB] ✅ Leads table created/verified');
 
     const columns = sqliteDb.prepare('PRAGMA table_info(leads)').all().map((c) => c.name);
     if (!columns.includes('kvkk_consent')) {
@@ -260,9 +282,12 @@ export async function initDb() {
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    console.log('[DB] ✅ site_settings table created/verified');
 
-    console.log(`[DB] Yerel SQLite "leads" ve "site_settings" tabloları hazır (${sqlitePath}).`);
+    console.log(`[DB] ✅ Yerel SQLite "leads" ve "site_settings" tabloları hazır (${sqlitePath}).`);
   }
+
+  console.log('[DB] initDb() completed successfully');
 }
 
 function mapRowToLead(row) {

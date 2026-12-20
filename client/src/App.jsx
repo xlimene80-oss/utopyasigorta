@@ -194,13 +194,6 @@ export default function App() {
     }
   }, []);
 
-  const handleQuoteTabChange = useCallback((tabId) => {
-    setSelectedQuote((prev) => ({
-      ...prev,
-      tab: tabId,
-    }));
-  }, []);
-
   const handleRequestQuote = useCallback((tab = 'bes', productLabel = '', presetFields = null) => {
     setSelectedQuote((prev) => ({
       tab,
@@ -331,12 +324,7 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1 w-full overflow-x-hidden">
         {/* 1. Hero - Full-screen with glassmorphism digital business card */}
-        <Hero
-          onOpenKvkk={() => setIsKvkkOpen(true)}
-          onOpenCalculator={() => setIsCalculatorOpen(true)}
-          selectedQuote={selectedQuote}
-          onQuoteTabChange={handleQuoteTabChange}
-        />
+        <Hero onOpenCalculator={() => setIsCalculatorOpen(true)} />
 
         {/* 2. Advantage Cards - 4 Key Value Props */}
         <AdvantageCards />

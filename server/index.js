@@ -247,17 +247,30 @@ app.use((req, res) => {
 });
 
 let serverInstance = null;
+let dbInitPromise = null;
 
 export async function startServer(port = PORT) {
-  await initDb();
-  return new Promise((resolve) => {
-    serverInstance = app.listen(port, () => {
-      console.log(
-        `Volkan Özkanlı Sigorta sunucusu http://localhost:${port} üzerinde çalışıyor (${APP_URL}).`
-      );
-      resolve(serverInstance);
-    });
+  // Start HTTP server IMMEDIATELY - don't wait for DB
+  console.log('[START] Starting HTTP server on port', port, '...');
+  serverInstance = app.listen(port, '0.0.0.0', () => {
+    console.log(
+      `[START] ✅ Volkan Özkanlı Sigorta sunucusu http://localhost:${port} üzerinde çalışıyor (${APP_URL}).`
+    );
   });
+
+  // Initialize database in background (non-blocking)
+  console.log('[START] Initializing database in background...');
+  dbInitPromise = initDb()
+    .then(() => {
+      console.log('[START] ✅ Database initialization completed successfully');
+    })
+    .catch((err) => {
+      console.error('[START] ❌ Database initialization failed:', err.message);
+      console.error('[START] Stack:', err.stack);
+      // Don't exit - server stays up for health checks
+    });
+
+  return serverInstance;
 }
 
 export async function stopServer() {
