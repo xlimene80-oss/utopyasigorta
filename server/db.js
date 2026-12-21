@@ -220,7 +220,53 @@ export async function initDb() {
       `);
       console.log('[DB] ✅ site_settings table created/verified');
 
-      console.log('[DB] ✅ PostgreSQL "leads" ve "site_settings" tabloları hazır.');
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS users (
+          id VARCHAR(64) PRIMARY KEY,
+          full_name VARCHAR(255) NOT NULL,
+          phone VARCHAR(64) UNIQUE NOT NULL,
+          email VARCHAR(255) UNIQUE NOT NULL,
+          password_hash TEXT NOT NULL,
+          role VARCHAR(32) DEFAULT 'customer',
+          created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS customer_policies (
+          id VARCHAR(64) PRIMARY KEY,
+          user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          branch VARCHAR(80) NOT NULL,
+          policy_no VARCHAR(100) NOT NULL,
+          company VARCHAR(120) DEFAULT 'AgeSA',
+          start_date VARCHAR(32) NOT NULL,
+          end_date VARCHAR(32) NOT NULL,
+          premium_amount VARCHAR(64) DEFAULT '',
+          notes TEXT DEFAULT '',
+          created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS customer_documents (
+          id VARCHAR(64) PRIMARY KEY,
+          user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          category VARCHAR(80) NOT NULL,
+          original_name VARCHAR(255) NOT NULL,
+          stored_name VARCHAR(255) NOT NULL,
+          mime_type VARCHAR(120) NOT NULL,
+          file_size INTEGER DEFAULT 0,
+          description TEXT DEFAULT '',
+          status VARCHAR(40) DEFAULT 'İnceleniyor',
+          admin_note TEXT DEFAULT '',
+          created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+
+      console.log('[DB] ✅ PostgreSQL tabloları hazır (leads, site_settings, users, customer_policies, customer_documents).');
     } finally {
       client.release();
       console.log('[DB] ✅ PostgreSQL client released');
@@ -284,7 +330,55 @@ export async function initDb() {
     `);
     console.log('[DB] ✅ site_settings table created/verified');
 
-    console.log(`[DB] ✅ Yerel SQLite "leads" ve "site_settings" tabloları hazır (${sqlitePath}).`);
+    sqliteDb.exec(`
+      CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        full_name TEXT NOT NULL,
+        phone TEXT UNIQUE NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT DEFAULT 'customer',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    sqliteDb.exec(`
+      CREATE TABLE IF NOT EXISTS customer_policies (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        branch TEXT NOT NULL,
+        policy_no TEXT NOT NULL,
+        company TEXT DEFAULT 'AgeSA',
+        start_date TEXT NOT NULL,
+        end_date TEXT NOT NULL,
+        premium_amount TEXT DEFAULT '',
+        notes TEXT DEFAULT '',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      );
+    `);
+
+    sqliteDb.exec(`
+      CREATE TABLE IF NOT EXISTS customer_documents (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        category TEXT NOT NULL,
+        original_name TEXT NOT NULL,
+        stored_name TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        file_size INTEGER DEFAULT 0,
+        description TEXT DEFAULT '',
+        status TEXT DEFAULT 'İnceleniyor',
+        admin_note TEXT DEFAULT '',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      );
+    `);
+
+    console.log(`[DB] ✅ Yerel SQLite tabloları hazır (${sqlitePath}).`);
   }
 
   console.log('[DB] initDb() completed successfully');
@@ -507,4 +601,445 @@ export async function closeDb() {
   } else if (sqliteDb) {
     sqliteDb.close();
   }
+}
+
+/* =========================================================
+   USERS / CUSTOMERS, POLICIES & DOCUMENTS CRUD
+   ========================================================= */
+
+export function normalizePhoneKey(phone = '') {
+  const digits = String(phone).replace(/\D/g, '');
+  if (digits.length >= 10) return digits.slice(-10);
+  return digits;
+}
+
+function mapUserRow(row, { includePassword = false } = {}) {
+  if (!row) return null;
+  const user = {
+    id: row.id,
+    fullName: row.full_name,
+    phone: row.phone,
+    email: row.email,
+    role: row.role || 'customer',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+  if (includePassword) user.passwordHash = row.password_hash;
+  return user;
+}
+
+function mapPolicyRow(row) {
+  if (!row) return null;
+  const endMs = new Date(`${String(row.end_date).slice(0, 10)}T23:59:59`).getTime();
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const diffDays = Number.isNaN(endMs)
+    ? null
+    : Math.ceil((endMs - todayStart.getTime()) / (1000 * 60 * 60 * 24));
+
+  let alertStatus = 'active';
+  if (diffDays !== null) {
+    if (diffDays < 0) alertStatus = 'expired';
+    else if (diffDays <= 30) alertStatus = 'upcoming';
+  }
+
+  return {
+    id: row.id,
+    userId: row.user_id,
+    customerName: row.customer_name || undefined,
+    customerPhone: row.customer_phone || undefined,
+    customerEmail: row.customer_email || undefined,
+    branch: row.branch,
+    policyNo: row.policy_no,
+    company: row.company || 'AgeSA',
+    startDate: row.start_date,
+    endDate: row.end_date,
+    premiumAmount: row.premium_amount || '',
+    notes: row.notes || '',
+    daysRemaining: diffDays,
+    alertStatus,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapDocumentRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    userId: row.user_id,
+    customerName: row.customer_name || undefined,
+    customerPhone: row.customer_phone || undefined,
+    customerEmail: row.customer_email || undefined,
+    category: row.category,
+    originalName: row.original_name,
+    storedName: row.stored_name,
+    mimeType: row.mime_type,
+    fileSize: row.file_size || 0,
+    description: row.description || '',
+    status: row.status || 'İnceleniyor',
+    adminNote: row.admin_note || '',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function createUser({ fullName, phone, email, passwordHash }) {
+  const now = new Date().toISOString();
+  const id = `usr-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPhone = String(phone || '').trim();
+  const cleanName = String(fullName || '').trim();
+
+  if (isPostgres) {
+    const res = await pgPool.query(
+      `INSERT INTO users (id, full_name, phone, email, password_hash, role, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, 'customer', $6, $7)
+       RETURNING *;`,
+      [id, cleanName, cleanPhone, cleanEmail, passwordHash, now, now]
+    );
+    return mapUserRow(res.rows[0]);
+  }
+
+  sqliteDb
+    .prepare(
+      `INSERT INTO users (id, full_name, phone, email, password_hash, role, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'customer', ?, ?)`
+    )
+    .run(id, cleanName, cleanPhone, cleanEmail, passwordHash, now, now);
+
+  const created = sqliteDb.prepare('SELECT * FROM users WHERE id = ?').get(id);
+  return mapUserRow(created);
+}
+
+export async function findUserByIdentifier(identifier) {
+  const raw = String(identifier || '').trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase();
+  const phoneKey = normalizePhoneKey(raw);
+
+  if (isPostgres) {
+    const res = await pgPool.query(
+      `SELECT * FROM users WHERE LOWER(email) = $1 OR phone = $2 LIMIT 1`,
+      [lower, raw]
+    );
+    if (res.rows.length > 0) return mapUserRow(res.rows[0], { includePassword: true });
+
+    if (phoneKey.length === 10) {
+      const all = await pgPool.query(`SELECT * FROM users`);
+      const matched = all.rows.find((u) => normalizePhoneKey(u.phone) === phoneKey);
+      return matched ? mapUserRow(matched, { includePassword: true }) : null;
+    }
+    return null;
+  }
+
+  let row = sqliteDb
+    .prepare(`SELECT * FROM users WHERE LOWER(email) = ? OR phone = ? LIMIT 1`)
+    .get(lower, raw);
+  if (row) return mapUserRow(row, { includePassword: true });
+
+  if (phoneKey.length === 10) {
+    const rows = sqliteDb.prepare(`SELECT * FROM users`).all();
+    row = rows.find((u) => normalizePhoneKey(u.phone) === phoneKey);
+    return row ? mapUserRow(row, { includePassword: true }) : null;
+  }
+  return null;
+}
+
+export async function findUserById(id) {
+  if (!id) return null;
+  if (isPostgres) {
+    const res = await pgPool.query(`SELECT * FROM users WHERE id = $1 LIMIT 1`, [id]);
+    return res.rows.length ? mapUserRow(res.rows[0]) : null;
+  }
+  const row = sqliteDb.prepare(`SELECT * FROM users WHERE id = ? LIMIT 1`).get(id);
+  return row ? mapUserRow(row) : null;
+}
+
+export async function getAllCustomersWithCounts() {
+  if (isPostgres) {
+    const res = await pgPool.query(`
+      SELECT u.*,
+        (SELECT COUNT(*)::int FROM customer_policies p WHERE p.user_id = u.id) AS policy_count,
+        (SELECT COUNT(*)::int FROM customer_documents d WHERE d.user_id = u.id) AS document_count
+      FROM users u
+      ORDER BY u.created_at DESC
+    `);
+    return res.rows.map((r) => ({
+      ...mapUserRow(r),
+      policyCount: Number(r.policy_count || 0),
+      documentCount: Number(r.document_count || 0),
+    }));
+  }
+
+  const rows = sqliteDb
+    .prepare(`
+      SELECT u.*,
+        (SELECT COUNT(*) FROM customer_policies p WHERE p.user_id = u.id) AS policy_count,
+        (SELECT COUNT(*) FROM customer_documents d WHERE d.user_id = u.id) AS document_count
+      FROM users u
+      ORDER BY u.created_at DESC
+    `)
+    .all();
+
+  return rows.map((r) => ({
+    ...mapUserRow(r),
+    policyCount: Number(r.policy_count || 0),
+    documentCount: Number(r.document_count || 0),
+  }));
+}
+
+export async function getPoliciesByUserId(userId) {
+  if (isPostgres) {
+    const res = await pgPool.query(
+      `SELECT * FROM customer_policies WHERE user_id = $1 ORDER BY end_date ASC`,
+      [userId]
+    );
+    return res.rows.map(mapPolicyRow);
+  }
+  const rows = sqliteDb
+    .prepare(`SELECT * FROM customer_policies WHERE user_id = ? ORDER BY end_date ASC`)
+    .all(userId);
+  return rows.map(mapPolicyRow);
+}
+
+export async function getAllPolicies() {
+  if (isPostgres) {
+    const res = await pgPool.query(`
+      SELECT p.*, u.full_name AS customer_name, u.phone AS customer_phone, u.email AS customer_email
+      FROM customer_policies p
+      LEFT JOIN users u ON u.id = p.user_id
+      ORDER BY p.end_date ASC
+    `);
+    return res.rows.map(mapPolicyRow);
+  }
+  const rows = sqliteDb
+    .prepare(`
+      SELECT p.*, u.full_name AS customer_name, u.phone AS customer_phone, u.email AS customer_email
+      FROM customer_policies p
+      LEFT JOIN users u ON u.id = p.user_id
+      ORDER BY p.end_date ASC
+    `)
+    .all();
+  return rows.map(mapPolicyRow);
+}
+
+export async function createPolicy({
+  userId,
+  branch,
+  policyNo,
+  company = 'AgeSA',
+  startDate,
+  endDate,
+  premiumAmount = '',
+  notes = '',
+}) {
+  const now = new Date().toISOString();
+  const id = `pol-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+
+  if (isPostgres) {
+    const res = await pgPool.query(
+      `INSERT INTO customer_policies (id, user_id, branch, policy_no, company, start_date, end_date, premium_amount, notes, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       RETURNING *;`,
+      [id, userId, branch, policyNo, company, startDate, endDate, premiumAmount, notes, now, now]
+    );
+    return mapPolicyRow(res.rows[0]);
+  }
+
+  sqliteDb
+    .prepare(
+      `INSERT INTO customer_policies (id, user_id, branch, policy_no, company, start_date, end_date, premium_amount, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(id, userId, branch, policyNo, company, startDate, endDate, premiumAmount, notes, now, now);
+
+  const created = sqliteDb.prepare('SELECT * FROM customer_policies WHERE id = ?').get(id);
+  return mapPolicyRow(created);
+}
+
+export async function updatePolicy(id, fields = {}) {
+  const now = new Date().toISOString();
+  if (isPostgres) {
+    const res = await pgPool.query(
+      `UPDATE customer_policies
+       SET branch = COALESCE($1, branch),
+           policy_no = COALESCE($2, policy_no),
+           company = COALESCE($3, company),
+           start_date = COALESCE($4, start_date),
+           end_date = COALESCE($5, end_date),
+           premium_amount = COALESCE($6, premium_amount),
+           notes = COALESCE($7, notes),
+           updated_at = $8
+       WHERE id = $9
+       RETURNING *;`,
+      [
+        fields.branch ?? null,
+        fields.policyNo ?? null,
+        fields.company ?? null,
+        fields.startDate ?? null,
+        fields.endDate ?? null,
+        fields.premiumAmount ?? null,
+        fields.notes ?? null,
+        now,
+        id,
+      ]
+    );
+    return res.rows.length ? mapPolicyRow(res.rows[0]) : null;
+  }
+
+  const current = sqliteDb.prepare('SELECT * FROM customer_policies WHERE id = ?').get(id);
+  if (!current) return null;
+
+  sqliteDb
+    .prepare(
+      `UPDATE customer_policies
+       SET branch = ?, policy_no = ?, company = ?, start_date = ?, end_date = ?, premium_amount = ?, notes = ?, updated_at = ?
+       WHERE id = ?`
+    )
+    .run(
+      fields.branch ?? current.branch,
+      fields.policyNo ?? current.policy_no,
+      fields.company ?? current.company,
+      fields.startDate ?? current.start_date,
+      fields.endDate ?? current.end_date,
+      fields.premiumAmount ?? current.premium_amount,
+      fields.notes ?? current.notes,
+      now,
+      id
+    );
+
+  const updated = sqliteDb.prepare('SELECT * FROM customer_policies WHERE id = ?').get(id);
+  return mapPolicyRow(updated);
+}
+
+export async function deletePolicy(id) {
+  if (isPostgres) {
+    const res = await pgPool.query('DELETE FROM customer_policies WHERE id = $1 RETURNING id', [id]);
+    return res.rows.length > 0;
+  }
+  const res = sqliteDb.prepare('DELETE FROM customer_policies WHERE id = ?').run(id);
+  return res.changes > 0;
+}
+
+export async function getDocumentsByUserId(userId) {
+  if (isPostgres) {
+    const res = await pgPool.query(
+      `SELECT * FROM customer_documents WHERE user_id = $1 ORDER BY created_at DESC`,
+      [userId]
+    );
+    return res.rows.map(mapDocumentRow);
+  }
+  const rows = sqliteDb
+    .prepare(`SELECT * FROM customer_documents WHERE user_id = ? ORDER BY created_at DESC`)
+    .all(userId);
+  return rows.map(mapDocumentRow);
+}
+
+export async function getAllDocuments() {
+  if (isPostgres) {
+    const res = await pgPool.query(`
+      SELECT d.*, u.full_name AS customer_name, u.phone AS customer_phone, u.email AS customer_email
+      FROM customer_documents d
+      LEFT JOIN users u ON u.id = d.user_id
+      ORDER BY d.created_at DESC
+    `);
+    return res.rows.map(mapDocumentRow);
+  }
+  const rows = sqliteDb
+    .prepare(`
+      SELECT d.*, u.full_name AS customer_name, u.phone AS customer_phone, u.email AS customer_email
+      FROM customer_documents d
+      LEFT JOIN users u ON u.id = d.user_id
+      ORDER BY d.created_at DESC
+    `)
+    .all();
+  return rows.map(mapDocumentRow);
+}
+
+export async function getDocumentById(id) {
+  if (isPostgres) {
+    const res = await pgPool.query('SELECT * FROM customer_documents WHERE id = $1 LIMIT 1', [id]);
+    return res.rows.length ? mapDocumentRow(res.rows[0]) : null;
+  }
+  const row = sqliteDb.prepare('SELECT * FROM customer_documents WHERE id = ? LIMIT 1').get(id);
+  return row ? mapDocumentRow(row) : null;
+}
+
+export async function createDocument({
+  userId,
+  category,
+  originalName,
+  storedName,
+  mimeType,
+  fileSize,
+  description = '',
+  status = 'İnceleniyor',
+}) {
+  const now = new Date().toISOString();
+  const id = `doc-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+
+  if (isPostgres) {
+    const res = await pgPool.query(
+      `INSERT INTO customer_documents (id, user_id, category, original_name, stored_name, mime_type, file_size, description, status, admin_note, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, '', $10, $11)
+       RETURNING *;`,
+      [id, userId, category, originalName, storedName, mimeType, fileSize, description, status, now, now]
+    );
+    return mapDocumentRow(res.rows[0]);
+  }
+
+  sqliteDb
+    .prepare(
+      `INSERT INTO customer_documents (id, user_id, category, original_name, stored_name, mime_type, file_size, description, status, admin_note, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?)`
+    )
+    .run(id, userId, category, originalName, storedName, mimeType, fileSize, description, status, now, now);
+
+  const created = sqliteDb.prepare('SELECT * FROM customer_documents WHERE id = ?').get(id);
+  return mapDocumentRow(created);
+}
+
+export async function updateDocumentStatus(id, { status, adminNote }) {
+  const now = new Date().toISOString();
+  if (isPostgres) {
+    const res = await pgPool.query(
+      `UPDATE customer_documents
+       SET status = COALESCE($1, status),
+           admin_note = COALESCE($2, admin_note),
+           updated_at = $3
+       WHERE id = $4
+       RETURNING *;`,
+      [status ?? null, adminNote ?? null, now, id]
+    );
+    return res.rows.length ? mapDocumentRow(res.rows[0]) : null;
+  }
+
+  const current = sqliteDb.prepare('SELECT * FROM customer_documents WHERE id = ?').get(id);
+  if (!current) return null;
+
+  sqliteDb
+    .prepare(
+      `UPDATE customer_documents
+       SET status = ?, admin_note = ?, updated_at = ?
+       WHERE id = ?`
+    )
+    .run(status ?? current.status, adminNote ?? current.admin_note, now, id);
+
+  const updated = sqliteDb.prepare('SELECT * FROM customer_documents WHERE id = ?').get(id);
+  return mapDocumentRow(updated);
+}
+
+export async function deleteDocument(id) {
+  if (isPostgres) {
+    const res = await pgPool.query(
+      'DELETE FROM customer_documents WHERE id = $1 RETURNING *',
+      [id]
+    );
+    return res.rows.length ? mapDocumentRow(res.rows[0]) : null;
+  }
+  const existing = sqliteDb.prepare('SELECT * FROM customer_documents WHERE id = ?').get(id);
+  if (!existing) return null;
+  sqliteDb.prepare('DELETE FROM customer_documents WHERE id = ?').run(id);
+  return mapDocumentRow(existing);
 }

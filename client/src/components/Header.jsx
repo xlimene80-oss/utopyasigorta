@@ -10,6 +10,7 @@ import {
   FileCheck2,
   ShieldCheck,
   Share2,
+  UserCheck,
 } from 'lucide-react';
 import Button from './ui/Button';
 import BrandLogo from './BrandLogo';
@@ -181,6 +182,20 @@ export default function Header({
 
             <InstallAppButton variant="header" className="hidden lg:inline-flex" />
 
+            <a
+              href="/online-islemler"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                window.history.pushState(null, '', '/online-islemler');
+                window.dispatchEvent(new HashChangeEvent('hashchange'));
+              }}
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E6F7F8] hover:bg-[#00A8B5] text-[#0B1F41] hover:text-white border border-[#00A8B5]/40 text-xs font-bold transition-all whitespace-nowrap shadow-warm-xs"
+            >
+              <UserCheck className="w-3.5 h-3.5 shrink-0" />
+              <span>Online İşlemler</span>
+            </a>
+
             <Button
               variant="accent"
               size="sm"
@@ -224,6 +239,20 @@ export default function Header({
               variant="mobile"
               onAfterClick={() => setMobileMenuOpen(false)}
             />
+
+            <a
+              href="/online-islemler"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                window.history.pushState(null, '', '/online-islemler');
+                window.dispatchEvent(new HashChangeEvent('hashchange'));
+              }}
+              className="w-full min-h-[48px] flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#00A8B5] hover:bg-[#008C97] text-white text-sm font-bold shadow-warm-sm transition-colors"
+            >
+              <UserCheck className="w-4 h-4 shrink-0" />
+              <span>Online İşlemler (Müşteri Girişi)</span>
+            </a>
 
             {/* Quick Navigation Links */}
             <div className="space-y-2">

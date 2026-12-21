@@ -40,3 +40,6 @@ server/data/*.db
 
 # Editor artifacts
 .nimbalyst/
+
+# Customer uploaded documents
+uploads/

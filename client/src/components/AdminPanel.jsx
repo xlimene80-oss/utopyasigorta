@@ -33,6 +33,10 @@ import Card from './ui/Card';
 import Button from './ui/Button';
 import BrandLogo from './BrandLogo';
 import {
+  AdminCustomersPoliciesTab,
+  AdminDocumentsTab,
+} from './AdminCustomerManager';
+import {
   useSiteSettings,
   DEFAULT_CLIENT_SETTINGS,
   normalizeWhatsAppDigits,
@@ -665,6 +669,32 @@ export default function AdminPanel({ onBackToSite }) {
             <Settings className="w-4 h-4" />
             <span>Kurumsal & Yasal Ayarlar</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('customers')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer border ${
+              activeTab === 'customers'
+                ? 'bg-[#0B1F41] text-white border-[#0B1F41] shadow-warm-sm'
+                : 'bg-[#FFFFFF] text-[#334155] border-border-subtle hover:border-[#0B1F41]/40'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Müşteriler &amp; Poliçeler</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('documents')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer border ${
+              activeTab === 'documents'
+                ? 'bg-[#0B1F41] text-white border-[#0B1F41] shadow-warm-sm'
+                : 'bg-[#FFFFFF] text-[#334155] border-border-subtle hover:border-[#0B1F41]/40'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>Gelen Müşteri Belgeleri</span>
+          </button>
         </div>
 
         {/* Feedback Alerts */}
@@ -679,6 +709,24 @@ export default function AdminPanel({ onBackToSite }) {
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorBanner}</span>
           </div>
+        )}
+
+        {/* TAB: CUSTOMERS & POLICIES */}
+        {activeTab === 'customers' && (
+          <AdminCustomersPoliciesTab
+            token={token}
+            onFeedback={showFeedback}
+            onError={showError}
+          />
+        )}
+
+        {/* TAB: CUSTOMER DOCUMENTS */}
+        {activeTab === 'documents' && (
+          <AdminDocumentsTab
+            token={token}
+            onFeedback={showFeedback}
+            onError={showError}
+          />
         )}
 
         {/* TAB 1: LEADS MANAGEMENT */}

@@ -16,6 +16,7 @@ import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import AdvisorWidget from './components/AdvisorWidget';
 import AdminPanel from './components/AdminPanel';
+import OnlinePortalPage from './components/OnlinePortalPage';
 import KvkkModal from './components/KvkkModal';
 import KvkkPage from './components/KvkkPage';
 import CookiePolicyPage from './components/CookiePolicyPage';
@@ -130,6 +131,8 @@ export default function App() {
 
       const isPathAdmin = path === '/admin';
       const isHashAdmin = hash === '#/admin' || hash === '#admin';
+      const isPathOnline = path === '/online-islemler';
+      const isHashOnline = hash === '#/online-islemler' || hash === '#online-islemler';
       const isPathKvkk = path === '/kvkk';
       const isHashKvkk = hash === '#/kvkk' || hash === '#kvkk';
       const isPathCookie = path === '/cerez-politikasi';
@@ -161,6 +164,8 @@ export default function App() {
 
       if (isPathAdmin || isHashAdmin) {
         setView('admin');
+      } else if (isPathOnline || isHashOnline) {
+        setView('online-islemler');
       } else if (isPathKvkk || isHashKvkk) {
         setView('kvkk');
       } else if (isPathCookie || isHashCookie) {
@@ -244,6 +249,20 @@ export default function App() {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
+
+  if (view === 'online-islemler') {
+    return (
+      <OnlinePortalPage
+        onBackToSite={() => {
+          window.location.hash = '';
+          if (window.location.pathname === '/online-islemler') {
+            window.history.pushState(null, '', '/');
+          }
+          setView('site');
+        }}
+      />
+    );
+  }
 
   if (view === 'admin') {
     return (

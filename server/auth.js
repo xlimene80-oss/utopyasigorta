@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'vssigorta-jwt-secret-dev-key-982341';
@@ -78,6 +79,86 @@ export function requireAuth(req, res, next) {
       success: false,
       error: 'Oturum süreniz dolmuş veya geçersiz token. Lütfen yeniden giriş yapınız.',
     });
+  }
+}
+
+export async function hashPassword(plainPassword) {
+  return bcrypt.hash(String(plainPassword), 10);
+}
+
+export async function comparePassword(plainPassword, passwordHash) {
+  return bcrypt.compare(String(plainPassword), String(passwordHash || ''));
+}
+
+export function signCustomerToken(user) {
+  return jwt.sign(
+    {
+      userId: user.id,
+      role: 'customer',
+      fullName: user.fullName,
+      phone: user.phone,
+      email: user.email,
+    },
+    JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+}
+
+export function requireCustomerAuth(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({
+      success: false,
+      error: 'Oturum açmanız gerekiyor.',
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded && decoded.role === 'customer' && decoded.userId) {
+      req.customer = decoded;
+      return next();
+    }
+    return res.status(403).json({
+      success: false,
+      error: 'Bu alan yalnızca kayıtlı müşteriler içindir.',
+    });
+  } catch {
+    return res.status(401).json({
+      success: false,
+      error: 'Oturum süreniz dolmuş. Lütfen tekrar giriş yapınız.',
+    });
+  }
+}
+
+export function requireCustomerOrAdminAuth(req, res, next) {
+  const authHeader = req.headers.authorization;
+  const queryToken = typeof req.query?.token === 'string' ? req.query.token : '';
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : queryToken;
+
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      error: 'Yetkisiz erişim.',
+    });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded?.role === 'admin') {
+      req.user = decoded;
+      req.isAdmin = true;
+      return next();
+    }
+    if (decoded?.role === 'customer' && decoded?.userId) {
+      req.customer = decoded;
+      req.isAdmin = false;
+      return next();
+    }
+    return res.status(403).json({ success: false, error: 'Erişim reddedildi.' });
+  } catch {
+    return res.status(401).json({ success: false, error: 'Geçersiz veya süresi dolmuş oturum.' });
   }
 }
 

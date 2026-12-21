@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
+import multer from 'multer';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 
@@ -14,6 +16,21 @@ import {
   deleteLead,
   getSiteSettings,
   saveSiteSettings,
+  createUser,
+  findUserByIdentifier,
+  findUserById,
+  getAllCustomersWithCounts,
+  getPoliciesByUserId,
+  getAllPolicies,
+  createPolicy,
+  updatePolicy,
+  deletePolicy,
+  getDocumentsByUserId,
+  getAllDocuments,
+  getDocumentById,
+  createDocument,
+  updateDocumentStatus,
+  deleteDocument,
   closeDb,
 } from './db.js';
 
@@ -22,6 +39,11 @@ import {
   leadCreationLimiter,
   authenticateAdmin,
   requireAuth,
+  hashPassword,
+  comparePassword,
+  signCustomerToken,
+  requireCustomerAuth,
+  requireCustomerOrAdminAuth,
   validateLeadInput,
 } from './auth.js';
 
@@ -462,6 +484,429 @@ app.delete('/api/leads/:id', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('Lead silinemedi:', err);
     res.status(500).json({ success: false, error: 'Kayıt silinemedi.' });
+  }
+});
+
+/* =========================================================
+   CUSTOMER ONLINE PORTAL (/online-islemler) & UPLOADS
+   ========================================================= */
+
+const CUSTOMER_DOCS_DIR = path.join(__dirname, '../uploads/customer-docs');
+if (!fs.existsSync(CUSTOMER_DOCS_DIR)) {
+  fs.mkdirSync(CUSTOMER_DOCS_DIR, { recursive: true });
+}
+
+const ALLOWED_DOC_MIMES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+]);
+
+const MIME_TO_EXT = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'application/pdf': '.pdf',
+};
+
+const docStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    fs.mkdirSync(CUSTOMER_DOCS_DIR, { recursive: true });
+    cb(null, CUSTOMER_DOCS_DIR);
+  },
+  filename: (req, file, cb) => {
+    const safeUser = String(req.customer?.userId || 'usr').replace(/[^a-zA-Z0-9_-]/g, '');
+    const ext = MIME_TO_EXT[file.mimetype] || path.extname(file.originalname || '').toLowerCase() || '.bin';
+    const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.pdf'].includes(ext) ? ext : '.bin';
+    cb(null, `${safeUser}-${Date.now()}-${Math.floor(Math.random() * 100000)}${safeExt}`);
+  },
+});
+
+const docUpload = multer({
+  storage: docStorage,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB max
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_DOC_MIMES.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Sadece JPG, PNG, WEBP veya PDF dosyaları yükleyebilirsiniz.'));
+    }
+  },
+});
+
+// Customer Register
+app.post('/api/customer/register', loginRateLimiter, async (req, res) => {
+  try {
+    const fullName = String(req.body?.fullName || '').trim();
+    const phone = String(req.body?.phone || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+
+    if (fullName.length < 2) {
+      return res.status(400).json({ success: false, error: 'Lütfen adınızı ve soyadınızı giriniz.' });
+    }
+    if (phone.replace(/\D/g, '').length < 10) {
+      return res.status(400).json({ success: false, error: 'Lütfen geçerli bir telefon numarası giriniz.' });
+    }
+    if (!email.includes('@') || !email.includes('.')) {
+      return res.status(400).json({ success: false, error: 'Lütfen geçerli bir e-posta adresi giriniz.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ success: false, error: 'Şifreniz en az 6 karakter olmalıdır.' });
+    }
+
+    const existingByEmail = await findUserByIdentifier(email);
+    const existingByPhone = await findUserByIdentifier(phone);
+    if (existingByEmail || existingByPhone) {
+      return res.status(409).json({
+        success: false,
+        error: 'Bu e-posta veya telefon numarası ile kayıtlı bir üyelik zaten mevcut.',
+      });
+    }
+
+    const passwordHash = await hashPassword(password);
+    const user = await createUser({ fullName, phone, email, passwordHash });
+    const token = signCustomerToken(user);
+
+    return res.status(201).json({
+      success: true,
+      token,
+      user,
+      message: 'Üyeliğiniz başarıyla oluşturuldu.',
+    });
+  } catch (err) {
+    console.error('[Customer Register] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Üyelik oluşturulurken hata oluştu.' });
+  }
+});
+
+// Customer Login (phone OR email)
+app.post('/api/customer/login', loginRateLimiter, async (req, res) => {
+  try {
+    const identifier = String(req.body?.identifier || req.body?.email || req.body?.phone || '').trim();
+    const password = String(req.body?.password || '');
+
+    if (!identifier || !password) {
+      return res.status(400).json({
+        success: false,
+        error: 'Telefon numarası / e-posta ve şifre gereklidir.',
+      });
+    }
+
+    const userWithHash = await findUserByIdentifier(identifier);
+    if (!userWithHash) {
+      return res.status(401).json({
+        success: false,
+        error: 'Giriş bilgileri hatalı. Lütfen kontrol edip tekrar deneyiniz.',
+      });
+    }
+
+    const isMatch = await comparePassword(password, userWithHash.passwordHash);
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        error: 'Giriş bilgileri hatalı. Lütfen kontrol edip tekrar deneyiniz.',
+      });
+    }
+
+    const user = {
+      id: userWithHash.id,
+      fullName: userWithHash.fullName,
+      phone: userWithHash.phone,
+      email: userWithHash.email,
+      role: userWithHash.role,
+      createdAt: userWithHash.createdAt,
+    };
+    const token = signCustomerToken(user);
+
+    return res.json({
+      success: true,
+      token,
+      user,
+    });
+  } catch (err) {
+    console.error('[Customer Login] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Giriş sırasında hata oluştu.' });
+  }
+});
+
+// Customer Profile (strictly self)
+app.get('/api/customer/me', requireCustomerAuth, async (req, res) => {
+  try {
+    const user = await findUserById(req.customer.userId);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'Kullanıcı bulunamadı.' });
+    }
+    return res.json({ success: true, user });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: 'Profil bilgisi alınamadı.' });
+  }
+});
+
+// Customer Policies (strictly scoped to req.customer.userId)
+app.get('/api/customer/policies', requireCustomerAuth, async (req, res) => {
+  try {
+    const policies = await getPoliciesByUserId(req.customer.userId);
+    return res.json({ success: true, policies });
+  } catch (err) {
+    console.error('[Customer Policies] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Poliçeler yüklenemedi.' });
+  }
+});
+
+// Customer Documents List (strictly scoped to req.customer.userId)
+app.get('/api/customer/documents', requireCustomerAuth, async (req, res) => {
+  try {
+    const documents = await getDocumentsByUserId(req.customer.userId);
+    return res.json({ success: true, documents });
+  } catch (err) {
+    console.error('[Customer Docs] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Belgeler yüklenemedi.' });
+  }
+});
+
+// Customer Document Upload
+app.post('/api/customer/documents', requireCustomerAuth, (req, res) => {
+  docUpload.single('file')(req, res, async (uploadErr) => {
+    if (uploadErr) {
+      return res.status(400).json({
+        success: false,
+        error: uploadErr.message || 'Dosya yüklenemedi.',
+      });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        error: 'Lütfen yüklenecek bir fotoğraf veya PDF dosyası seçiniz.',
+      });
+    }
+
+    try {
+      const category = String(req.body?.category || 'Diğer').trim().slice(0, 80);
+      const description = String(req.body?.description || '').trim().slice(0, 800);
+
+      const doc = await createDocument({
+        userId: req.customer.userId,
+        category,
+        originalName: req.file.originalname || req.file.filename,
+        storedName: req.file.filename,
+        mimeType: req.file.mimetype,
+        fileSize: req.file.size,
+        description,
+        status: 'İnceleniyor',
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: 'Belgeniz başarıyla acentemize iletildi.',
+        document: doc,
+      });
+    } catch (err) {
+      console.error('[Customer Upload] Hata:', err);
+      return res.status(500).json({ success: false, error: 'Belge kaydedilemedi.' });
+    }
+  });
+});
+
+// Customer One-Click Renewal Request -> Creates Lead for Admin
+app.post('/api/customer/renewal-request', requireCustomerAuth, async (req, res) => {
+  try {
+    const user = await findUserById(req.customer.userId);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'Kullanıcı bulunamadı.' });
+    }
+    const policyNo = String(req.body?.policyNo || '').trim();
+    const branch = String(req.body?.branch || 'genel').trim();
+    const endDate = String(req.body?.endDate || '').trim();
+
+    const newLead = await createLead({
+      fullName: user.fullName,
+      phone: user.phone,
+      productType: 'police_fon_destek',
+      source: 'online_portal_renewal',
+      message: `Online İşlemler üzerinden yenileme talebi: ${branch} (Poliçe No: ${policyNo}, Bitiş: ${endDate})`,
+      details: { userId: user.id, policyNo, branch, endDate, email: user.email },
+      kvkkConsent: true,
+      marketingConsent: false,
+      consentTimestamp: new Date().toISOString(),
+    });
+
+    return res.status(201).json({
+      success: true,
+      referenceNo: newLead.referenceNo,
+      message: 'Yenileme talebiniz Volkan Özkanlı ekibine iletildi.',
+    });
+  } catch (err) {
+    console.error('[Renewal Request] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Talep oluşturulamadı.' });
+  }
+});
+
+// Secure Document Preview / Download (Owner customer OR Admin only)
+app.get('/api/documents/:id/file', requireCustomerOrAdminAuth, async (req, res) => {
+  try {
+    const doc = await getDocumentById(req.params.id);
+    if (!doc) {
+      return res.status(404).json({ success: false, error: 'Belge bulunamadı.' });
+    }
+
+    if (!req.isAdmin && doc.userId !== req.customer?.userId) {
+      return res.status(403).json({ success: false, error: 'Bu belgeye erişim yetkiniz yok.' });
+    }
+
+    const safeStored = path.basename(doc.storedName);
+    const fullPath = path.join(CUSTOMER_DOCS_DIR, safeStored);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).json({ success: false, error: 'Dosya sunucuda bulunamadı.' });
+    }
+
+    res.setHeader('Content-Type', doc.mimeType || 'application/octet-stream');
+    const disposition = req.query.download === '1' ? 'attachment' : 'inline';
+    res.setHeader(
+      'Content-Disposition',
+      `${disposition}; filename="${encodeURIComponent(doc.originalName || safeStored)}"`
+    );
+    return res.sendFile(fullPath);
+  } catch (err) {
+    console.error('[Document File] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Dosya açılamadı.' });
+  }
+});
+
+// Admin: List registered customers with policy/doc counts
+app.get('/api/admin/customers', requireAuth, async (_req, res) => {
+  try {
+    const customers = await getAllCustomersWithCounts();
+    return res.json({ success: true, customers });
+  } catch (err) {
+    console.error('[Admin Customers] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Müşteriler listelenemedi.' });
+  }
+});
+
+// Admin: List all policies
+app.get('/api/admin/policies', requireAuth, async (_req, res) => {
+  try {
+    const policies = await getAllPolicies();
+    return res.json({ success: true, policies });
+  } catch (err) {
+    console.error('[Admin Policies] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Poliçeler listelenemedi.' });
+  }
+});
+
+// Admin: Create policy for a customer
+app.post('/api/admin/policies', requireAuth, async (req, res) => {
+  try {
+    const { userId, branch, policyNo, company, startDate, endDate, premiumAmount, notes } = req.body || {};
+    if (!userId || !branch || !policyNo || !startDate || !endDate) {
+      return res.status(400).json({
+        success: false,
+        error: 'Müşteri, branş, poliçe no, başlangıç ve bitiş tarihi zorunludur.',
+      });
+    }
+
+    const user = await findUserById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'Seçilen müşteri bulunamadı.' });
+    }
+
+    const policy = await createPolicy({
+      userId,
+      branch: String(branch).trim(),
+      policyNo: String(policyNo).trim(),
+      company: String(company || 'AgeSA').trim(),
+      startDate: String(startDate).trim(),
+      endDate: String(endDate).trim(),
+      premiumAmount: String(premiumAmount || '').trim(),
+      notes: String(notes || '').trim(),
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Poliçe / BES kaydı başarıyla eklendi.',
+      policy,
+    });
+  } catch (err) {
+    console.error('[Admin Create Policy] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Poliçe eklenemedi.' });
+  }
+});
+
+// Admin: Update policy
+app.patch('/api/admin/policies/:id', requireAuth, async (req, res) => {
+  try {
+    const updated = await updatePolicy(req.params.id, req.body || {});
+    if (!updated) {
+      return res.status(404).json({ success: false, error: 'Poliçe bulunamadı.' });
+    }
+    return res.json({ success: true, message: 'Poliçe güncellendi.', policy: updated });
+  } catch (err) {
+    console.error('[Admin Update Policy] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Poliçe güncellenemedi.' });
+  }
+});
+
+// Admin: Delete policy
+app.delete('/api/admin/policies/:id', requireAuth, async (req, res) => {
+  try {
+    const ok = await deletePolicy(req.params.id);
+    if (!ok) {
+      return res.status(404).json({ success: false, error: 'Poliçe bulunamadı.' });
+    }
+    return res.json({ success: true, message: 'Poliçe kaydı silindi.' });
+  } catch (err) {
+    console.error('[Admin Delete Policy] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Poliçe silinemedi.' });
+  }
+});
+
+// Admin: List all customer documents
+app.get('/api/admin/documents', requireAuth, async (_req, res) => {
+  try {
+    const documents = await getAllDocuments();
+    return res.json({ success: true, documents });
+  } catch (err) {
+    console.error('[Admin Documents] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Belgeler listelenemedi.' });
+  }
+});
+
+// Admin: Update document status / note
+app.patch('/api/admin/documents/:id', requireAuth, async (req, res) => {
+  try {
+    const { status, adminNote } = req.body || {};
+    const updated = await updateDocumentStatus(req.params.id, { status, adminNote });
+    if (!updated) {
+      return res.status(404).json({ success: false, error: 'Belge bulunamadı.' });
+    }
+    return res.json({ success: true, message: 'Belge durumu güncellendi.', document: updated });
+  } catch (err) {
+    console.error('[Admin Update Doc] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Belge güncellenemedi.' });
+  }
+});
+
+// Admin: Delete customer document
+app.delete('/api/admin/documents/:id', requireAuth, async (req, res) => {
+  try {
+    const removed = await deleteDocument(req.params.id);
+    if (!removed) {
+      return res.status(404).json({ success: false, error: 'Belge bulunamadı.' });
+    }
+    const safeStored = path.basename(removed.storedName);
+    const fullPath = path.join(CUSTOMER_DOCS_DIR, safeStored);
+    if (fs.existsSync(fullPath)) {
+      fs.unlinkSync(fullPath);
+    }
+    return res.json({ success: true, message: 'Belge silindi.' });
+  } catch (err) {
+    console.error('[Admin Delete Doc] Hata:', err);
+    return res.status(500).json({ success: false, error: 'Belge silinemedi.' });
   }
 });
 
