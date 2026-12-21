@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import AdvantageCards from './components/AdvantageCards';
-import CampaignShowcase from './components/CampaignShowcase';
-import TrustBanner from './components/TrustBanner';
 import ProductsSection from './components/ProductsSection';
+import ProductRecommendationWizard from './components/ProductRecommendationWizard';
+import BesSimulationSection from './components/BesSimulationSection';
+import CampaignShowcase from './components/CampaignShowcase';
+import CampaignModal from './components/CampaignModal';
 import WhyAgencySection from './components/WhyAgencySection';
+import AdvantageCards from './components/AdvantageCards';
+import QuickQuoteForm from './components/QuickQuoteForm';
 import TeamSection from './components/TeamSection';
 import FaqSection from './components/FaqSection';
 import ContactSection from './components/ContactSection';
@@ -77,6 +80,25 @@ export default function App() {
   const [isCustomerPortalOpen, setIsCustomerPortalOpen] = useState(false);
   const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
+  const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
+
+  // Open Campaign Launch Modal on first entry of the session
+  useEffect(() => {
+    try {
+      const seen = sessionStorage.getItem('vssigorta_campaign_modal_seen');
+      if (!seen) {
+        const timer = setTimeout(() => {
+          setIsCampaignModalOpen(true);
+          sessionStorage.setItem('vssigorta_campaign_modal_seen', '1');
+        }, 700);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      const timer = setTimeout(() => setIsCampaignModalOpen(true), 700);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, []);
 
   const clearModalUrl = useCallback(() => {
     if (MODAL_HASHES.includes(window.location.hash)) {
@@ -321,43 +343,57 @@ export default function App() {
       {/* Mobile & Small Tablet PWA Install Strip */}
       <InstallAppButton variant="strip" className="md:hidden" />
 
-      {/* Main Content */}
-      <main className="flex-1 w-full overflow-x-hidden">
-        {/* 1. Hero - Full-screen with glassmorphism digital business card */}
-        <Hero onOpenCalculator={() => setIsCalculatorOpen(true)} />
+      {/* Main Content - Requested Order */}
+      <main className="flex-1 w-full overflow-x-hidden pb-24 sm:pb-28">
+        {/* 1. Giriş (Hero) */}
+        <Hero
+          onScrollToQuote={handleScrollToQuote}
+          onScrollToWizard={() => {
+            const el = document.getElementById('urun-oneri-testi');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+        />
 
-        {/* 2. Advantage Cards - 4 Key Value Props */}
-        <AdvantageCards />
-
-        {/* 3. AgeSA 6-Product Showcase */}
+        {/* 2. Tüm Hizmetlerimiz (Fotoğraflı Kartlar) */}
         <ProductsSection
           activeCategory={activeProductCategory}
           onSelectCategory={handleSelectCategory}
           onRequestQuote={handleRequestQuote}
         />
 
-        {/* 4. Trust Highlights */}
-        <TrustBanner />
+        {/* 3. İhtiyacınıza En Uygun Çözümü Bulalım (5 Adımlı Test) */}
+        <ProductRecommendationWizard onRequestQuote={handleRequestQuote} />
 
-        {/* 5. Campaign Showcase - Admin-editable + Instagram Feed */}
+        {/* 4. BES Simülasyonu */}
+        <BesSimulationSection
+          onOpenCalculator={() => setIsCalculatorOpen(true)}
+          onRequestQuote={handleRequestQuote}
+        />
+
+        {/* 5. Güncel Kampanyalar (Tek Blok - AgeSA API) */}
         <CampaignShowcase onScrollToQuote={handleScrollToQuote} />
 
-        {/* 6. About Volkan Özkanlı & AgeSA Expertise */}
+        {/* 6. Yetkili Danışman Volkan Özkanlı ve Kompakt Avantajlar */}
         <WhyAgencySection
           onScrollToQuote={handleScrollToQuote}
           onOpenCalculator={() => setIsCalculatorOpen(true)}
         />
+        <AdvantageCards />
 
-        {/* 6. Optional Uploaded Advisor/Team Photo Section */}
+        {/* Hızlı Teklif Formu (#teklif-al) */}
+        <QuickQuoteForm
+          onOpenKvkk={() => setIsKvkkOpen(true)}
+          selectedQuote={selectedQuote}
+          onTabChange={(tabId) => setActiveProductCategory(tabId)}
+        />
+
+        {/* Optional Uploaded Advisor/Team Photo Section */}
         <TeamSection />
 
-        {/* 7. AgeSA BES, Hayat & TSS FAQs */}
+        {/* AgeSA BES, Hayat & TSS FAQs */}
         <FaqSection onScrollToQuote={handleScrollToQuote} />
 
-        {/* 8. Campaign Showcase - Admin-editable + Instagram Feed */}
-        <CampaignShowcase onScrollToQuote={handleScrollToQuote} />
-
-        {/* 9. Contact Info & Gaziantep Yasem İş Merkezi Map */}
+        {/* Contact Info & Gaziantep Yasem İş Merkezi Map */}
         <ContactSection onScrollToQuote={handleScrollToQuote} />
       </main>
 
@@ -381,6 +417,12 @@ export default function App() {
       <AdvisorWidget
         isBannerOpen={isCookieBannerOpen}
         onOpenKvkk={() => setIsKvkkOpen(true)}
+      />
+
+      <CampaignModal
+        isOpen={isCampaignModalOpen}
+        onClose={() => setIsCampaignModalOpen(false)}
+        onRequestQuote={handleRequestQuote}
       />
 
       <CustomerPortalModal

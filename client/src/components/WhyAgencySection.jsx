@@ -11,6 +11,7 @@ import {
   LineChart,
   Users,
 } from 'lucide-react';
+import BesGrowthGraphic from './BesGrowthGraphic';
 import {
   useSiteSettings,
   normalizeTelHref,
@@ -66,7 +67,7 @@ export default function WhyAgencySection({ onScrollToQuote, onOpenCalculator }) 
   return (
     <section
       id="hakkimizda"
-      className="py-14 md:py-20 bg-[#FFFFFF] border-b border-border-subtle relative overflow-hidden"
+      className="py-12 md:py-16 bg-[#FFFFFF] border-b border-border-subtle relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -124,14 +125,14 @@ export default function WhyAgencySection({ onScrollToQuote, onOpenCalculator }) 
                     href={`https://wa.me/${whatsappDigits}?text=${whatsappText}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#FF5A36] hover:bg-[#E54826] text-white text-xs sm:text-sm font-bold transition-colors shadow-warm-sm"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#FF5A36] hover:bg-[#E54826] text-white text-xs sm:text-sm font-bold transition-colors shadow-warm-sm"
                   >
                     <MessageCircle className="w-4 h-4" />
                     <span>WhatsApp Danışmanlık</span>
                   </a>
                   <a
                     href={`tel:${telHref}`}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors"
                   >
                     <Phone className="w-4 h-4 text-[#00A8B5]" />
                     <span>{phone}</span>
@@ -155,20 +156,25 @@ export default function WhyAgencySection({ onScrollToQuote, onOpenCalculator }) 
 
           {/* Right Column: Value Proposition & 4 Pillars */}
           <div className="lg:col-span-7 space-y-6 text-left">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6F7F8] border border-[#00A8B5]/25 text-xs font-bold text-[#008C97]">
-                <Award className="w-3.5 h-3.5 text-[#00A8B5]" />
-                <span>Neden Volkan Özkanlı Sigorta?</span>
+            <div className="grid lg:grid-cols-2 gap-8 items-start">
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6F7F8] border border-[#00A8B5]/25 text-xs font-bold text-[#008C97]">
+                  <Award className="w-3.5 h-3.5 text-[#00A8B5]" />
+                  <span>Neden Volkan Özkanlı Sigorta?</span>
+                </div>
+                <h3 className="text-2xl sm:text-4xl font-extrabold text-[#0B1F41] tracking-tight leading-tight">
+                  Emeklilik, Hayat ve Sağlıkta Uzman Finansal Rehberlik
+                </h3>
+                <p className="text-sm sm:text-base text-[#334155] leading-relaxed">
+                  Elementer karmaşadan uzak, tamamen <strong>AgeSA Hayat ve Emeklilik</strong>{' '}
+                  uzmanlık alanlarına odaklanıyoruz. Bireysel Emeklilik fon yönetiminden vergi
+                  avantajlı hayat sigortalarına ve tamamlayıcı sağlığa kadar her adımda ölçülebilir
+                  finansal fayda üretiyoruz.
+                </p>
               </div>
-              <h3 className="text-2xl sm:text-4xl font-extrabold text-[#0B1F41] tracking-tight leading-tight">
-                Emeklilik, Hayat ve Sağlıkta Uzman Finansal Rehberlik
-              </h3>
-              <p className="text-sm sm:text-base text-[#334155] leading-relaxed">
-                Elementer karmaşadan uzak, tamamen <strong>AgeSA Hayat ve Emeklilik</strong>{' '}
-                uzmanlık alanlarına odaklanıyoruz. Bireysel Emeklilik fon yönetiminden vergi
-                avantajlı hayat sigortalarına ve tamamlayıcı sağlığa kadar her adımda ölçülebilir
-                finansal fayda üretiyoruz.
-              </p>
+              <div className="w-full max-w-[340px] mx-auto hidden lg:block">
+                <BesGrowthGraphic />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

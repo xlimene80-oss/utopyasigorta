@@ -1,77 +1,42 @@
-# Ütopya Sigorta — Canlıya Hazır Web Platformu
+# Volkan Özkanlı Sigorta Aracılık Hizmetleri — AgeSA Hayat ve Emeklilik Yetkili Acentesi
 
-Ütopya Sigorta acentesi için geliştirilmiş modern, sıcak, güven veren ve yüksek performanslı web platformu.
-
----
-
-## 🎨 Tasarım Kimliği & Kurallar
-- **Renkler:** Krem zemin (`#FAF6EF`), derin koyu metin (`#1B2430`), derin yeşil-turkuaz ana renk (`#0E7C66`), mercan vurgu (`#FF6B4A`), yumuşak yüzeyler (`#FFFFFF` ve `#F1EBDF`).
-- **Tipografi:** Başlıklarda `Fraunces` (serif), gövde metinlerinde `Plus Jakarta Sans`.
-- **13 Sigorta'dan Fark:** Koyu lacivert zemin, sarı/turuncu gradient, stok aile fotoğraflı hero, cam efektli kart ızgarası ve sağ alttaki yapay zeka robotu **kesinlikle kullanılmamıştır**.
+**Volkan Özkanlı Sigorta Aracılık Hizmetleri** (`www.vssigorta.com.tr`) için geliştirilmiş kurumsal web ve PWA platformu.
 
 ---
 
-## ⚙️ Merkezi Firma Yapılandırması (`client/src/config/site.js`)
-
-Tüm firma bilgileri (telefon, WhatsApp, e-posta, adres, SEDDK levha numarası, çalışma saatleri, anlaşmalı şirketler ve müşteri yorumları) tek bir merkezi dosyada toplanmıştır:
-📁 `client/src/config/site.js`
-
-> ⚠️ **KRİTİK KURAL:** Değeri boş (`""` veya `null` veya `[]`) bırakılan hiçbir alan (levha no, müşteri puanı, yorumlar vb.) sitede **kesinlikle gösterilmez**. Gerçek bilgiler acenteden geldikçe ilgili `TODO` alanları doldurulur.
-
----
-
-## 🔒 Güvenlik, Kimlik Doğrulama ve API
-- **Yönetici Paneli Koruması:** `/api/leads` (GET, PATCH, DELETE) uç noktaları `Bearer <JWT>` token korumalıdır.
-- **Şifre Yönetimi:** `process.env.ADMIN_PASSWORD` ortam değişkeninden okunur; kod içine yazılmaz.
-- **Brute-Force Koruması:** Giriş denemelerine karşı `loginRateLimiter` (15 dakikada en fazla 5 deneme).
-- **Public Lead Formu:** `/api/quote` ucu rate limit ve ad/soyad/telefon formatı doğrulaması içerir.
+## Kurumsal Kimlik & Tasarım
+- **Acente Ünvanı:** Volkan Özkanlı Sigorta Aracılık Hizmetleri
+- **Yetkili Danışman:** Volkan Özkanlı (*Finansal Danışman & Bireysel Emeklilik Uzman Fon Yöneticisi*)
+- **Ana Şirket:** AgeSA Hayat ve Emeklilik A.Ş. (*AgeSA Yetkili Acentesi*)
+- **TOBB Levha Kayıt No:** `G231116-BKID`
+- **Telefon & WhatsApp:** `0541 507 88 90` (`tel:+905415078890`, `https://wa.me/905415078890`)
+- **E-posta:** `info@vssigorta.com.tr`
+- **Adres:** Mücahitler Mah. 52083 Nolu Sk. Yasem İş Merkezi No: 42/111 Şehitkamil / Gaziantep
+- **Instagram:** `https://www.instagram.com/danismanimvolkanozkanli/`
+- **Renk Paleti:** Gece Mavisi / Lacivert (`#0B1F41`, `#102A54`), Canlı Turkuaz (`#00A8B5`), Sıcak Mercan (`#FF5A36`), Ferah Kırık Beyaz (`#F8FAFC`) ve Beyaz (`#FFFFFF`).
+- **Logo Entegrasyonu:** `client/public/logo.png` dosyası eklendiğinde Header ve Footer otomatik olarak bu logoyu gösterir; dosya yokken el yazısı imzalı *"Volkan Özkanlı — SİGORTA ARACILIK HİZMETLERİ"* tipografik logosu görüntülenir.
 
 ---
 
-## 🗄️ Veritabanı ve Kalıcı Saklama
-Render üzerinde dosya sistemi geçici (ephemeral) olduğu için çift katmanlı veritabanı altyapısı kurulmuştur:
-1. **Canlı Ortam (Render / Production):** `DATABASE_URL` ortam değişkeni tanımlandığında doğrudan **PostgreSQL** (`pg`) havuzuna bağlanır ve `leads` tablosunu otomatik oluşturur.
-2. **Yerel Geliştirme (Local Dev):** `DATABASE_URL` tanımlı değilse Node.js v24 dahili `node:sqlite` modülü üzerinden `server/data/utopya.db` SQLite veritabanını kullanır. Dış C++ derlemesi gerektirmez.
+## Ürün Gamı (AgeSA Hayat ve Emeklilik)
+1. **Bireysel Emeklilik Sistemi (BES) ve %20 Devlet Katkısı** (*Uzman Fon Yönetimi & FonPro*)
+2. **18 Yaş Altı Çocuğuma BES**
+3. **Hayat Sigortaları** (*Hayat Güvencem, Kredim Güvende, Hayata Yatırım, Vergi Avantajlı Hayat*)
+4. **Tamamlayıcı Sağlık Sigortası (TSS) ve Özel Sağlık**
+5. **Ferdi Kaza Sigortası**
+6. **Kurumsal Çözümler** (*İşveren Grup Emeklilik / OKS ve Grup Hayat Sigortası*)
 
 ---
 
-## 🚀 Render Dağıtımı (Deployment)
-
-Proje `render.yaml` Blueprint dosyası ile Render'a tek tıkla bağlanabilir.
-
-### 1. Manuel Web Service Olarak Eklerken:
-- **Build Command:** `npm run build`
-- **Start Command:** `npm start`
-- **Environment:** `Node`
-
-### 2. Gerekli Ortam Değişkenleri (Environment Variables):
-| Değişken Adı | Açıklama | Örnek Değer |
-|---|---|---|
-| `NODE_ENV` | Çalışma ortamı | `production` |
-| `DATABASE_URL` | Render PostgreSQL bağlantı adresi | `postgres://user:pass@host/db` |
-| `ADMIN_PASSWORD` | Acente yöneticisi giriş şifresi | *(Güçlü bir parola)* |
-| `JWT_SECRET` | JWT token imzalama anahtarı | *(Rastgele gizli anahtar)* |
-| `PORT` | Sunucu portu | `5000` (Render otomatik tanımlar) |
-
----
-
-## 🧪 Yerel Test ve Çalıştırma
+## Yerel Çalıştırma ve Doğrulama
 
 ```bash
-# 1. Bağımlılıkları kurma
-npm install
-cd client && npm install && cd ..
+# Derleme
+npm run build
 
-# 2. API ve Uç Nokta Testlerini Çalıştırma
+# API ve doğrulama testleri
 npm test
 
-# 3. Geliştirme Sunucusu
-npm run dev:server   # Express API (http://localhost:5000)
-npm run dev:client   # Vite Frontend (http://localhost:5173)
-
-# 4. Üretim Derlemesi ve Başlatma
-npm run build
-npm start            # http://localhost:5000
+# Sunucuyu başlatma (http://localhost:5000)
+npm start
 ```
-
-Yönetici paneline tarayıcıda `http://localhost:5000/#/admin` adresinden veya footer'daki **"Yönetici Paneli"** bağlantısından erişebilirsiniz.

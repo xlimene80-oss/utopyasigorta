@@ -1,7 +1,7 @@
 {
-  "name": "utopya-sigorta",
-  "version": "1.0.0",
-  "description": "Ütopya Sigorta web platformu - Express + React + Tailwind",
+  "name": "volkan-ozkanli-sigorta",
+  "version": "2.0.0",
+  "description": "Volkan Özkanlı Sigorta Aracılık Hizmetleri (AgeSA Hayat ve Emeklilik Yetkili Acentesi) Kurumsal Web Platformu",
   "main": "server/index.js",
   "type": "module",
   "scripts": {

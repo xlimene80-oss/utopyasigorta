@@ -210,3 +210,50 @@
 .shadow-warm-xl {
   box-shadow: 0 24px 52px -12px rgba(11, 31, 65, 0.18);
 }
+
+/* =========================================================
+   Animated ("Oynak") Robot Mascot Keyframes
+   ========================================================= */
+@keyframes mascot-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-7px) rotate(-4deg);
+  }
+  45% {
+    transform: translateY(-2px) rotate(1.5deg);
+  }
+  70% {
+    transform: translateY(-9px) rotate(4.5deg);
+  }
+}
+
+@keyframes mascot-bounce-wave {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  22% { transform: translateY(-13px) rotate(-7deg) scale(1.07); }
+  48% { transform: translateY(-3px) rotate(7deg) scale(1.09); }
+  74% { transform: translateY(-10px) rotate(-4deg) scale(1.06); }
+  100% { transform: translateY(-6px) rotate(0deg) scale(1.06); }
+}
+
+.robot-mascot-float {
+  animation: mascot-float 3.4s ease-in-out infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.robot-mascot-shadow {
+  filter: drop-shadow(0 12px 18px rgba(11, 31, 65, 0.28)) drop-shadow(0 4px 12px rgba(0, 168, 181, 0.35));
+}
+
+.group:hover .robot-mascot-float,
+.group:focus-visible .robot-mascot-float {
+  animation: mascot-bounce-wave 0.72s ease-in-out 1 forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-mascot-float {
+    animation: none !important;
+  }
+}

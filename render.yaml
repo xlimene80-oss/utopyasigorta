@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: volkan-ozkanli-sigorta
+    name: vssigorta
     runtime: node
     plan: free
     buildCommand: npm run build
@@ -10,12 +10,12 @@ services:
       - key: NODE_ENV
         value: production
       - key: APP_URL
-        value: https://volkan-ozkanli-sigorta.onrender.com
+        value: https://www.vssigorta.com.tr
       - key: CORS_ORIGIN
-        value: https://volkan-ozkanli-sigorta.onrender.com
+        value: https://www.vssigorta.com.tr,https://vssigorta.com.tr
       - key: DATABASE_URL
         fromDatabase:
-          name: volkan-ozkanli-db
+          name: vssigorta-db
           property: connectionString
       - key: ADMIN_PASSWORD
         sync: false
@@ -23,7 +23,7 @@ services:
         generateValue: true
 
 databases:
-  - name: volkan-ozkanli-db
-    databaseName: volkan_ozkanli_sigorta
-    user: volkan_ozkanli_admin
+  - name: vssigorta-db
+    databaseName: vssigorta
+    user: vssigorta_admin
     plan: free

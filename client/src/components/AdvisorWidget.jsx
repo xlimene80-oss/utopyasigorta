@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   MessageSquareText,
   X,
@@ -29,6 +29,18 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
   const advisorName = settings.advisorName || 'Volkan Özkanlı';
   const whatsappDigits =
     normalizeWhatsAppDigits(settings.whatsapp || settings.phone || '') || '905415078890';
+
+  // Close on Escape key when panel is open
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -95,54 +107,62 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
     setFormData({ fullName: '', phone: '', message: '' });
   };
 
-  return (
-    <div
-      className={`fixed ${
-        isBannerOpen ? 'fab-bottom-banner' : 'fab-bottom'
-      } fab-right z-40 transition-all duration-300`}
-    >
-      {isOpen ? (
-        <div className="w-[calc(100vw-1.5rem)] max-w-[calc(100vw-1.5rem)] sm:w-88 sm:max-w-[calc(100vw-2rem)] bg-[#FFFFFF] rounded-2xl border border-border-subtle shadow-warm-lg overflow-hidden flex flex-col max-h-[calc(100dvh-6rem)]">
-          {/* Header */}
-          <div className="bg-[#0B1F41] text-white p-4 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center p-1 shrink-0">
+  if (isOpen) {
+    return (
+      <div
+        className="fixed inset-0 z-[9999] flex items-end justify-end p-3 sm:p-5 bg-[#0B1F41]/45 backdrop-blur-[2px]"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Danışmana Sorun Sohbet Penceresi"
+        onClick={() => setIsOpen(false)}
+      >
+        <div
+          className="relative w-full max-w-[375px] bg-[#FFFFFF] rounded-2xl border border-border-subtle shadow-2xl overflow-hidden flex flex-col max-h-[min(82vh,calc(100vh-110px))]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Sticky Header - Always Visible with High-Contrast Close (X) Button */}
+          <div className="sticky top-0 z-10 bg-[#0B1F41] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-white/10">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-white/15 border border-white/25 overflow-hidden shrink-0 shadow-sm flex items-center justify-center p-0.5">
                 <img
-                  src="/icon-192.png"
-                  alt="Volkan Özkanlı Sigorta"
-                  className="w-full h-full object-contain rounded-full"
+                  src="/images/asistan-robot.png"
+                  alt="Dijital Asistan Robot"
+                  className="w-full h-full object-contain"
                 />
               </div>
 
-              <div className="text-left">
+              <div className="text-left min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h4 className="font-bold text-sm leading-tight">{advisorName}</h4>
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#00A8B5]" />
+                  <h4 className="font-bold text-sm leading-tight truncate">{advisorName}</h4>
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
                 </div>
-                <p className="text-[10px] text-[#7CE7EF]">AgeSA Hayat ve Emeklilik Yetkili Acentesi</p>
+                <p className="text-[11px] text-[#7CE7EF] truncate">
+                  AgeSA Hayat ve Emeklilik Yetkili Acentesi
+                </p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
-              aria-label="Kapat"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white transition-all cursor-pointer shrink-0 border border-white/25"
+              aria-label="Asistan penceresini kapat"
+              title="Kapat (ESC)"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 stroke-[2.5]" />
             </button>
           </div>
 
-          {/* Body */}
-          <div className="p-4.5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
+          {/* Scrollable Body with Compact Spacing */}
+          <div className="p-3.5 sm:p-4 flex-1 min-h-0 overflow-y-auto overscroll-contain">
             {submitted ? (
-              <div className="py-5 text-center space-y-3.5">
-                <div className="w-12 h-12 rounded-full bg-[#E6F7F8] text-[#008C97] mx-auto flex items-center justify-center border border-[#00A8B5]/25">
+              <div className="py-4 text-center space-y-3">
+                <div className="w-11 h-11 rounded-full bg-[#E6F7F8] text-[#008C97] mx-auto flex items-center justify-center border border-[#00A8B5]/25">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
                   {referenceNo && (
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B1F41] bg-[#F8FAFC] border border-border-subtle px-2.5 py-1 rounded-full">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B1F41] bg-[#F8FAFC] border border-border-subtle px-2.5 py-1 rounded-full">
                       Takip No: {referenceNo}
                     </span>
                   )}
@@ -155,7 +175,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                   </p>
                 </div>
 
-                <div className="pt-2 flex flex-col gap-2">
+                <div className="pt-1 flex flex-col gap-2">
                   <Button variant="subtle" size="sm" icon={RotateCcw} onClick={handleReset}>
                     Yeni Soru Sor
                   </Button>
@@ -165,16 +185,16 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                 </div>
               </div>
             ) : (
-              <div className="space-y-3.5">
-                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-border-subtle text-xs text-[#334155] leading-relaxed flex items-start gap-2 text-left">
-                  <MessageSquareText className="w-4 h-4 text-[#00A8B5] shrink-0 mt-0.5" />
+              <div className="space-y-2.5">
+                <div className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-border-subtle text-[11px] text-[#334155] leading-snug flex items-start gap-2 text-left">
+                  <MessageSquareText className="w-3.5 h-3.5 text-[#00A8B5] shrink-0 mt-0.5" />
                   <p>
-                    Merhaba! %20 devlet katkılı BES, FonPro fon yönetimi, çocuk BES, hayat veya
-                    tamamlayıcı sağlık hakkında tüm sorularınızı iletebilirsiniz.
+                    %20 devlet katkılı BES, FonPro, çocuk BES, hayat veya tamamlayıcı sağlık
+                    hakkında sorularınızı hemen iletebilirsiniz.
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-3">
+                <form onSubmit={handleSubmit} className="space-y-2.5">
                   <Input
                     label="Adınız Soyadınız"
                     placeholder="Ad Soyad"
@@ -198,20 +218,20 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                     required
                   />
 
-                  <div className="flex flex-col gap-1.5 text-left">
-                    <label className="text-xs font-semibold tracking-wide text-[#334155]">
+                  <div className="flex flex-col gap-1 text-left">
+                    <label className="text-[11px] font-semibold tracking-wide text-[#334155]">
                       Sormak İstediğiniz
                     </label>
                     <textarea
                       rows={2}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Örn: BES fon dağılımı, Çocuğuma BES veya TSS hakkında..."
-                      className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-base lg:text-xs text-[#334155] placeholder:text-[#64748B]/60 p-2.5 focus:outline-none focus:border-[#0B1F41] focus:ring-2 focus:ring-[#0B1F41]/15 transition-all resize-none"
+                      placeholder="Örn: BES fon dağılımı, Çocuk BES veya TSS..."
+                      className="w-full rounded-xl bg-[#FFFFFF] border border-border-subtle text-sm lg:text-xs text-[#334155] placeholder:text-[#64748B]/60 p-2 focus:outline-none focus:border-[#0B1F41] focus:ring-2 focus:ring-[#0B1F41]/15 transition-all resize-none"
                     />
                   </div>
 
-                  <div className="pt-1 pb-1 space-y-2 text-left border-t border-border-subtle">
+                  <div className="pt-1.5 space-y-1.5 text-left border-t border-border-subtle">
                     <label className="flex items-start gap-2 text-[11px] text-[#334155] cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -239,7 +259,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                       </span>
                     </label>
 
-                    <label className="flex items-start gap-2 text-[11px] text-[#64748B] cursor-pointer select-none">
+                    <label className="flex items-start gap-2 text-[10.5px] text-[#64748B] cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={marketingConsent}
@@ -253,7 +273,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                   </div>
 
                   {errorMsg && (
-                    <p className="text-xs text-[#E54826] bg-[#FFF1EE] border border-[#FF5A36]/30 rounded-lg p-2 font-semibold">
+                    <p className="text-[11px] text-[#E54826] bg-[#FFF1EE] border border-[#FF5A36]/30 rounded-lg px-2.5 py-1.5 font-semibold">
                       {errorMsg}
                     </p>
                   )}
@@ -266,7 +286,7 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
                     disabled={loading || !kvkkConsent}
                     icon={Send}
                     iconPosition="right"
-                    className="font-bold text-xs"
+                    className="font-bold text-xs min-h-[44px]"
                   >
                     {loading ? 'İletiliyor...' : 'WhatsApp ile Danışmana İlet'}
                   </Button>
@@ -275,18 +295,32 @@ export default function AdvisorWidget({ onOpenKvkk, isBannerOpen = false }) {
             )}
           </div>
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          className="group flex items-center justify-center gap-1.5 bg-[#0B1F41] text-white w-12 h-12 md:w-auto md:h-auto md:min-h-[44px] md:px-4 md:py-2.5 rounded-full shadow-warm-md hover:bg-[#102A54] active:scale-95 transition-all duration-200 cursor-pointer border border-white/20"
-          aria-label="Danışmana Sorun"
-          title="Finansal Danışman Volkan Özkanlı'ya Sorun"
-        >
-          <MessageSquareText className="w-4.5 h-4.5 md:w-4 md:h-4 text-[#00A8B5] shrink-0" />
-          <span className="hidden md:inline text-xs font-bold tracking-wide">Danışmana Sorun</span>
-        </button>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`fixed ${
+        isBannerOpen ? 'fab-bottom-banner' : 'fab-bottom'
+      } fab-right z-40 transition-all duration-300`}
+    >
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className="group relative block bg-transparent border-0 p-0 focus:outline-none cursor-pointer select-none"
+        aria-label="Dijital Asistan - Danışmana Sorun"
+        title="Dijital Asistan - Danışmana Sorun"
+      >
+        <span className="robot-mascot-float robot-mascot-shadow block w-[74px] h-[74px] sm:w-[90px] sm:h-[90px] lg:w-[104px] lg:h-[104px]">
+          <img
+            src="/images/asistan-robot.png"
+            alt="Dijital Asistan"
+            draggable="false"
+            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
+          />
+        </span>
+      </button>
     </div>
   );
 }

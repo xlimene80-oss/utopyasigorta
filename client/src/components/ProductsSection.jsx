@@ -182,7 +182,7 @@ export default function ProductsSection({
                   <button
                     type="button"
                     onClick={() => handleQuoteForProduct(product)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#FF5A36] hover:bg-[#E54826] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-warm-xs"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#FF5A36] hover:bg-[#E54826] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-warm-xs"
                   >
                     <span>Hızlı Teklif Al</span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
@@ -194,7 +194,7 @@ export default function ProductsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       title={`${product.title} için WhatsApp'tan Bilgi Al`}
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[#FFFFFF] hover:bg-[#E6F7F8] border border-[#00A8B5]/40 text-xs font-bold text-[#0B1F41] transition-colors shrink-0"
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFFFFF] hover:bg-[#E6F7F8] border border-[#00A8B5]/40 text-xs font-bold text-[#0B1F41] transition-colors shrink-0"
                     >
                       <MessageCircle className="w-4 h-4 text-[#00A8B5]" />
                       <span>WhatsApp</span>
